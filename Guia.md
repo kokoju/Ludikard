@@ -1,59 +1,19 @@
-# Guía de Entorno Local: SQL Server + Flyway + FastAPI (Ludikard)
+# Guía de conexión: Ludikard
 
-Esta guía resume cómo configurar variables de entorno, levantar los servicios con Docker y verificar la API de FastAPI conectada a `LudikardDB`.
+La API y la base de datos corren en la VM. En su PC no necesita Docker.
 
----
+## 1. Abrir el túnel
 
-## 1. Crear `.env` desde `.env.example`
-
-Para copiar `.env.example` a `.env` en la raiz del proyecto en la terminal de VS:
-
-*
-  ```bash
-  cp .env.example .env
-  ```
-
-Después abre `.env` y asigna tu contraseña real (por ejemplo `EjemploDeContra.25!`, cumpliendo longitud mínima de 8 caracteres y al menos 3 de los 4 grupos: mayúsculas, minúsculas, dígitos y símbolos).
-
----
-
-## 2. Levantar los servicios con Docker
-
-Desde la carpeta raíz del proyecto (`Ludikard`):
+En PowerShell, ejecute este comando y deje la ventana abierta:
 
 ```powershell
-docker compose up -d --build
+ssh -i "$HOME\Downloads\ItsJustStyles.pem" -N -L 8000:127.0.0.1:8000 -L 14330:127.0.0.1:1433 ubuntu@18.221.22.48
 ```
 
-### Comandos útiles de verificación y mantenimiento
+No mostrará nada, y eso es normal. Para cerrar el túnel, presione `Ctrl+C`.
 
-* **Ver estado de los contenedores:**
-  ```powershell
-  docker compose ps
-  ```
+## 2. Documentación de la API
 
-* **Revisar logs de Flyway (migraciones):**
-  ```powershell
-  docker compose logs flyway
-  ```
-
-* **Revisar logs del backend en vivo:**
-  ```powershell
-  docker compose logs -f backend
-  ```
-
-* **Reiniciar desde cero borrando volúmenes (solo si quieres borrar datos de SQL Server, hazlo en caso de un error con flyway):**
-  ```powershell
-  docker compose down -v
-  docker compose up -d --build
-  ```
-
----
-
-## 3. Documentación interactiva de FastAPI y endpoints
-
-Una vez que el contenedor del backend esté corriendo en el puerto `8000`:
-
-* **Swagger UI (Docs interactivos):** [http://localhost:8000/docs](http://localhost:8000/docs)
-* **ReDoc (Documentación alternativa):** [http://localhost:8000/redoc](http://localhost:8000/redoc)
+* **Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
+* **ReDoc:** [http://localhost:8000/redoc](http://localhost:8000/redoc)
 * **OpenAPI JSON:** [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json)
