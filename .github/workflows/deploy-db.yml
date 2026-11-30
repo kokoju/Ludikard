@@ -1,10 +1,50 @@
+name: Deploy
+
 on:
   push:
     branches: [main]
     paths:
       - "Base de datos/**"
-      - "Backend/**"          # <- aquí
+      - "Backend/**"
       - "docker-compose.yml"
       - "deploy.sh"
       - ".github/workflows/deploy-db.yml"
   workflow_dispatch:
+
+env:
+  APP_DIR: ludikard   # relativo al home del usuario de la VM
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      VM_USER: ${{ secrets.VM_USER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar SSH
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" | tr -d '\r' > ~/.ssh/vm.pem
+          chmod 600 ~/.ssh/vm.pem
+          printf '%s\n' "$VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copiar archivos a la VM
+        run: |
+          git archive HEAD | ssh -i ~/.ssh/vm.pem "$VM_USER@$VM_HOST" \
+            "mkdir -p '$APP_DIR' && rm -rf '$APP_DIR/Base de datos/sql' '$APP_DIR/Backend' && tar -x -C '$APP_DIR'"
+
+      - name: Desplegar
+        run: ssh -i ~/.ssh/vm.pem "$VM_USER@$VM_HOST" "bash '$APP_DIR/deploy.sh'"

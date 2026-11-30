@@ -9,6 +9,7 @@ services:
       MSSQL_PID: "Developer"
     ports:
       - "127.0.0.1:${MSSQL_PORT}:1433"
+    restart: unless-stopped
     volumes:
       - mssql_data:/var/opt/mssql
     healthcheck:
@@ -30,8 +31,7 @@ services:
       MSSQL_USER: sa
     ports:
       - "127.0.0.1:8000:8000"
-    volumes:
-      - "./Backend/App:/code/App"
+    restart: unless-stopped
     depends_on:
       LudikardDB:
         condition: service_healthy
