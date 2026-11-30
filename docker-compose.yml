@@ -7,7 +7,7 @@ services:
       MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
       MSSQL_PID: "Developer"
     ports:
-      - "${MSSQL_PORT:-1433}:1433"
+      - "${MSSQL_PORT}:1433"
     volumes:
       - mssql_data:/var/opt/mssql
     healthcheck:
@@ -15,6 +15,25 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: ludikard_backend
+    env_file:
+      - .env
+    environment:
+      MSSQL_HOST: ${MSSQL_DB_NAME}
+      MSSQL_PORT: ${MSSQL_PORT}
+      MSSQL_USER: sa
+    ports:
+      - "8000:8000"
+    volumes:
+      - "./Backend/App:/code/App"
+    depends_on:
+      LudikardDB:
+        condition: service_healthy
 
   flyway:
     image: flyway/flyway:latest
@@ -27,14 +46,14 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        flyway -url="jdbc:sqlserver://LudikardDB:1433;databaseName=master;encrypt=true;trustServerCertificate=true" \
+        flyway -url="jdbc:sqlserver://${MSSQL_DB_NAME}:1433;databaseName=master;encrypt=true;trustServerCertificate=true" \
                -user=sa \
                -password="${MSSQL_SA_PASSWORD}" \
                -locations="filesystem:/flyway/sql/init" \
                -mixed=true \
                -connectRetries=10 \
                migrate && \
-        flyway -url="jdbc:sqlserver://LudikardDB:1433;databaseName=${MSSQL_DB_NAME};encrypt=true;trustServerCertificate=true" \
+        flyway -url="jdbc:sqlserver://${MSSQL_DB_NAME}:1433;databaseName=${MSSQL_DB_NAME};encrypt=true;trustServerCertificate=true" \
                -user=sa \
                -password="${MSSQL_SA_PASSWORD}" \
                -locations="filesystem:/flyway/sql/migrations" \
