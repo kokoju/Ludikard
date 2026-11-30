@@ -1,0 +1,10 @@
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Base de datos/**"
+      - "Backend/**"          # <- aquí
+      - "docker-compose.yml"
+      - "deploy.sh"
+      - ".github/workflows/deploy-db.yml"
+  workflow_dispatch:
