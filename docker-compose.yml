@@ -1,5 +1,6 @@
 services:
   LudikardDB:
+    platform: linux/amd64
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: LudikardDB
     environment:

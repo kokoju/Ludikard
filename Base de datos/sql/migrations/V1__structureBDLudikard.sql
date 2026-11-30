@@ -67,7 +67,6 @@ CREATE TABLE "products"(
     "price" INT NOT NULL,
     "discount" NUMERIC(3, 2) NOT NULL DEFAULT 0,
     "description" VARCHAR(500) NULL,
-    "attributes" JSON NULL, --- Revisar si SQL Server soporta JSON, si no, eliminar el campo
     "brand" BIGINT NOT NULL,
     "base_game_id" BIGINT NULL,  --- Campo para relacionar productos que son expansiones con su juego base, si aplica
     "is_active" BIT NOT NULL DEFAULT 1,
