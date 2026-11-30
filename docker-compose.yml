@@ -1,6 +1,7 @@
 services:
   LudikardDB:
     image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
     container_name: LudikardDB
     environment:
       ACCEPT_EULA: "Y"
