@@ -1,0 +1,5 @@
+IF DB_ID('LudikardDB') IS NULL
+BEGIN
+    CREATE DATABASE [LudikardDB];
+END;
+GO
