@@ -43,7 +43,7 @@ services:
       LudikardDB:
         condition: service_healthy
     volumes:
-      - "./Base de datos/sql:/flyway/sql"
+      - "./database/sql:/flyway/sql"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

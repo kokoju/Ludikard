@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Base de datos/**"
+      - "database/**"
       - "Backend/**"
       - "docker-compose.yml"
       - "deploy.sh"
@@ -44,7 +44,7 @@ jobs:
       - name: Copiar archivos a la VM
         run: |
           git archive HEAD | ssh -i ~/.ssh/vm.pem "$VM_USER@$VM_HOST" \
-            "mkdir -p '$APP_DIR' && rm -rf '$APP_DIR/Base de datos/sql' '$APP_DIR/Backend' && tar -x -C '$APP_DIR'"
+            "mkdir -p '$APP_DIR' && rm -rf '$APP_DIR/database/sql' '$APP_DIR/Backend' && tar -x -C '$APP_DIR'"
 
       - name: Desplegar
         run: ssh -i ~/.ssh/vm.pem "$VM_USER@$VM_HOST" "bash '$APP_DIR/deploy.sh'"
