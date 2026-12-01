@@ -1,3 +1,43 @@
+CREATE TABLE "filetypes"(
+    "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    "extension" VARCHAR(10) NOT NULL,
+    "description" VARCHAR(255) NULL
+);
+
+ALTER TABLE "filetypes" ADD CONSTRAINT "ck_filetypes_unique_extension" UNIQUE ("extension");
+ALTER TABLE "filetypes" ADD CONSTRAINT "ck_filetypes_valid_extension" CHECK ("extension" LIKE '.%[a-zA-Z0-9]%' AND LEN("extension") <= 10);
+
+---
+
+CREATE TABLE "files"(
+    "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    "file_name" VARCHAR(255) NOT NULL,
+    "file_url" VARCHAR(800) NOT NULL,
+    "file_size" BIGINT NOT NULL,
+    "file_type_id" BIGINT NOT NULL,
+    "uploaded_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    "deleted_at" DATETIME2 NULL
+);
+
+ALTER TABLE "files" 
+    ADD CONSTRAINT "fk_files_file_type_id" FOREIGN KEY("file_type_id") REFERENCES "filetypes"("id");
+
+---
+
+CREATE TABLE "avatars"(
+    "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    "user_id" BIGINT NOT NULL,
+    "file_id" BIGINT NOT NULL,
+    "is_active" BIT NOT NULL DEFAULT 1
+);
+
+ALTER TABLE "avatars" 
+    ADD CONSTRAINT "fk_avatars_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
+ALTER TABLE "avatars"
+    ADD CONSTRAINT "fk_avatars_file_id" FOREIGN KEY("file_id") REFERENCES "files"("id");
+
+---
+
 CREATE TABLE "users"(
     "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
     "username" VARCHAR(30) NOT NULL,
@@ -5,8 +45,8 @@ CREATE TABLE "users"(
     "last_name" VARCHAR(100) NOT NULL,
     "email" VARCHAR(255) NOT NULL,
     "phone_number" VARCHAR(20) NULL,
-    "password" VARCHAR(100) NOT NULL,
-    "avatar_url" VARCHAR(500) NULL,
+    "password_hash" VARCHAR(100) NOT NULL,
+    "avatar_id" BIGINT NULL,
     "role" VARCHAR(10) NOT NULL,
     "joined_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     "last_login" DATETIME2 NULL,
@@ -18,6 +58,8 @@ CREATE TABLE "users"(
 );
 ALTER TABLE
     "users" ADD CONSTRAINT "fk_users_suspended_by" FOREIGN KEY("suspended_by") REFERENCES "users"("id");
+ALTER TABLE
+    "users" ADD CONSTRAINT "fk_users_avatar_id" FOREIGN KEY("avatar_id") REFERENCES "avatars"("id");
 
 ALTER TABLE "users" ADD CONSTRAINT "ck_unique_username" UNIQUE ("username");
 ALTER TABLE "users" ADD CONSTRAINT "ck_unique_email" UNIQUE ("email");
@@ -93,7 +135,7 @@ ALTER TABLE "products" ADD CONSTRAINT "ck_products_expansion_logic" CHECK (("is_
 CREATE TABLE "product_images"(
     "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
     "product_id" BIGINT NOT NULL,
-    "image_url" VARCHAR(500) NOT NULL,
+    "image_id" BIGINT NOT NULL,
     "number_image" SMALLINT NOT NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
@@ -101,6 +143,8 @@ CREATE TABLE "product_images"(
 
 ALTER TABLE
     "product_images" ADD CONSTRAINT "fk_product_images_product_id" FOREIGN KEY("product_id") REFERENCES "products"("id");
+ALTER TABLE
+    "product_images" ADD CONSTRAINT "fk_product_images_image_id" FOREIGN KEY("image_id") REFERENCES "files"("id");
 
 ALTER TABLE "product_images" ADD CONSTRAINT "ck_product_images_unique_product_id_number_image" UNIQUE ("product_id", "number_image");
 ALTER TABLE "product_images" ADD CONSTRAINT "ck_product_images_positive_number_image" CHECK ("number_image" > 0);
@@ -145,7 +189,8 @@ ALTER TABLE "reviews" ADD CONSTRAINT "ck_reviews_unique_product_id_user_id" UNIQ
 CREATE TABLE "warehouses"(
     "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
     "name" VARCHAR(100) NOT NULL,
-    "location" VARCHAR(255) NULL
+    "location" VARCHAR(255) NULL,
+    "is_active" BIT NOT NULL DEFAULT 1
 );
 
 ---

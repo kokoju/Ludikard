@@ -24,7 +24,7 @@ resultados, que `call_procedure` separa de las filas devueltas por el SP.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
@@ -48,7 +48,7 @@ class ResultadoSP:
 
 
 @contextmanager
-def get_db_connection() -> Iterator[pyodbc.Connection]:
+def get_db_connection() -> Generator[pyodbc.Connection]:
     """Abre una conexión a SQL Server y la cierra siempre (context manager)."""
     settings = get_settings()
     try:
