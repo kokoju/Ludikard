@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pyodbc
+pydantic-settings
+pydantic[email]
+bcrypt
+PyJWT
+reportlab
+openpyxl

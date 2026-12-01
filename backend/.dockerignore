@@ -5,5 +5,7 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.example
 .git/
 .gitignore
+.venv-test/
