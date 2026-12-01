@@ -1,0 +1,716 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>Ludikard | Costa Rica Board Games Store</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="bg-surface-container-low px-margin border-b border-outline-variant/30 hidden sm:block"></div><div class="h-20 max-w-7xl mx-auto px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-space-lg flex-shrink-0"><a class="flex items-center gap-space-xs" data-path="catalogo" href="catalogo.html"><img alt="Ludikard Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrB9BULcgzhpejuGwoUXU2K3eTmY9StWWrW_dBoO8zjZ-BKdV4n63jRXcmevBLe2rFzYCs5qmGBk4zAYICWbSIwRtHHtz5pJK_0Zq21p374U-t0aZlPNN8TVdW3hjltoyU1zc9XE91W8WfeH1kJlWtQkxigECndLwW0JoUCcnEnOzLifezwALjsTG7P72X6sNh9nmfEmKKZkFwtihgcOqaQhDPiE5rUdwVcP880kFZPc"><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">LUDIKARD</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Juegos de Mesa &amp; Cartas</span></div></a></div><div class="hidden md:flex flex-1 max-w-xl mx-space-md"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span><input class="w-full h-[42px] pl-10 pr-4 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Buscar juegos, expansiones, marcas o GTIN..." type="search"></div></div><div class="flex items-center gap-space-md flex-shrink-0"><a class="flex items-center gap-space-xs p-space-xs rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group" data-path="carrito" href="carrito.html"><div class="relative p-1"><span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[24px]">shopping_bag</span><span class="absolute -top-1 -right-1 bg-primary text-on-primary text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">3</span></div><div class="hidden lg:flex flex-col text-left leading-tight pr-1"><span class="font-label-sm text-label-sm text-outline">Mi Carrito</span><span class="font-price-sm text-price-sm text-primary">₡58 800</span></div></a><div class="relative group py-2"><button class="flex items-center gap-space-xs p-1 rounded-full hover:bg-surface-container transition-colors text-left focus:outline-none"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGg-2La3KY1YOqpE1kjaLKk6tt7CB53ll7HE6E_iOq9giG1mwCj-VH3X_zBunCdPEaMkPFz5B0aoub7IsrLzjf78sm8xd9FiwJGOhDrc0hJugnDPmrxyCqCs5P2Fc7f9NpR8ur-jpI-StzNesx7o7R-FkRfkHYW9NoVW3jMaSTHE2knwx0pYWcm00rxOJKmHY4bLivd1WcsBN0uIeGwIIZc09WEgGMLxInujBbOwA"><div class="hidden xl:flex flex-col pr-1"><div class="flex items-center gap-1.5"><span class="font-title-sm text-body-md font-semibold text-on-surface leading-tight">Carlos Mora</span></div><span class="font-label-sm text-[10px] text-tertiary font-bold leading-none">Rol: Cliente</span></div></button><div class="absolute right-0 top-full pt-1 hidden group-hover:block w-56 z-50"><div class="bg-surface-container-lowest rounded-xl shadow-xl border border-outline-variant/60 py-2"><div class="px-4 py-2 border-b border-outline-variant/30 xl:hidden"><p class="font-title-sm text-body-md text-on-surface">Carlos Mora</p><span class="inline-block px-1.5 py-0.5 rounded bg-tertiary-fixed-dim/30 text-tertiary font-label-sm text-[10px]">Rol: Cliente</span></div><a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors" data-path="mis-pedidos" href="mis-pedidos.html"><span class="material-symbols-outlined text-[18px]">package_2</span>Mis Pedidos</a><a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors" data-path="mi-perfil" href="mi-perfil.html"><span class="material-symbols-outlined text-[18px]">person</span>Mi Perfil</a><a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors" data-path="direcciones" href="mi-perfil.html"><span class="material-symbols-outlined text-[18px]">pin_drop</span>Direcciones Guardadas</a><div class="my-1.5 border-t border-outline-variant/30"></div><a class="flex items-center gap-3 px-4 py-2 text-error hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors" data-path="login" href="login.html"><span class="material-symbols-outlined text-[18px]">logout</span>Cerrar Sesión</a></div></div></div></div></div><div class="border-t border-outline-variant/30 bg-surface-container-lowest px-margin"><div class="max-w-7xl mx-auto flex items-center justify-between"><nav class="flex items-center gap-space-lg overflow-x-auto py-2.5" data-active-classes="text-primary font-bold border-b-2 border-primary"><a class="font-title-sm text-body-md text-on-surface-variant hover:text-on-surface py-1 transition-colors whitespace-nowrap" data-path="catalogo" href="catalogo.html">Catálogo</a><a class="font-title-sm text-body-md text-on-surface-variant hover:text-on-surface py-1 transition-colors whitespace-nowrap" data-path="ofertas-y-promociones" href="#">Ofertas y Promociones</a><a class="font-title-sm text-body-md text-on-surface-variant hover:text-on-surface py-1 transition-colors whitespace-nowrap" data-path="preventas" href="#">Preventas</a><a class="font-title-sm text-body-md text-on-surface-variant hover:text-on-surface py-1 transition-colors whitespace-nowrap" data-path="expansiones" href="#">Expansiones</a></nav><div class="hidden md:flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant"></div></div></div></header><main class="w-full pt-36 bg-background flex-1"><div class="flex flex-col w-full pb-space-2xl">
+<!-- Interactive Toast Notification Element (Hidden by default, triggered on actions) -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-space-sm px-space-md py-space-sm rounded-xl bg-inverse-surface text-inverse-on-surface shadow-xl" id="liveFeedbackToast">
+<span class="material-symbols-outlined text-tertiary-fixed text-[22px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-body-md font-bold leading-tight" id="toastTitle">Artículo reservado</span>
+<span class="font-code-sql text-code-sql text-surface-dim" id="toastMeta">EXEC sp_GestionarCarrito @accion='ADD'</span>
+</div>
+</div>
+<div class="max-w-7xl mx-auto px-margin-mobile sm:px-margin w-full flex flex-col gap-space-lg">
+<!-- HERO PROMO BENTO CAROUSEL -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-stretch">
+<!-- Main Highlight Banner (8 Cols) -->
+<div class="lg:col-span-8 relative overflow-hidden rounded-xl bg-gradient-to-r from-primary via-primary-container to-surface-tint text-on-primary shadow-md flex flex-col justify-between min-h-[320px] p-space-lg sm:p-space-xl">
+<!-- Ambient decorative dice background pattern -->
+<div class="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-on-primary/10 blur-3xl pointer-events-none"></div>
+<div class="absolute right-4 bottom-0 opacity-15 select-none pointer-events-none hidden sm:block">
+<svg fill="currentColor" height="220" viewBox="0 0 100 100" width="220">
+<rect fill="none" height="70" rx="14" stroke="currentColor" stroke-width="4" width="70" x="15" y="15"></rect>
+<circle cx="32" cy="32" r="5"></circle>
+<circle cx="50" cy="50" r="5"></circle>
+<circle cx="68" cy="68" r="5"></circle>
+<circle cx="68" cy="32" r="5"></circle>
+<circle cx="32" cy="68" r="5"></circle>
+</svg>
+</div>
+<div class="relative z-10 flex flex-col gap-space-xs max-w-xl">
+<div class="flex items-center gap-space-xs">
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md uppercase tracking-wider flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+              Descuentos de Temporada
+            </span>
+<span class="font-label-sm text-label-sm text-primary-fixed hidden sm:inline">Hasta el 30 de Noviembre</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-primary font-extrabold tracking-tight mt-space-xs leading-tight">
+            Noche de Juegos en Familia: Catan y Aventureros al Tren
+          </h1>
+<p class="font-body-lg text-body-lg text-primary-fixed mt-space-2xs leading-snug">
+            Descubre clásicos modernos con hasta un <span class="font-bold text-secondary-fixed">25% de descuento</span> en caja base y paquetes seleccionados. Envíos gratis a todo el GAM.
+          </p>
+</div>
+<div class="relative z-10 pt-space-md flex flex-wrap items-center gap-space-sm">
+<button class="h-11 px-6 rounded-xl bg-secondary-container hover:bg-secondary-fixed text-on-secondary-container font-title-sm text-body-md font-bold transition-transform active:scale-95 shadow-sm flex items-center gap-2">
+<span>Explorar Ofertas Especiales</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<div class="flex items-center gap-2 text-on-primary/80 font-code-sql text-code-sql px-2">
+<span class="inline-block w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+<span>PROMO_FAMILIA_2024</span>
+</div>
+</div>
+</div>
+<!-- Secondary Pre-Order Spotlight Banner (4 Cols) -->
+<div class="lg:col-span-4 relative overflow-hidden rounded-xl bg-surface-container-high text-on-surface shadow-sm flex flex-col justify-between p-space-lg sm:p-space-xl">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md uppercase">
+              Preventa Exclusiva
+            </span>
+
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-space-xs">
+            Reinos Olvidados
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Reserva antes del <strong class="text-on-surface font-semibold">15 de Noviembre</strong> y recibe una miniatura promocional en resina de edición limitada sin costo adicional.
+          </p>
+<div class="mt-space-xs p-space-sm rounded-lg bg-surface-container-lowest flex items-center gap-space-sm shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[24px]">workspace_premium</span>
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-outline">Miniatura Promocional</span>
+<span class="font-title-sm text-body-md text-on-surface font-bold leading-tight">Paladín de la Aurora (Free)</span>
+</div>
+</div>
+</div>
+<div class="pt-space-md flex items-center justify-between gap-space-xs">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Precio preventa</span>
+<span class="font-price-lg text-price-lg text-primary">₡39 500</span>
+</div>
+<button class="h-11 px-space-md rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md transition-all active:scale-95 shadow-sm flex items-center gap-1.5">
+<span>Reservar Ya</span>
+<span class="material-symbols-outlined text-[18px]">bookmark_add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- QUICK CATEGORIES CHIPS BAR -->
+<section class="w-full overflow-x-auto py-1 scrollbar-none">
+<div class="flex items-center gap-2 min-w-max">
+<button class="category-chip active-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-primary text-on-primary shadow-sm flex items-center gap-1.5" data-filter="todos">
+<span class="material-symbols-outlined text-[16px]">apps</span>
+<span>Todos</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5" data-filter="estrategia">
+<span>Estrategia</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5" data-filter="party">
+<span>Party Games</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5" data-filter="cartas">
+<span>Juegos de Cartas</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5" data-filter="cooperativos">
+<span>Cooperativos</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5" data-filter="eurogames">
+<span>Eurogames</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5" data-filter="2jugadores">
+<span>Para 2 Jugadores</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5" data-filter="familiar">
+<span>Familiar</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed-variant flex items-center gap-1.5 font-bold" data-filter="expansiones">
+<span class="material-symbols-outlined text-[15px]">extension</span>
+<span>Expansiones</span>
+</button>
+<button class="category-chip px-4 py-2 rounded-full font-label-md text-label-md transition-colors bg-secondary-fixed hover:bg-secondary-fixed-dim text-on-secondary-fixed-variant flex items-center gap-1.5 font-bold" data-filter="preventas">
+<span class="material-symbols-outlined text-[15px]">timer</span>
+<span>Preventas</span>
+</button>
+</div>
+</section>
+<!-- MAIN TWO-COLUMN LAYOUT -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- LEFT COLUMN: FILTERS SIDEBAR (3 cols on desktop) -->
+<aside class="lg:col-span-3 flex flex-col gap-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<!-- Filter Header -->
+<div class="flex items-center justify-between pb-space-xs bg-surface-container-lowest">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-title-md text-title-md text-on-surface font-bold">Filtros Activos</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">2</span>
+</div>
+<button class="font-label-sm text-label-sm text-error hover:underline transition-all" id="clearFiltersBtn">
+            Limpiar Filtros
+          </button>
+</div>
+<!-- Active Filter Tags Ribbon -->
+<div class="flex flex-wrap gap-1.5">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm">
+            Estrategia
+            <button class="hover:text-error ml-0.5"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm">
+            En Stock
+            <button class="hover:text-error ml-0.5"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+</div>
+<!-- Tipo de Producto -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<span class="font-title-sm text-body-md font-bold text-on-surface">Tipo de Producto</span>
+<div class="flex flex-col gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-primary" type="checkbox">
+<span>Juegos Base</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">142</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-primary" type="checkbox">
+<span>Expansiones</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">48</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-primary" type="checkbox">
+<span>Preventas</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">12</span>
+</label>
+</div>
+</div>
+<!-- Marcas Editorial -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<span class="font-title-sm text-body-md font-bold text-on-surface">Editoriales &amp; Marcas</span>
+<div class="flex flex-col gap-1.5 font-body-sm text-body-sm text-on-surface-variant max-h-48 overflow-y-auto pr-1">
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Devir</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">34</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Asmodee</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">52</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Fantasy Flight Games</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">28</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Ludonova</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">16</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Ravensburger</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">21</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Stonemaier Games</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">19</span>
+</label>
+</div>
+</div>
+<!-- Categorías específicas -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<span class="font-title-sm text-body-md font-bold text-on-surface">Categoría Temática</span>
+<div class="flex flex-col gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Estrategia &amp; Euro</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">64</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Gestión de Recursos</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">39</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Fantasía &amp; Aventura</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">41</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded hover:bg-surface-container-low cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+<span>Ciencia Ficción</span>
+</span>
+<span class="font-code-sql text-code-sql text-outline">23</span>
+</label>
+</div>
+</div>
+<!-- Rango de Precio (Colones CRC) -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-body-md font-bold text-on-surface">Rango de Precio</span>
+<span class="font-label-sm text-label-sm text-outline">CRC (₡)</span>
+</div>
+<div class="px-1 py-2">
+<input class="w-full accent-primary h-2 bg-surface-container rounded-lg cursor-pointer" id="priceSlider" max="85000" min="5000" step="1000" type="range" value="50000">
+<div class="flex items-center justify-between text-outline font-code-sql text-code-sql mt-1">
+<span>₡5 000</span>
+<span>₡85 000</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-outline mb-0.5">Mínimo</span>
+<div class="relative">
+<span class="absolute left-2 top-2 text-outline font-label-md text-label-md">₡</span>
+<input class="w-full h-9 pl-6 pr-1 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="number" value="5000">
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-outline mb-0.5">Máximo</span>
+<div class="relative">
+<span class="absolute left-2 top-2 text-outline font-label-md text-label-md">₡</span>
+<input class="w-full h-9 pl-6 pr-1 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="number" value="50000">
+</div>
+</div>
+</div>
+<button class="mt-1 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors flex items-center justify-center gap-1">
+<span>Aplicar rango</span>
+</button>
+</div>
+<!-- Disponibilidad & Ofertas Toggles -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<label class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Solo en stock / disponible</span>
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Solo promociones vigentes</span>
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox">
+</label>
+</div>
+<!-- Número de Jugadores (Pills) -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<span class="font-title-sm text-body-md font-bold text-on-surface">Número de Jugadores</span>
+<div class="grid grid-cols-2 gap-1.5">
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md text-center transition-colors">1 jugador</button>
+<button class="py-1.5 px-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md text-center shadow-sm">2 jugadores</button>
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md text-center transition-colors">3-4 jugadores</button>
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md text-center transition-colors">5+ jugadores</button>
+</div>
+</div>
+<!-- Tiempo de Juego (Pills) -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<span class="font-title-sm text-body-md font-bold text-on-surface">Tiempo de Juego</span>
+<div class="grid grid-cols-2 gap-1.5">
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md text-center transition-colors">&lt; 30 min</button>
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md text-center transition-colors">30-60 min</button>
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md text-center font-bold">60-120 min</button>
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md text-center transition-colors">120+ min</button>
+</div>
+</div>
+<!-- Sidebar Big CTA Action Button -->
+<button class="mt-space-xs w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md font-bold transition-all shadow-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">filter_alt</span>
+<span>Aplicar filtros (8 productos)</span>
+</button>
+</aside>
+<!-- RIGHT COLUMN: PRODUCT CATALOG GRID & CONTROLS (9 cols on desktop) -->
+<section class="lg:col-span-9 flex flex-col gap-space-md">
+<!-- Top Toolbar -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-body-md font-bold text-on-surface">Mostrando 1-8</span>
+<span class="font-body-sm text-body-sm text-outline">de 56 juegos de mesa</span>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-between sm:justify-end">
+<!-- Sort dropdown -->
+<div class="flex items-center gap-2">
+<label class="font-label-sm text-label-sm text-outline whitespace-nowrap hidden md:inline" for="sortSelect">Ordenar por:</label>
+<select class="h-9 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer" id="sortSelect">
+<option selected="">Novedades</option>
+<option>Precio: Menor a Mayor</option>
+<option>Precio: Mayor a Menor</option>
+<option>Mejor Calificados</option>
+<option>Más Vendidos</option>
+</select>
+</div>
+<!-- Grid / List Switcher -->
+<div class="flex items-center bg-surface-container-low p-0.5 rounded-lg">
+<button class="p-1.5 rounded-md bg-surface-container-lowest text-primary shadow-sm" title="Vista Cuadrícula">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+</button>
+<button class="p-1.5 rounded-md text-outline hover:text-on-surface transition-colors" title="Vista Lista">
+<span class="material-symbols-outlined text-[18px]">view_list</span>
+</button>
+</div>
+</div>
+</div>
+<!-- PRODUCT CARDS GRID (4 cols desktop, 2 cols mobile) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Card 1: Ark Nova -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High detail board game box Ark Nova Fauna Edition, strategic modern tabletop game featuring zoo animals, conservation maps, wooden tokens on top of a warm wood gaming table with warm atmospheric studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChtUFuaZSTWr1SeEHEur7-TkYuqtFeiwZJ-vv72Y3XHJ1MSXEJjP_bs5VaVJEj9pf3oLVxuO14E9YImfCT2-yQcomM7icwCIdPvMlcLKlXPhl60ntrr_bNrmE7B3RuxH_hGKYFbBK5uxc-GH5qRYYqh-SF8VpM96-gJse3wAwvHyzOL2FPW5-ykqnU-hx7Ky3sJfP_Rb4695ouWJANSQyJoCbyptiwoFeqiIEbfmM">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-bold shadow-sm">Disponible</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold shadow-sm">Destacado</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-primary">Maldito Games</span>
+<span class="font-code-sql">GTIN: 8437019283011</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                  Ark Nova: Edición Fauna
+                </h3>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.9</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(128)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline justify-between">
+<span class="font-price-lg text-price-lg text-primary">₡45 900</span>
+<span class="font-label-sm text-label-sm text-outline">IVA incl.</span>
+</div>
+<button class="add-to-cart-btn w-full h-10 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md font-semibold transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm" data-name="Ark Nova: Edición Fauna" data-sku="ARK-FAUNA">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span>Agregar</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 2: Isla de Monstruos: Expansión Abismo -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Cover art of Isla de Monstruos expansion Abismo tabletop board game, deep oceanic abyssal creature artwork, card game components and dice in rich indigo and teal tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAxZjNZhK7EbOWjviBqNZr18-Uf7Uq5ovjycBmTn5e_NzkL_i8rStt3U9oT-COO59TysKCVCqQcV6MVUAf1QBaWhhlAVBvKcRzIB60STIl7-EAY8MgRUIuVOcBG-ZNG7ab73RX3CgckqGryoyVX4bIEqbA1Dsz0uV_Ga-9TKUVTKgOuNSRGNh3UEP6srG3CKZjPiyWYKyPMgHFAYJjVQn6kMI90NOGSmuAuu_zx40">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold shadow-sm">-20%</span>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold shadow-sm">Expansión</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-primary">Devir</span>
+<span class="font-code-sql">GTIN: 8436017204912</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                  Isla de Monstruos: Expansión Abismo
+                </h3>
+<span class="font-label-sm text-[11px] text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">info</span>
+                  Requiere juego base
+                </span>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.7</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(42)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline gap-2">
+<span class="font-price-lg text-price-lg text-error">₡20 800</span>
+<span class="font-body-sm text-body-sm text-outline line-through">₡26 000</span>
+</div>
+<button class="add-to-cart-btn w-full h-10 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md font-semibold transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm" data-name="Isla de Monstruos: Abismo" data-sku="ISLA-ABISMO">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span>Agregar</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 3: Duelo de Tabernas -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Tavern brawl fantasy card board game Duelo de Tabernas, lively dwarven and elven brawlers clinking beer steins with playing cards spread around on a rustic tavern table." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD01doRKKvrQwfBuCGJiEhYYHdQz6gxRlfjJ-NdR40P7_uO3MTt7_aUvt_EEj8Q23LhuCKqhQYVYzxI_dHFdi0aAxVAYzc22glrxJ0406wnXH7px4Tfp0f1AOrinIHOuFfTBYFaOpE-wDbG13l_fPJLUUtQ-KZlqIDxyjoD_EcqneUCKa6QWmJpwWd6L0ZDTzFEpW5rB-yE5AqhcC4Gqq6q_6NriBZm45OL8nBBwjI">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold shadow-sm">¡Solo 2 disponibles!</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-primary">Asmodee</span>
+<span class="font-code-sql">GTIN: 8435123490182</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                  Duelo de Tabernas: Fantasy Brawl
+                </h3>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.5</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(65)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline justify-between">
+<span class="font-price-lg text-price-lg text-primary">₡18 500</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Bajo stock</span>
+</div>
+<button class="add-to-cart-btn w-full h-10 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md font-semibold transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm" data-name="Duelo de Tabernas" data-sku="DUELO-TAB">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span>Agregar</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 4: Terraforming Mars: Colonias Espaciales -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Terraforming Mars space expansion board game box showing domes on red planet Mars, space colony transport shuttles, sci-fi metallic token designs on clean studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgUaRXhPjSTmMURzf_GJrezcZPUj6c-LilXdH9P_AciaaYAAdxjcc8nrhugp0HMlDb8Bah9JljgOTSzgWbfiP4cYLbUZHHtiUvpQU8dHUenB-AoGQ6ZXxqkyG_O_CWDuzb9mKqpRAVqtgWc2stxhprDTmj1py_oINgdvBchvqSyesbvQKFvlrIaYZ3HkXgiys5nm_UpZWVVDARO3NnAaViVOaVECcy9-vN7g_jlg8">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-bold shadow-sm">Preventa</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-primary">Stonemaier Games</span>
+<span class="font-code-sql">GTIN: 8439901238472</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                  Terraforming Mars: Colonias Espaciales
+                </h3>
+<span class="font-label-sm text-[11px] text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">calendar_clock</span>
+                  Lanzamiento: 10 Dic 2024
+                </span>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.8</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(94)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline justify-between">
+<span class="font-price-lg text-price-lg text-primary">₡32 000</span>
+<span class="font-label-sm text-label-sm text-outline">Reserva</span>
+</div>
+<button class="preorder-btn w-full h-10 rounded-lg bg-secondary-container hover:bg-secondary-fixed text-on-secondary-container font-title-sm text-body-md font-bold transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm" data-name="Terraforming Mars: Colonias" data-sku="TM-COLONIAS">
+<span class="material-symbols-outlined text-[18px]">bookmark_add</span>
+<span>Reservar Preventa</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 5: Gatitos Explosivos -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Exploding Kittens style quirky hilarious card game box with funny animated cartoon cats wearing bomb gear, bright red card decks fanned out on a yellow playmat." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1fElOzwjNoxmupTunLQDH4MSiASoWOnbTnw5fhMYv3d9bn4L7-nLPA5IvEMmDQ-2S9G6717JdO_-Uet3d3CRwG-2Mqvbs1SGohtVAuKUeiahLSXafaRS4ZR2vpYaaaDPbTy-5se0OvEYGhC3oyyhH3DKwK4-yeapNkGDpFEOW3sL6-74EBZlrxyiYU9If0lMN7Lthvc2PVTHU8f8eI2RVAzElqbAcNvvWH8ukmdc">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-bold shadow-sm">Disponible</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-primary">Asmodee</span>
+<span class="font-code-sql">GTIN: 8438102938471</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                  Gatitos Explosivos: Edición Caos
+                </h3>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.6</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(210)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline justify-between">
+<span class="font-price-lg text-price-lg text-primary">₡14 900</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">Party Game</span>
+</div>
+<button class="add-to-cart-btn w-full h-10 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md font-semibold transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm" data-name="Gatitos Explosivos" data-sku="GATITOS-CAOS">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span>Agregar</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 6: Raíces del Bosque: Los Clanes Rebeldes (Agotado) -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm opacity-80 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale contrast-75" data-alt="Root woodland faction strategy board game artwork showing woodland creatures mice and foxes wearing armor marching through autumnal forest with miniature wooden meeples." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt9O64mioZ-pfnAjq15778Vd0S5nFmSxUYJWyWq_3iJ24AV0avq7PZsn8fmnqeB_-Scjo76jMSzYmx0Xkyfxe-a3M-v9HWD90nfS-uWRhi6g5Lv9ZKWvIHG2xbho3Bg02gFg0mwWNZcKFfe5I5he7COY1lDOY9xkhSWYS9mtqAmnZp-zcajXPidnYCOj36LENlbhnpivlV1QBECr7qq7Mi1mUZXQhOyczYg7C3tV8">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold shadow-sm">Agotado</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-outline">Ludonova</span>
+<span class="font-code-sql">GTIN: 8431102938475</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface-variant leading-snug">
+                  Raíces del Bosque: Los Clanes Rebeldes
+                </h3>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-outline">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.9</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(88)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline justify-between">
+<span class="font-price-lg text-price-lg text-outline">₡38 500</span>
+<span class="font-label-sm text-label-sm text-error">Sin inventario</span>
+</div>
+<button class="w-full h-10 rounded-lg bg-surface-container text-outline font-title-sm text-body-md font-semibold cursor-not-allowed flex items-center justify-center gap-1.5" disabled="">
+<span class="material-symbols-outlined text-[18px]">block</span>
+<span>Agotado</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 7: Sombras sobre Camelot -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Arthurian medieval board game Knights of the Round Table and Holy Grail quest, dramatic shadows, metal chalice, hand-painted miniatures of King Arthur knights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKrwHY6zzOkjD23de2uxcsFZEI6Gl-wnAHQtp77TFhtZ85y298QKIavN5Bs_VtuomrpgjGN9Xy3KSkiCkBc0h5zN9kE6SAcWo8RkoyKwdUssnQaH7WfHfKEWc22APkrpflG3ubEx2n9U05jr0ipwN-ExvBhWVcSTVP4QfFwGOJlXokf0G6a2lRLR4FOaCZDxvZELOgi_A3RsKfPPwo02GJUyXzNwOA_knbA-INKN8">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-bold shadow-sm">Disponible</span>
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold shadow-sm">-20%</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-primary">Fantasy Flight</span>
+<span class="font-code-sql">GTIN: 8436602938109</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                  Sombras sobre Camelot: Redención
+                </h3>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.4</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(31)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline gap-2">
+<span class="font-price-lg text-price-lg text-error">₡28 800</span>
+<span class="font-body-sm text-body-sm text-outline line-through">₡36 000</span>
+</div>
+<button class="add-to-cart-btn w-full h-10 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md font-semibold transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm" data-name="Sombras sobre Camelot" data-sku="CAMELOT-RED">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span>Agregar</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 8: Carcassonne: Niebla en las Murallas -->
+<article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+<div class="relative">
+<div class="w-full h-48 bg-surface-container overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Carcassonne tile placement board game expansion with ghostly mist, medieval castle city ramparts, wooden meeple figures on cobblestone paths in atmospheric daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCra0PuAl_rFYTxgtBjsSp2aeXZTSxP4pCsEFeo3AoysHSDrqf196h54AD07O8V8OA2bxrgnSxK7jQ_IwNWJSq8z26O88yuB4lY_IKphZBgK8h2fxfjdVso0enh3xAVXGMBsklHfUKDwcnX5rgvbmg5NocVCDvOmliTvbKsJMDJKU1Npx-DYwhjYDjZgGoyNfub6fA5xMaLHRESprr_qkqSFS7KxCt1mDqddklvWU4">
+<div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold shadow-sm">Expansión</span>
+</div>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-outline font-label-sm text-[11px]">
+<span class="font-bold uppercase tracking-wider text-primary">Devir</span>
+<span class="font-code-sql">GTIN: 8437701928374</span>
+</div>
+<h3 class="font-title-sm text-body-md font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                  Carcassonne: Niebla en las Murallas
+                </h3>
+<div class="flex items-center gap-1 mt-0.5">
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md font-bold ml-0.5">4.8</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(77)</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-baseline justify-between">
+<span class="font-price-lg text-price-lg text-primary">₡24 900</span>
+<span class="font-label-sm text-label-sm text-outline">En Stock</span>
+</div>
+<button class="add-to-cart-btn w-full h-10 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-body-md font-semibold transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm" data-name="Carcassonne: Niebla" data-sku="CARC-NIEBLA">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span>Agregar</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+<!-- PAGINATION & METRICS BAR -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-sm mt-space-xs">
+<button class="w-full sm:w-auto px-4 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-body-md font-medium transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+<span>Anterior</span>
+</button>
+<div class="flex items-center gap-1">
+<button class="w-9 h-9 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">1</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors">2</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors">3</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors">4</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors">5</button>
+</div>
+<button class="w-full sm:w-auto px-4 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-body-md font-medium transition-colors flex items-center justify-center gap-1">
+<span>Siguiente</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- DATABASE ACADEMIC TECHNICAL DEMO NOTICE -->
+
+</section>
+</div>
+</div>
+
+</div></main><footer class="w-full bg-surface-container-lowest border-t border-outline-variant/40 mt-auto"><div class="max-w-7xl mx-auto px-margin pt-space-2xl pb-space-xl"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter mb-space-2xl"><div class="lg:col-span-2 flex flex-col gap-space-md"><div class="flex items-center gap-space-xs"><img alt="Ludikard Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrB9BULcgzhpejuGwoUXU2K3eTmY9StWWrW_dBoO8zjZ-BKdV4n63jRXcmevBLe2rFzYCs5qmGBk4zAYICWbSIwRtHHtz5pJK_0Zq21p374U-t0aZlPNN8TVdW3hjltoyU1zc9XE91W8WfeH1kJlWtQkxigECndLwW0JoUCcnEnOzLifezwALjsTG7P72X6sNh9nmfEmKKZkFwtihgcOqaQhDPiE5rUdwVcP880kFZPc"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">LUDIKARD</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Tu tienda especializada en juegos de mesa modernos, cartas coleccionables, dados y miniaturas en Costa Rica. Fomentando la comunidad analógica y el pensamiento estratégico.</p><div class="flex items-center gap-space-sm pt-space-xs"></div></div><div class="flex flex-col gap-space-sm"><h3 class="font-title-md text-title-md text-on-surface font-bold">Categorías</h3><ul class="flex flex-col gap-2 font-body-md text-body-md text-on-surface-variant"><li class="hover:text-primary transition-colors"><a data-path="catalogo" href="catalogo.html">Eurogames &amp; Estrategia</a></li><li class="hover:text-primary transition-colors"><a data-path="catalogo" href="catalogo.html">Juegos Familiares &amp; Party</a></li><li class="hover:text-primary transition-colors"><a data-path="expansiones" href="#">Expansiones Oficiales</a></li><li class="hover:text-primary transition-colors"><a data-path="preventas" href="#">Preventas y Reservas</a></li><li class="hover:text-primary transition-colors"><a data-path="catalogo" href="catalogo.html">TCG &amp; Juegos de Cartas</a></li></ul></div><div class="flex flex-col gap-space-sm"><h3 class="font-title-md text-title-md text-on-surface font-bold">Políticas &amp; Ayuda</h3><ul class="flex flex-col gap-2 font-body-md text-body-md text-on-surface-variant"><li class="hover:text-primary transition-colors"><a data-path="politicas-envio" href="#">Tiempos y Tarifas de Envío</a></li><li class="hover:text-primary transition-colors"><a data-path="garantia-devoluciones" href="#">Garantía de Componentes</a></li><li class="hover:text-primary transition-colors"><a data-path="terminos-servicio" href="#">Términos del Servicio</a></li><li class="hover:text-primary transition-colors"><a data-path="preguntas-frecuentes" href="#">Preguntas Frecuentes</a></li><li class="hover:text-primary transition-colors"><a data-path="contacto" href="#">Canales de Soporte</a></li></ul></div></div><div class="border-t border-outline-variant/30 pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex flex-col md:flex-row items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant text-center md:text-left"><span>© 2025 Ludikard Costa Rica S.A. Todos los derechos reservados.</span><span class="hidden md:inline text-outline-variant">•</span></div><div class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/40 text-center"></div></div></div></footer>
+
+
+
+<script src="../js/catalogo.js" defer></script></body></html>

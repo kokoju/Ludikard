@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Reportes</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="pedidos" href="pedidos.html">Pedidos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="moderacion-de-resenas-y-calificaciones-(a8)" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria-transaccional-y-triggers-(a10)" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm font-body-md text-body-md flex items-center justify-between" data-path="reportes-analiticos-y-financieros-(a11)" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold">Admin Master</div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none">superuser@ludikard.cr</div></div></div></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- 1. Encabezado de la página -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+<div class="flex flex-col gap-1 max-w-2xl"><h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Reportes Analíticos y Financieros</h1><p class="font-body-md text-body-md text-on-surface-variant">Módulo de inteligencia de negocios (BI), estados financieros y análisis multidimensional respaldado por Vistas Indexadas (Indexed Views), funciones de ventana T-SQL (OVER, PARTITION BY) y procedimientos analíticos optimizados con Read Committed Snapshot Isolation (RCSI).</p></div>
+<!-- Acciones Cabecera -->
+<div class="flex flex-col gap-2 w-full lg:w-auto shrink-0"><div class="flex flex-wrap sm:flex-nowrap items-center gap-2"><button class="flex-1 border border-outline-variant/30 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-[12px] font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap shadow-sm transition-all" type="button"><span class="material-symbols-outlined text-[18px] text-primary">download</span><span>Exportar Paquete Fiscal (PDF / Excel / XML)</span></button><button class="flex-1 border border-outline-variant/30 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-[12px] font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap shadow-sm transition-all" type="button"><span class="material-symbols-outlined text-[18px] text-secondary">schedule</span><span>Programar Envío Automatizado (SQL Agent)</span></button></div><button class="w-full bg-primary hover:bg-primary-container text-on-primary text-[14px] font-semibold py-2.5 px-5 rounded-xl shadow-sm flex items-center justify-center gap-2 whitespace-nowrap transition-all" type="button"><span class="material-symbols-outlined text-[18px]">query_stats</span><span>+ Generar Reporte Personalizado</span></button></div>
+</div>
+<!-- 2. Banner de Arquitectura de Vistas Indexadas y Rendimiento -->
+
+<!-- 3. Barra de Filtros y Selector de Período Global -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Rango Temporal -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-outline uppercase font-bold">Período Fiscal</label>
+<div class="relative">
+<select class="h-10 px-space-sm pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary shadow-sm font-semibold">
+<option>Mes Actual (Octubre 2024)</option>
+<option>Q3 2024 (Jul - Sep)</option>
+<option>Año Fiscal 2024 (YTD)</option>
+<option>Personalizado...</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-2.5 top-2.5 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Editorial -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-outline uppercase font-bold">Editorial / Proveedor</label>
+<div class="relative">
+<select class="h-10 px-space-sm pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary shadow-sm">
+<option>Todas las Editoriales (Consolidado)</option>
+<option>Devir Iberia / Américas</option>
+<option>Asmodee Group (Fantasy Flight, Z-Man)</option>
+<option>Maldito Games</option>
+<option>Arcane Tinmen / Dragon Shield</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-2.5 top-2.5 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Categoría / Mecánica -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-outline uppercase font-bold">Categoría / Mecánica</label>
+<div class="relative">
+<select class="h-10 px-space-sm pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary shadow-sm">
+<option>Todas las Categorías</option>
+<option>Eurogames Complejos (Worker Placement)</option>
+<option>Estrategia &amp; Control de Área</option>
+<option>TCG / Living Card Games</option>
+<option>Accesorios &amp; Protectores (Sleeves)</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-2.5 top-2.5 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Canal -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-outline uppercase font-bold">Canal de Venta</label>
+<div class="relative">
+<select class="h-10 px-space-sm pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary shadow-sm">
+<option>Todos los Canales</option>
+<option>E-Commerce Web (Storefront Principal)</option>
+<option>Showroom Físico / B2B San José</option>
+<option>Mercado Libre Oficial</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-2.5 top-2.5 pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Switch YoY -->
+<div class="flex items-center gap-space-sm pt-2 lg:pt-0">
+
+<button class="w-10 h-10 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" title="Refrescar vista" type="button">
+<span class="material-symbols-outlined text-[20px]">refresh</span>
+</button>
+</div>
+</div>
+<!-- 4. KPIs Ejecutivos Financieros (4 tarjetas) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- KPI 1 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider">Ingresos Brutos Totales</span>
+<span class="font-price-lg text-price-lg text-on-surface mt-1">₡18,450,200 <span class="font-code-sql text-[12px] font-normal text-on-surface-variant">CRC</span></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/15 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">payments</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-body-sm">
+<span class="flex items-center gap-1 font-bold text-tertiary font-code-sql text-[12px]">
+<span class="material-symbols-outlined text-[16px]">trending_up</span> +24.8%
+          </span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">vs mes ant. (₡14,780k)</span>
+</div>
+<!-- Sparkline SVG -->
+<svg class="w-full h-8 overflow-visible text-tertiary" viewBox="0 0 200 40">
+<path d="M0,32 Q25,28 50,22 T100,18 T150,8 T200,4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+<path d="M0,32 Q25,28 50,22 T100,18 T150,8 T200,4 L200,40 L0,40 Z" fill="currentColor" fill-opacity="0.12"></path>
+<circle cx="200" cy="4" fill="currentColor" r="3.5"></circle>
+</svg>
+<span class="font-code-sql text-[11px] text-outline mt-0.5">1,420 órdenes cerradas (dbo.Pedidos)</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider">Margen Bruto Promedio</span>
+<span class="font-price-lg text-price-lg text-primary mt-1">41.6% <span class="font-body-sm text-[13px] font-semibold text-tertiary">(Saludable)</span></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">pie_chart</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col gap-2">
+<div class="flex justify-between font-code-sql text-[12px]">
+<span class="text-on-surface-variant font-medium">Utilidad: <strong class="text-on-surface">₡7,675,283</strong></span>
+<span class="text-outline">COGS: ₡10,774,917</span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 41.6%"></div>
+</div>
+<span class="font-code-sql text-[11px] text-outline">Margen ponderado en juegos base + expansiones</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider">Ticket Promedio (AOV)</span>
+<span class="font-price-lg text-price-lg text-on-surface mt-1">₡48,500 <span class="font-code-sql text-[12px] font-normal text-on-surface-variant">CRC</span></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col gap-2">
+<div class="flex items-center justify-between text-body-sm">
+<span class="font-code-sql text-[12px] font-bold text-tertiary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">trending_up</span> +8.4% YoY
+          </span>
+<span class="font-code-sql text-[12px] text-on-surface-variant">3.2 artículos / orden</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low font-body-sm text-[12px] text-on-surface-variant">
+          Impulsado por bundling con fundas protectores y preventas exclusivas.
+        </div>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider">Recaudación IVA (13%)</span>
+<span class="font-price-lg text-price-lg text-on-surface mt-1">₡2,398,526 <span class="font-code-sql text-[12px] font-normal text-on-surface-variant">CRC</span></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">account_balance</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-code-sql text-[12px]">
+<span class="text-tertiary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">verified</span> 100% Conciliado
+          </span>
+<span class="text-outline">DGT Hacienda CR</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex items-center justify-between text-[11px] font-code-sql">
+<span class="text-on-surface-variant">Facturas Emitidas:</span>
+<span class="font-bold text-on-surface">1,420 Electrónicas XML</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Catálogo de los 10 Informes Oficiales (Pestañas Rápidas) -->
+<div class="rounded-xl bg-surface-container-lowest p-space-xs shadow-sm overflow-x-auto">
+<div class="flex items-center gap-1.5 min-w-max">
+<button class="px-space-sm py-2 rounded-lg bg-primary text-on-primary font-title-sm text-body-sm shadow-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">receipt_long</span>
+<span>1. Ventas y Facturación</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">domain</span>
+<span>2. Rentabilidad por Editorial</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">inventory</span>
+<span>3. Rotación de Inventario (Kardex)</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">policy</span>
+<span>4. Desglose Fiscal e IVA</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">sell</span>
+<span>5. Eficacia de Promociones</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">group</span>
+<span>6. LTV y RFM Clientes</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">remove_shopping_cart</span>
+<span>7. Carritos Abandonados</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">local_shipping</span>
+<span>8. Logística GAM vs Regional</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">grade</span>
+<span>9. Rating y Reseñas</span>
+</button>
+<button class="px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-title-sm text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">assignment_return</span>
+<span>10. Reembolsos y Pérdidas</span>
+</button>
+</div>
+</div>
+<!-- 6. Contenido del Informe Activo: Layout Master-Detail (70% - 30%) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Lado Izquierdo (70% - 8/12 Desktop) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Tabla Analítica Multidimensional -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between flex-wrap gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">table_chart</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Desglose de Ventas por Producto y Margen</h2>
+</div>
+<div class="flex items-center gap-space-xs font-code-sql text-[11px] text-on-surface-variant">
+<span>Query Cost: <strong class="text-tertiary">0.00342</strong></span>
+<span>•</span>
+<span>Indexed Scan on <strong class="text-on-surface">dbo.vw_ResumenVentasDiarias</strong></span>
+</div>
+</div>
+<!-- Tabla -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-low text-on-surface font-title-sm text-[12px] uppercase tracking-wider">
+<th class="py-2.5 px-3 rounded-l-lg">Línea / Juego</th>
+<th class="py-2.5 px-3">Editorial</th>
+<th class="py-2.5 px-3 text-right">Uds.</th>
+<th class="py-2.5 px-3 text-right">Ingresos (CRC)</th>
+<th class="py-2.5 px-3 text-right">Costo (CRC)</th>
+<th class="py-2.5 px-3 text-right">Margen</th>
+<th class="py-2.5 px-3 text-center">Rotación</th>
+<th class="py-2.5 px-3 text-right rounded-r-lg">Tendencia</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<!-- Fila 1 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="py-3 px-3 font-semibold text-on-surface">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Dune: Imperium + Auge de Ix</span>
+</div>
+</td>
+<td class="py-3 px-3 text-on-surface-variant font-code-sql text-[12px]">Devir Iberia</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold">184</td>
+<td class="py-3 px-3 text-right font-code-sql text-on-surface">₡10,819,200</td>
+<td class="py-3 px-3 text-right font-code-sql text-outline">₡5,950,560</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold text-tertiary">45.0%</td>
+<td class="py-3 px-3 text-center font-code-sql text-primary font-bold">12 días</td>
+<td class="py-3 px-3 text-right">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-code-sql text-[11px] font-bold">+32%</span>
+</td>
+</tr>
+<!-- Fila 2 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="py-3 px-3 font-semibold text-on-surface">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Ark Nova (Edición Español)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-on-surface-variant font-code-sql text-[12px]">Maldito Games</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold">112</td>
+<td class="py-3 px-3 text-right font-code-sql text-on-surface">₡7,224,000</td>
+<td class="py-3 px-3 text-right font-code-sql text-outline">₡4,406,640</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold text-on-surface">39.0%</td>
+<td class="py-3 px-3 text-center font-code-sql text-on-surface">18 días</td>
+<td class="py-3 px-3 text-right">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-code-sql text-[11px] font-bold">+15%</span>
+</td>
+</tr>
+<!-- Fila 3 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="py-3 px-3 font-semibold text-on-surface">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Catan: El Maletín 25 Años</span>
+</div>
+</td>
+<td class="py-3 px-3 text-on-surface-variant font-code-sql text-[12px]">Devir</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold">68</td>
+<td class="py-3 px-3 text-right font-code-sql text-on-surface">₡4,896,000</td>
+<td class="py-3 px-3 text-right font-code-sql text-outline">₡2,790,720</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold text-tertiary">43.0%</td>
+<td class="py-3 px-3 text-center font-code-sql text-on-surface">24 días</td>
+<td class="py-3 px-3 text-right">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-code-sql text-[11px] font-bold">0% Est.</span>
+</td>
+</tr>
+<!-- Fila 4 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="py-3 px-3 font-semibold text-on-surface">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+<span>Terraforming Mars Big Box</span>
+</div>
+</td>
+<td class="py-3 px-3 text-on-surface-variant font-code-sql text-[12px]">Maldito Games</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold">42</td>
+<td class="py-3 px-3 text-right font-code-sql text-on-surface">₡3,738,000</td>
+<td class="py-3 px-3 text-right font-code-sql text-outline">₡2,317,560</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold text-on-surface">38.0%</td>
+<td class="py-3 px-3 text-center font-code-sql text-error font-bold">31 días</td>
+<td class="py-3 px-3 text-right">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-code-sql text-[11px] font-bold">-4%</span>
+</td>
+</tr>
+<!-- Fila 5 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="py-3 px-3 font-semibold text-on-surface">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>Dragon Shield Matte Sleeves (Pack x10)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-on-surface-variant font-code-sql text-[12px]">Arcane Tinmen</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold">395</td>
+<td class="py-3 px-3 text-right font-code-sql text-on-surface">₡3,752,500</td>
+<td class="py-3 px-3 text-right font-code-sql text-outline">₡1,801,200</td>
+<td class="py-3 px-3 text-right font-code-sql font-bold text-tertiary">52.0%</td>
+<td class="py-3 px-3 text-center font-code-sql text-tertiary font-bold">8 días</td>
+<td class="py-3 px-3 text-right">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-code-sql text-[11px] font-bold">+48% 🔥</span>
+</td>
+</tr>
+</tbody>
+<tfoot>
+<tr class="bg-surface-container text-on-surface font-title-sm text-[13px] font-bold">
+<td class="py-3 px-3 rounded-l-lg">TOTAL CONSOLIDADO (5 LÍNEAS TOP)</td>
+<td class="py-3 px-3 font-code-sql text-[11px] text-on-surface-variant">MULTI-PROV</td>
+<td class="py-3 px-3 text-right font-code-sql">801</td>
+<td class="py-3 px-3 text-right font-code-sql text-primary">₡30,429,700</td>
+<td class="py-3 px-3 text-right font-code-sql">₡17,266,680</td>
+<td class="py-3 px-3 text-right font-code-sql text-tertiary">43.2% AVG</td>
+<td class="py-3 px-3 text-center font-code-sql">18.6 d</td>
+<td class="py-3 px-3 text-right rounded-r-lg font-code-sql text-tertiary">+21.4%</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</div>
+<!-- Visualización Gráfica Complementaria (Editoriales + Acumulado Semanal) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Gráfico 1: Ventas por Editorial -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface">Participación por Editorial</h3>
+<span class="font-code-sql text-[11px] text-outline font-semibold">T-SQL GROUP BY</span>
+</div>
+<div class="flex flex-col gap-3 my-auto">
+<!-- Devir -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-[12px]">
+<span class="font-semibold text-on-surface">Devir Iberia / Américas</span>
+<span class="font-code-sql font-bold text-primary">48% (₡8,856,096)</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 48%"></div>
+</div>
+</div>
+<!-- Maldito Games -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-[12px]">
+<span class="font-semibold text-on-surface">Maldito Games</span>
+<span class="font-code-sql font-bold text-primary">26% (₡4,797,052)</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 26%"></div>
+</div>
+</div>
+<!-- Asmodee -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-[12px]">
+<span class="font-semibold text-on-surface">Asmodee Group</span>
+<span class="font-code-sql font-bold text-secondary">18% (₡3,321,036)</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 18%"></div>
+</div>
+</div>
+<!-- Otros -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-[12px]">
+<span class="font-semibold text-on-surface">Otras Editoriales &amp; Indie</span>
+<span class="font-code-sql font-bold text-outline">8% (₡1,476,016)</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-outline-variant rounded-full" style="width: 8%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Gráfico 2: Ingresos Semanales Acumulados -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface">Ventas Semanales Octubre</h3>
+<span class="font-code-sql text-[11px] text-tertiary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +24.8% MTD
+            </span>
+</div>
+<div class="h-44 flex items-end justify-between gap-3 pt-6 pb-2 px-2">
+<!-- Sem 1 -->
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<span class="font-code-sql text-[10px] text-outline">₡3.4M</span>
+<div class="w-full bg-surface-container-high rounded-t-lg transition-all hover:bg-primary" style="height: 45%"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">Sem 1</span>
+</div>
+<!-- Sem 2 -->
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<span class="font-code-sql text-[10px] text-outline">₡4.2M</span>
+<div class="w-full bg-surface-container-high rounded-t-lg transition-all hover:bg-primary" style="height: 60%"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">Sem 2</span>
+</div>
+<!-- Sem 3 -->
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<span class="font-code-sql text-[10px] text-outline">₡4.9M</span>
+<div class="w-full bg-surface-container-high rounded-t-lg transition-all hover:bg-primary" style="height: 75%"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">Sem 3</span>
+</div>
+<!-- Sem 4 -->
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<span class="font-code-sql text-[10px] font-bold text-primary">₡5.9M</span>
+<div class="w-full bg-primary rounded-t-lg shadow-sm" style="height: 95%"></div>
+<span class="font-label-sm text-label-sm text-primary font-bold">Sem 4</span>
+</div>
+</div>
+<span class="font-code-sql text-[11px] text-outline text-center">Acumulación semanal procesada con SUM(Total) OVER(ORDER BY Semana)</span>
+</div>
+</div>
+</div>
+<!-- Lado Derecho: Panel Inspector y Centro de Descargas (30% - 4/12 Desktop) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Tarjeta Parámetros del Reporte Activo -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">info</span>
+<h3 class="font-title-sm text-title-sm text-on-surface">Metadatos de Ejecución</h3>
+</div>
+<span class="px-2 py-0.5 rounded font-code-sql text-[10px] font-bold bg-surface-container text-on-surface">RPT-FIN-001</span>
+</div>
+<div class="space-y-2 bg-surface-container-low p-space-sm rounded-lg font-code-sql text-[11px]">
+<div class="flex justify-between">
+<span class="text-outline">Procedimiento:</span>
+<span class="font-bold text-on-surface truncate ml-1">dbo.sp_Reportes_VentasYMargen</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">Vista Materializada:</span>
+<span class="font-bold text-primary truncate ml-1">dbo.vw_ResumenVentasDiarias</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">Generado:</span>
+<span class="text-on-surface">24/10/2024 16:30:12</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">Tiempo Motor:</span>
+<span class="font-bold text-tertiary">2.1 ms (Cache Hit 98%)</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">Plan de Ejecución:</span>
+<span class="text-on-surface">Index Seek (Clustered)</span>
+</div>
+</div>
+</div>
+<!-- Desglose de Margen por Tipo de Producto -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm">
+<h3 class="font-title-sm text-title-sm text-on-surface">Margen por Línea de Producto</h3>
+<div class="space-y-3 pt-1">
+<div>
+<div class="flex justify-between text-body-sm font-semibold mb-1">
+<span>Juegos Base (Core Games)</span>
+<span class="font-code-sql text-primary font-bold">42%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary" style="width: 42%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-semibold mb-1">
+<span>Expansiones &amp; Add-ons</span>
+<span class="font-code-sql text-tertiary font-bold">48%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-tertiary" style="width: 48%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-semibold mb-1">
+<span>Accesorios, Protectores &amp; Dados</span>
+<span class="font-code-sql text-secondary font-bold">55%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary-container" style="width: 55%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Centro de Exportaciones y Conectividad -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-2.5">
+<h3 class="font-title-sm text-title-sm text-on-surface mb-1">Exportación y Enlace BI</h3>
+<button class="w-full py-2.5 px-space-sm rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-body-sm flex items-center justify-between shadow-sm transition-all" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-error">picture_as_pdf</span>
+<span>Descargar Informe (PDF Certificado)</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-outline">arrow_forward</span>
+</button>
+<button class="w-full py-2.5 px-space-sm rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-body-sm flex items-center justify-between shadow-sm transition-all" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">table_view</span>
+<span>Exportar Crudos (CSV / XLSX / JSON)</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-outline">arrow_forward</span>
+</button>
+<button class="w-full py-2.5 px-space-sm rounded-xl bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed font-title-sm text-body-sm flex items-center justify-between shadow-sm transition-all" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">hub</span>
+<span>Conectar con Power BI (OData Feed)</span>
+</div>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+</div>
+<!-- Recomendaciones Analíticas Automatizadas (Insights) -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[20px]">auto_awesome</span>
+<h3 class="font-title-sm text-title-sm text-on-surface">Insights Automatizados</h3>
+</div>
+<div class="flex flex-col gap-2.5">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="font-title-sm text-[12px] font-bold text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+              Oportunidad de Reabastecimiento
+            </span>
+<p class="font-body-sm text-[12px] text-on-surface-variant">
+              Las expansiones de <strong>Dune: Imperium</strong> registran una rotación récord de <strong>12 días</strong>. Existe riesgo de quiebre de stock en preventa antes del evento de Black Friday.
+            </p>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="font-title-sm text-[12px] font-bold text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">trending_up</span>
+              Maximización de Margen
+            </span>
+<p class="font-body-sm text-[12px] text-on-surface-variant">
+              Los protectores <strong>Dragon Shield</strong> aportan <strong>52% de margen neto</strong> y aparecen en el <strong>38%</strong> de carritos virtuales vía cross-selling sugerido.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 7. Bloque de Especificaciones Técnicas RDBMS (Footer Institucional) -->
+
+</div></main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
+
+
+
+</body></html>

@@ -1,0 +1,670 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Clientes</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg bg-tertiary-container text-on-tertiary-container font-bold shadow-sm transition-all font-body-md text-body-md flex items-center justify-between" data-path="clientes" href="clientes.html">Clientes<span class="badge-active w-2 h-2 rounded-full bg-tertiary-fixed inline-block animate-pulse"></span></a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="pedidos" href="pedidos.html">Pedidos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="moderacion-de-resenas-y-calificaciones-(a8)" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria-transaccional-y-triggers-(a10)" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold">Admin Master</div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none">superuser@ludikard.cr</div></div></div></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- 1. ENCABEZADO SUPERIOR DEL CONTENIDO -->
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-space-md">
+  <div class="flex flex-col gap-1 max-w-2xl">
+    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Gestión y Mantenimiento de Clientes</h1>
+    <p class="font-body-md text-body-sm text-on-surface-variant leading-relaxed">
+      Administración centralizada de compradores, libretas de despacho GAM y regional, acumulación de Ludipuntos, segmentación de niveles RFM y auditoría de accesos al sistema.
+    </p>
+  </div>
+  <div class="flex flex-col gap-2 shrink-0 w-full md:w-auto"><div class="flex items-center gap-2"><button class="flex-1 md:flex-initial px-4 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-all flex items-center justify-center gap-2 shadow-sm font-semibold text-[12px] whitespace-nowrap"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">file_download</span><span>Descargar Directorio (CSV / Excel)</span></button><button class="flex-1 md:flex-initial px-4 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-all flex items-center justify-center gap-2 shadow-sm font-semibold text-[12px] whitespace-nowrap"><span class="material-symbols-outlined text-[16px] text-tertiary">verified_user</span><span>Auditoría de Actividad (Log)</span></button></div><button class="w-full py-2.5 px-5 rounded-xl bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm text-sm font-semibold whitespace-nowrap"><span class="material-symbols-outlined text-[18px]">person_add</span><span>+ Registrar Nuevo Cliente</span></button></div>
+</div>
+<!-- 2. BANNER DE INTEGRIDAD REFERENCIAL Y SEGURIDAD -->
+
+<!-- 3. TARJETAS DE MÉTRICAS RÁPIDAS (KPIS) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-space-sm">
+  <!-- KPI 1: Total Clientes -->
+  <div class="p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+    <div class="flex items-center justify-between">
+      <span class="font-label-sm text-[11px] font-bold text-outline uppercase tracking-wider whitespace-nowrap">Total Clientes</span>
+      <span class="w-7 h-7 rounded-lg bg-primary-fixed/20 flex items-center justify-center text-primary">
+        <span class="material-symbols-outlined text-[16px]">group</span>
+      </span>
+    </div>
+    <div class="mt-2 flex flex-col">
+      <span class="text-[22px] font-bold text-on-surface tracking-tight leading-tight">1,248</span>
+      <div class="flex items-center gap-1 text-[11px] font-code-sql mt-1 truncate">
+        <span class="text-tertiary font-bold flex items-center gap-0.5">
+          <span class="material-symbols-outlined text-[13px]">trending_up</span> +14.2%
+        </span>
+        <span class="text-outline">•</span>
+        <span class="text-on-surface-variant font-medium">96.4% Activos</span>
+      </div>
+    </div>
+  </div>
+  <!-- KPI 2: Clientes VIP -->
+  <div class="p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+    <div class="flex items-center justify-between">
+      <span class="font-label-sm text-[11px] font-bold text-outline uppercase tracking-wider whitespace-nowrap">Clientes VIP</span>
+      <span class="w-7 h-7 rounded-lg bg-secondary-fixed/50 flex items-center justify-center text-secondary">
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">hotel_class</span>
+      </span>
+    </div>
+    <div class="mt-2 flex flex-col">
+      <span class="text-[22px] font-bold text-on-surface tracking-tight leading-tight">184</span>
+      <div class="flex items-center gap-1 text-[11px] font-code-sql mt-1 truncate text-on-surface-variant">
+        <span class="text-secondary font-bold">Tier Oro/Diam.</span>
+        <span class="text-outline">•</span>
+        <span class="truncate">&gt; ₡150k CRC</span>
+      </div>
+    </div>
+  </div>
+  <!-- KPI 3: Ludipuntos -->
+  <div class="p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+    <div class="flex items-center justify-between">
+      <span class="font-label-sm text-[11px] font-bold text-outline uppercase tracking-wider whitespace-nowrap">Ludipuntos</span>
+      <span class="w-7 h-7 rounded-lg bg-tertiary-container/15 flex items-center justify-center text-tertiary">
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">loyalty</span>
+      </span>
+    </div>
+    <div class="mt-2 flex flex-col">
+      <span class="text-[22px] font-bold text-tertiary tracking-tight leading-tight">348.2k</span>
+      <div class="flex items-center gap-1 text-[11px] font-code-sql mt-1 truncate">
+        <span class="text-on-surface font-semibold">≈ ₡3.48M canje</span>
+        <span class="text-outline">•</span>
+        <span class="text-tertiary-container">1pt=₡10</span>
+      </div>
+    </div>
+  </div>
+  <!-- KPI 4: Reputación & Score -->
+  <div class="p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+    <div class="flex items-center justify-between">
+      <span class="font-label-sm text-[11px] font-bold text-outline uppercase tracking-wider whitespace-nowrap">Reputación &amp; Score</span>
+      <span class="w-7 h-7 rounded-lg bg-tertiary-container/15 flex items-center justify-center text-tertiary">
+        <span class="material-symbols-outlined text-[16px]">verified</span>
+      </span>
+    </div>
+    <div class="mt-2 flex flex-col">
+      <span class="text-[22px] font-bold text-on-surface tracking-tight leading-tight">98.5%</span>
+      <div class="flex items-center gap-1 text-[11px] font-code-sql mt-1 truncate text-on-surface-variant">
+        <span class="text-tertiary font-bold">0 contracargos</span>
+        <span class="text-outline">•</span>
+        <span>GAM Express</span>
+      </div>
+    </div>
+  </div>
+  <!-- KPI 5: Seguridad e Incidencias -->
+  <div class="p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+    <div class="flex items-center justify-between">
+      <span class="font-label-sm text-[11px] font-bold text-outline uppercase tracking-wider whitespace-nowrap">Seguridad &amp; Logs</span>
+      <span class="w-7 h-7 rounded-lg bg-error-container/40 flex items-center justify-center text-error">
+        <span class="material-symbols-outlined text-[16px]">warning</span>
+      </span>
+    </div>
+    <div class="mt-2 flex flex-col">
+      <span class="text-[22px] font-bold text-error tracking-tight leading-tight">3 Alertas</span>
+      <div class="flex items-center gap-1 text-[11px] font-code-sql mt-1 truncate">
+        <span class="text-secondary font-bold">2 Lockouts</span>
+        <span class="text-outline">•</span>
+        <span class="text-error font-semibold">1 disputa</span>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 4. FILTROS Y PESTAÑAS DE SEGMENTACIÓN -->
+<div class="flex flex-col gap-space-sm">
+<!-- Pestañas Superiores -->
+<div class="flex flex-wrap items-center gap-2 border-b-0 pb-1">
+<button class="px-space-md py-2 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-sm">
+<span>Todos los Clientes</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-lowest/20 text-on-primary text-[10px]">1,248</span>
+</button>
+<button class="px-space-md py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md flex items-center gap-2 shadow-sm">
+<span>Clientes VIP / Frecuentes</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[10px]">184</span>
+</button>
+<button class="px-space-md py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md flex items-center gap-2 shadow-sm">
+<span>Nuevos (Últimos 30 días)</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[10px]">96</span>
+</button>
+<button class="px-space-md py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md flex items-center gap-2 shadow-sm">
+<span>Inactivos (+90 días)</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[10px]">112</span>
+</button>
+<button class="px-space-md py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md flex items-center gap-2 shadow-sm">
+<span class="text-error">Cuentas Suspendidas</span>
+<span class="px-1.5 py-0.2 rounded-full bg-error-container text-on-error-container text-[10px] font-bold">3</span>
+</button>
+</div>
+<!-- Barra de Búsqueda y Selectores -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="relative flex-1 w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant text-[20px]">search</span>
+<input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="Buscar por Nombre, Cédula/DIMEX, Correo, Teléfono o ID..." type="text">
+</div>
+<div class="flex flex-col gap-2 shrink-0 w-full md:w-auto"><div class="flex items-center gap-2"><button class="flex-1 md:flex-initial px-4 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-all flex items-center justify-center gap-2 shadow-sm font-semibold text-[12px] whitespace-nowrap"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">file_download</span><span>Descargar Directorio (CSV / Excel)</span></button><button class="flex-1 md:flex-initial px-4 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-all flex items-center justify-center gap-2 shadow-sm font-semibold text-[12px] whitespace-nowrap"><span class="material-symbols-outlined text-[16px] text-tertiary">verified_user</span><span>Auditoría de Actividad (Log)</span></button></div><button class="w-full py-2.5 px-5 rounded-xl bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm text-sm font-semibold whitespace-nowrap"><span class="material-symbols-outlined text-[18px]">person_add</span><span>+ Registrar Nuevo Cliente</span></button></div>
+</div>
+</div>
+<!-- 5. LAYOUT DIVIDIDO MASTER-DETAIL (TABLA + INSPECTOR) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- LADO IZQUIERDO: TABLA DE CLIENTES (65% -> 8 de 12 columnas) -->
+<div class="xl:col-span-8 flex flex-col gap-space-sm">
+<div class="rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<div class="px-space-md py-space-sm bg-surface-container-low flex items-center justify-between border-b-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Directorio Centralizado de Clientes</span>
+<span class="px-2 py-0.5 rounded font-code-sql text-[10px] font-bold bg-surface-container text-on-surface-variant">dbo.Clientes</span>
+</div>
+<span class="font-code-sql text-[11px] text-outline font-semibold">ORDENADO POR: ULTIMA_ACTIVIDAD DESC</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-lowest text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-md">ID / Cliente</th>
+<th class="py-3 px-space-md">Identificación &amp; Contacto</th>
+<th class="py-3 px-space-md">Tier &amp; Fidelización</th>
+<th class="py-3 px-space-md">Historial Pedidos</th>
+<th class="py-3 px-space-md">Estado</th>
+<th class="py-3 px-space-md text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-sm text-body-sm">
+<!-- Fila 1 (SELECCIONADA) -->
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-primary">
+                      MV
+                    </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Mariana Villalobos A.</span>
+<span class="font-code-sql text-[10px] text-primary font-bold">#CLI-8492</span>
+</div>
+<span class="font-code-sql text-[11px] text-on-surface-variant truncate">mariana.va@gmail.com</span>
+<span class="font-code-sql text-[10px] text-outline">Reg: 14/03/2023</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="text-on-surface font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">badge</span> 1-1582-0492
+                    </span>
+<span class="text-on-surface-variant">+506 8841-2901</span>
+<span class="text-[10px] text-outline">San Pedro, Montes de Oca</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col items-start gap-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">hotel_class</span>
+                      ORO
+                    </span>
+<span class="font-code-sql text-[12px] font-bold text-tertiary">12,450 pts</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="font-bold text-on-surface">8 pedidos</span>
+<span class="text-primary font-semibold">₡482,500 CRC</span>
+<span class="text-[10px] text-outline">Últ: Hace 2h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container/15 text-tertiary font-label-sm text-[11px] font-bold inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block animate-pulse"></span>
+                    Activo
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg bg-surface-container text-primary hover:bg-primary hover:text-on-primary transition-all shadow-sm" title="Ver Perfil Completo">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm" title="Editar Registro">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm" title="Ver Historial Pedidos">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 2 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface font-bold text-sm flex items-center justify-center shadow-sm">
+                      CM
+                    </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Carlos Mora Solano</span>
+<span class="font-code-sql text-[10px] text-outline font-bold">#CLI-8310</span>
+</div>
+<span class="font-code-sql text-[11px] text-on-surface-variant truncate">carlos.mora@crgames.com</span>
+<span class="font-code-sql text-[10px] text-outline">Reg: 28/01/2023</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="text-on-surface font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">badge</span> 3-0391-0812
+                    </span>
+<span class="text-on-surface-variant">+506 7014-9982</span>
+<span class="text-[10px] text-outline">Curridabat, San José</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col items-start gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-bold font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">military_tech</span>
+                      PLATA
+                    </span>
+<span class="font-code-sql text-[12px] font-bold text-on-surface">5,120 pts</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="font-bold text-on-surface">3 pedidos</span>
+<span class="text-primary font-semibold">₡142,000 CRC</span>
+<span class="text-[10px] text-outline">Últ: Hace 4d</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container/15 text-tertiary font-label-sm text-[11px] font-bold inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block"></span>
+                    Activo
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg bg-surface-container text-primary hover:bg-primary hover:text-on-primary transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 3 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface font-bold text-sm flex items-center justify-center shadow-sm">
+                      AM
+                    </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Andrés Monge R.</span>
+<span class="font-code-sql text-[10px] text-outline font-bold">#CLI-8120</span>
+</div>
+<span class="font-code-sql text-[11px] text-on-surface-variant truncate">andres.monge@live.com</span>
+<span class="font-code-sql text-[10px] text-outline">Reg: 05/11/2022</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="text-on-surface font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">badge</span> 5-0219-0941
+                    </span>
+<span class="text-on-surface-variant">+506 8392-1104</span>
+<span class="text-[10px] text-outline">Liberia, Guanacaste</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col items-start gap-1">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-bold font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">diamond</span>
+                      DIAMANTE
+                    </span>
+<span class="font-code-sql text-[12px] font-bold text-tertiary">29,800 pts</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="font-bold text-on-surface">19 pedidos</span>
+<span class="text-primary font-semibold">₡984,300 CRC</span>
+<span class="text-[10px] text-outline">Últ: Hace 1 sem</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container/15 text-tertiary font-label-sm text-[11px] font-bold inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block"></span>
+                    Activo
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg bg-surface-container text-primary hover:bg-primary hover:text-on-primary transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 4 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface font-bold text-sm flex items-center justify-center shadow-sm">
+                      EB
+                    </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Esteban Barquero</span>
+<span class="font-code-sql text-[10px] text-outline font-bold">#CLI-7954</span>
+</div>
+<span class="font-code-sql text-[11px] text-on-surface-variant truncate">e.barquero@ice.go.cr</span>
+<span class="font-code-sql text-[10px] text-outline">Reg: 19/08/2022</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="text-on-surface font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">badge</span> 4-0182-0544
+                    </span>
+<span class="text-on-surface-variant">+506 8702-4519</span>
+<span class="text-[10px] text-outline">San Joaquín, Heredia</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col items-start gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-bold font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">shield</span>
+                      BRONCE
+                    </span>
+<span class="font-code-sql text-[12px] font-bold text-on-surface">1,400 pts</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="font-bold text-on-surface">1 pedido</span>
+<span class="text-primary font-semibold">₡34,000 CRC</span>
+<span class="text-[10px] text-outline">Últ: Hace 3 sem</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container/15 text-tertiary font-label-sm text-[11px] font-bold inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block"></span>
+                    Activo
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg bg-surface-container text-primary hover:bg-primary hover:text-on-primary transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Fila 5 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-full bg-error-container text-error font-bold text-sm flex items-center justify-center shadow-sm">
+                      VC
+                    </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Valeria Chinchilla</span>
+<span class="font-code-sql text-[10px] text-error font-bold">#CLI-7609</span>
+</div>
+<span class="font-code-sql text-[11px] text-on-surface-variant truncate">valeria.c@outlook.es</span>
+<span class="font-code-sql text-[10px] text-outline">Reg: 02/04/2022</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="text-on-surface font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-outline">badge</span> 1-1890-0321
+                    </span>
+<span class="text-on-surface-variant">+506 6128-4490</span>
+<span class="text-[10px] text-outline">San Antonio, Escazú</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col items-start gap-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-bold font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">military_tech</span>
+                      PLATA
+                    </span>
+<span class="font-code-sql text-[12px] font-bold text-on-surface-variant">4,200 pts</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col font-code-sql text-[12px]">
+<span class="font-bold text-on-surface">4 pedidos</span>
+<span class="text-primary font-semibold">₡168,900 CRC</span>
+<span class="text-[10px] text-error">Disputa abierta</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-[11px] font-bold inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-error inline-block"></span>
+                    Bloqueado
+                  </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg bg-surface-container text-primary hover:bg-primary hover:text-on-primary transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">lock_reset</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Paginación -->
+<div class="px-space-md py-space-sm bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="font-code-sql text-[12px] text-on-surface-variant">
+            Página <span class="font-bold text-on-surface">1</span> de <span class="font-bold text-on-surface">63</span> • Total de registros: <span class="font-bold text-primary">1,248 clientes</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container text-outline hover:text-on-surface hover:bg-surface-container-high transition-all font-label-md text-label-md disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-bold font-code-sql text-code-sql shadow-sm">1</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-bold font-code-sql text-code-sql">2</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-bold font-code-sql text-code-sql">3</button>
+<span class="px-2 text-outline">...</span>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-bold font-code-sql text-code-sql">63</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- LADO DERECHO: INSPECTOR DE CLIENTE SELECCIONADO (35% -> 4 de 12 columnas) -->
+<div class="xl:col-span-4 flex flex-col gap-space-md">
+<div class="rounded-xl bg-surface-container-lowest shadow-md overflow-hidden sticky top-20">
+<!-- Inspector Header -->
+<div class="p-space-md bg-inverse-surface text-inverse-on-surface flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">manage_accounts</span>
+<div>
+<span class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider block font-bold">INSPECTOR MASTER-DETAIL</span>
+<span class="font-title-sm text-title-sm text-inverse-on-surface font-bold">Ficha de Cliente #CLI-8492</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded font-code-sql text-[10px] bg-tertiary text-tertiary-fixed font-bold uppercase">CONEXIÓN VIGENTE</span>
+</div>
+<div class="p-space-md flex flex-col gap-space-md">
+<!-- Perfil resumido -->
+<div class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-container-low">
+<div class="w-14 h-14 rounded-2xl bg-primary-container text-on-primary flex items-center justify-center font-bold text-xl shadow-md shrink-0">
+              MV
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold text-on-surface truncate">Mariana Villalobos A.</span>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="px-2 py-0.2 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">hotel_class</span>
+                  VIP ORO
+                </span>
+<span class="font-code-sql text-[10px] text-tertiary font-bold">ACTIVA (IsActivo = 1)</span>
+</div>
+<span class="font-code-sql text-[11px] text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">local_shipping</span>
+                Última compra: Hace 2 horas
+              </span>
+</div>
+</div>
+<!-- Resumen de Fidelización y LTV -->
+<div class="grid grid-cols-3 gap-2 p-space-xs rounded-xl bg-surface-container">
+<div class="flex flex-col p-2 text-center rounded-lg bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-[10px] text-outline uppercase font-bold">Ludipuntos</span>
+<span class="font-title-sm text-title-sm text-tertiary font-bold mt-0.5">12,450</span>
+<span class="font-code-sql text-[9px] text-on-surface-variant font-semibold">Valor ₡12,450</span>
+</div>
+<div class="flex flex-col p-2 text-center rounded-lg bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-[10px] text-outline uppercase font-bold">Membresía</span>
+<span class="font-title-sm text-title-sm text-secondary font-bold mt-0.5">Tier Oro</span>
+<span class="font-code-sql text-[9px] text-on-surface-variant font-semibold">Experta</span>
+</div>
+<div class="flex flex-col p-2 text-center rounded-lg bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-[10px] text-outline uppercase font-bold">LTV Acumulado</span>
+<span class="font-title-sm text-title-sm text-primary font-bold mt-0.5">₡482.5k</span>
+<span class="font-code-sql text-[9px] text-on-surface-variant font-semibold">8 pedidos</span>
+</div>
+</div>
+<!-- Pestañas internas del panel -->
+<div class="flex items-center gap-1 border-b-0 pb-1">
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-bold text-center">Datos</button>
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-bold text-center hover:bg-surface-container-high transition-colors">Direcciones (2)</button>
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-bold text-center hover:bg-surface-container-high transition-colors">Pedidos</button>
+<button class="flex-1 py-1.5 px-2 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-bold text-center hover:bg-surface-container-high transition-colors">Seguridad</button>
+</div>
+<!-- Contenido Pestañas: Formulario & Direcciones -->
+<div class="flex flex-col gap-space-sm">
+<!-- Inputs rápidos -->
+<div class="grid grid-cols-2 gap-2">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] text-outline font-bold">Cédula CR / ID</label>
+<input class="w-full px-3 py-1.5 rounded-lg bg-surface-container-low font-code-sql text-[12px] text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" type="text" value="1-1582-0492">
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] text-outline font-bold">Teléfono Móvil</label>
+<input class="w-full px-3 py-1.5 rounded-lg bg-surface-container-low font-code-sql text-[12px] text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" type="text" value="+506 8841-2901">
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] text-outline font-bold">Correo Electrónico (Login Auth)</label>
+<input class="w-full px-3 py-1.5 rounded-lg bg-surface-container-low font-code-sql text-[12px] text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" type="email" value="mariana.va@gmail.com">
+</div>
+<!-- Libreta de Direcciones (dbo.DireccionesEnvio) -->
+<div class="flex flex-col gap-2 mt-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface uppercase font-bold tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">location_on</span>
+                  Libreta de Despacho GAM
+                </span>
+<span class="font-code-sql text-[10px] text-tertiary font-bold">+ Agregar Dirección</span>
+</div>
+<!-- Dirección 1 (Predeterminada) -->
+<div class="p-space-xs rounded-lg bg-surface-container-low flex flex-col gap-1 relative overflow-hidden">
+<div class="absolute right-2 top-2">
+<span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql bg-primary text-on-primary uppercase">PREDETERMINADA</span>
+</div>
+<div class="font-title-sm text-[13px] font-bold text-on-surface pr-24">Condominio Los Arcos, Casa #14B</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant leading-relaxed">
+                  San Pedro de Montes de Oca, San José (GAM Express - CP: 11501).
+                </p>
+<div class="flex items-center justify-between font-code-sql text-[10px] text-outline mt-1 pt-1 bg-surface-container/50 px-1.5 py-0.5 rounded">
+<span>Waze Ref: 9.9328° N, -84.0519° W</span>
+<span class="text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> Verificada
+                  </span>
+</div>
+</div>
+<!-- Dirección 2 -->
+<div class="p-space-xs rounded-lg bg-surface-container-lowest flex flex-col gap-1 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-[13px] font-bold text-on-surface">Oficina Torre Roble Piso 4</span>
+<span class="font-code-sql text-[10px] text-outline">Laboral</span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant">
+                  Escazú, frente a Multiplaza Escazú, San José.
+                </p>
+</div>
+</div>
+<!-- Últimos Pedidos -->
+<div class="flex flex-col gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface uppercase font-bold tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">local_mall</span>
+                Últimos Pedidos Vinculados
+              </span>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low text-[12px] font-code-sql">
+<div class="flex flex-col">
+<span class="font-bold text-on-surface">#LDK-2024-8905</span>
+<span class="text-outline text-[11px]">Dune: Imperium + Auge de Ix</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-bold text-primary">₡58,800 CRC</span>
+<span class="text-tertiary font-bold text-[10px]">ENVIADO</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low text-[12px] font-code-sql">
+<div class="flex flex-col">
+<span class="font-bold text-on-surface">#LDK-2024-8210</span>
+<span class="text-outline text-[11px]">Ark Nova (Edición Español)</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-bold text-primary">₡64,500 CRC</span>
+<span class="text-on-surface-variant font-bold text-[10px]">ENTREGADO</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Acciones del Cliente -->
+<div class="flex flex-col gap-2 pt-2">
+<button class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary font-title-sm text-title-sm font-bold hover:bg-primary transition-all flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Guardar Cambios (sp_Clientes_Actualizar)</span>
+</button>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 px-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-all font-label-md text-label-md flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary">card_giftcard</span>
+<span>Ajustar Puntos</span>
+</button>
+<button class="py-2 px-2 rounded-lg bg-error-container/30 text-error hover:bg-error hover:text-on-error transition-all font-label-md text-label-md flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">person_off</span>
+<span>Soft-Delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 6. ESPECIFICACIONES TÉCNICAS RDBMS Y SEGURIDAD (FOOTER TÉCNICO) -->
+
+</div>
+</main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
+
+
+
+
+
+<script src="../js/clientes.js" defer></script></body></html>

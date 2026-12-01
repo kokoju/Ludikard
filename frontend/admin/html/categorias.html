@@ -1,0 +1,746 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Categorías</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-[#f8f9fc] font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="dashboard" href="dashboard.html"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span class="font-body-md text-body-md">Dashboard</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="productos" href="productos.html"><span class="material-symbols-outlined text-[18px]">casino</span><span class="font-body-md text-body-md">Productos</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="marcas" href="marcas.html"><span class="material-symbols-outlined text-[18px]">copyright</span><span class="font-body-md text-body-md">Marcas</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg bg-[#006e4c] text-[#7df1bd] font-bold shadow-sm transition-all whitespace-nowrap" data-path="categorias" href="categorias.html"><span class="material-symbols-outlined text-[18px]">category</span><span class="font-body-md text-body-md">Categorías y Mecánicas</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="clientes" href="clientes.html"><span class="material-symbols-outlined text-[18px]">group</span><span class="font-body-md text-body-md">Clientes</span></a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="pedidos" href="pedidos.html"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="font-body-md text-body-md">Pedidos</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="inventario" href="inventario.html"><span class="material-symbols-outlined text-[18px]">inventory_2</span><span class="font-body-md text-body-md">Inventario</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="promociones-y-cupones" href="promociones-y-cupones.html"><span class="material-symbols-outlined text-[18px]">confirmation_number</span><span class="font-body-md text-body-md">Promociones y Cupones</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="resenas" href="resenas.html"><span class="material-symbols-outlined text-[18px]">rate_review</span><span class="font-body-md text-body-md">Reseñas</span></a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="auditoria" href="auditoria.html"><span class="material-symbols-outlined text-[18px]">policy</span><span class="font-body-md text-body-md">Auditoría (Triggers)</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all whitespace-nowrap" data-path="reportes" href="reportes.html"><span class="material-symbols-outlined text-[18px]">analytics</span><span class="font-body-md text-body-md">Reportes (10 Informes)</span></a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span class="material-symbols-outlined text-[16px]">storefront</span><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold">Admin Master</div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none">superuser@ludikard.cr</div></div></div></div></header><main class="w-full pt-16 bg-[#f8f9fc] flex-1 px-8 py-6"><div class="flex flex-col w-full max-w-7xl mx-auto space-y-6">
+<!-- 1. Header Principal y Barra de Integridad Referencial (A3 Style) -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-2"><div class="flex flex-col"><h1 class="text-2xl font-extrabold text-[#0b1c30] tracking-tight">Categorías y Mecánicas</h1><p class="text-sm text-[#464555] mt-1 max-w-3xl leading-relaxed">Gestión relacional de taxonomías lúdicas, mecánicas de juego y familias de productos. Validación de integridad referencial para evitar la eliminación de categorías asociadas en dbo.Productos.</p></div><div class="flex flex-col gap-2 shrink-0 sm:w-auto w-full"><div class="flex items-center gap-2"><button class="flex-1 h-9 px-3.5 rounded-xl border border-outline-variant/30 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm whitespace-nowrap" onclick="triggerExportNotice()"><span class="material-symbols-outlined text-[18px]">file_download</span><span>Exportar (CSV / SQL)</span></button><button class="flex-1 h-9 px-3.5 rounded-xl border border-outline-variant/30 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm whitespace-nowrap" onclick="toggleModalTree()"><span class="material-symbols-outlined text-[18px]">history</span><span>Ver Auditoría</span></button></div><button class="w-full h-10 px-5 rounded-xl bg-primary hover:bg-[#4338ca] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors whitespace-nowrap" onclick="toggleDrawer(true)"><span class="material-symbols-outlined text-[18px]">add</span><span>+ Nueva Categoría / Mecánica</span></button></div></div>
+<!-- 2. Fila de 4 KPI Cards (Idéntica a A3) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"><div class="bg-white rounded-2xl p-4 border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden"><div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TOTAL TAXONOMÍAS</span><div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">bookmarks</span></div></div><div class="mt-3"><div class="flex items-baseline gap-2"><span class="text-3xl font-extrabold text-slate-900 tracking-tight">16</span><span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">Activas</span></div><p class="text-xs text-slate-500 mt-2 truncate">10 Categorías Principales • 6 Mecánicas/Subcat</p></div></div><div class="bg-white rounded-2xl p-4 border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden"><div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">SKUS MAPEOS / CLASIFICADOS</span><div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">casino</span></div></div><div class="mt-3"><div class="flex items-baseline gap-2"><span class="text-3xl font-extrabold text-slate-900 tracking-tight">58</span><span class="font-code-sql text-xs font-bold text-amber-600">SKUs</span></div><p class="text-xs text-slate-500 mt-2 truncate">42 Juegos Base • 16 Expansiones (100% clasificado)</p></div></div><div class="bg-white rounded-2xl p-4 border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden"><div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">MAYOR CONCENTRACIÓN</span><div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">bar_chart</span></div></div><div class="mt-3"><div class="text-lg font-extrabold text-slate-900 truncate">Eurogames &amp; Estrategia</div><p class="text-xs text-slate-500 mt-2 truncate">22 Títulos • 38% Catálogo Total</p></div></div><div class="bg-white rounded-2xl p-4 border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden"><div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">INTEGRIDAD RELACIONAL</span><div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">check_circle</span></div></div><div class="mt-3"><div class="flex items-baseline gap-2"><span class="text-3xl font-extrabold text-emerald-600 tracking-tight">0</span><span class="text-xs font-semibold text-emerald-700">Huérfanos</span></div><p class="text-xs text-slate-500 mt-2 truncate">ON DELETE RESTRICT • ACTIVA (Sin SKUs huérfanos)</p></div></div></div>
+<!-- 3. Barra de Búsqueda y Filtros (Idéntica a A3) -->
+<div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+<div class="flex-1 relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[19px]">search</span>
+<input class="w-full pl-10 pr-4 h-10 bg-slate-50/70 border border-slate-200/80 rounded-lg text-slate-800 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" id="categoriaSearchInput" onkeyup="filterTable()" placeholder="Buscar categorías o mecánicas por Nombre, Slug, Descripción..." type="text">
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<!-- Filtro Tipo -->
+<div class="relative">
+<select class="h-10 pl-3 pr-8 bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/20 cursor-pointer shadow-xs" id="tipoFilter" onchange="filterTable()">
+<option value="todos">Tipo: Todos</option>
+<option value="principal">Categorías Principales</option>
+<option value="mecanica">Mecánicas de Juego</option>
+<option value="subcategoria">Subcategorías</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">expand_more</span>
+</div>
+<!-- Filtro Estado -->
+<div class="relative">
+<select class="h-10 pl-3 pr-8 bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/20 cursor-pointer shadow-xs" id="estadoFilter" onchange="filterTable()">
+<option value="todos">Estado: Todos</option>
+<option value="visible">Visibles en Menú</option>
+<option value="filtro">Filtros Activos</option>
+<option value="inactivo">Inactivas / Borrador</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">expand_more</span>
+</div>
+<!-- Filtro Orden -->
+<div class="relative">
+<select class="h-10 pl-3 pr-8 bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/20 cursor-pointer shadow-xs" id="ordenFilter" onchange="sortTable()">
+<option value="desc">Orden: Más títulos asociados</option>
+<option value="asc">Orden: Menos títulos asociados</option>
+<option value="nombre">Orden: Alfabético (A - Z)</option>
+<option value="codigo">Orden: Código (CAT / MEC)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">sort</span>
+</div>
+<!-- Reset -->
+<button class="h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors flex items-center justify-center shadow-xs" onclick="resetFilters()" title="Limpiar filtros">
+<span class="material-symbols-outlined text-[17px]">restart_alt</span>
+</button>
+</div>
+</div>
+<!-- 4. Tabla de Datos / Listado de Filas Espaciosas (Idéntica a A3) -->
+<div class="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="categoriasTable">
+<thead>
+<tr class="bg-slate-50/75 border-b border-slate-200 text-slate-500 font-label-sm text-[11px] font-bold uppercase tracking-wider">
+<th class="py-3 px-5">IDENTIFICADOR / TAXONOMÍA</th>
+<th class="py-3 px-4">TIPO Y JERARQUÍA</th>
+<th class="py-3 px-4">DESCRIPCIÓN Y CRITERIO LÚDICO</th>
+<th class="py-3 px-4 text-center">TÍTULOS EN CATÁLOGO / ASOCIADOS</th>
+<th class="py-3 px-4">ESTADO STOREFRONT</th>
+<th class="py-3 px-5 text-right">ACCIONES</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-xs text-slate-700 font-normal" id="categoriasTableBody">
+<!-- Fila 1: Eurogames -->
+<tr class="hover:bg-slate-50/70 transition-colors group" data-codigo="CAT-01" data-estado="visible" data-nombre="Eurogames &amp; Estrategia" data-skus="22" data-tipo="principal">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100/70 text-indigo-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                EUR
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors">Eurogames &amp; Estrategia</span>
+<span class="font-code-sql text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-semibold border border-indigo-100">CAT-01</span>
+</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">link</span>
+<span>slug: eurogames-estrategia</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Categoría Principal
+            </span>
+<div class="font-code-sql text-[10px] text-slate-400 mt-1">Nivel 0 • Raíz</div>
+</td>
+<td class="py-4 px-4 max-w-xs">
+<p class="text-slate-600 text-xs line-clamp-2 leading-relaxed">
+              Juegos de mesa basados en gestión de recursos, baja interacción directa y mínima influencia del azar.
+            </p>
+<span class="font-code-sql text-[10px] text-slate-400 block mt-1">Ejemplos: Dune, Ark Nova, Carcassonne</span>
+</td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="text-xs font-bold text-slate-900">22 Títulos</span>
+<div class="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-indigo-600 h-full rounded-full" style="width: 78%"></div>
+</div>
+<span class="font-code-sql text-[10px] text-slate-400 mt-1">38% del catálogo • 16 Base • 6 Exp</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block"></span>
+              Visible en Menú y Home
+            </span>
+</td>
+<td class="py-4 px-5 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="editCategory('CAT-01', 'Eurogames &amp; Estrategia', 'eurogames-estrategia', 'principal', '', 'Juegos de mesa basados en gestión de recursos.', true, true)" title="Editar Categoría">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="viewSkus('CAT-01', 'Eurogames &amp; Estrategia', 22)" title="Ver 22 SKUs Asociados">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<div class="relative group/tooltip">
+<button class="w-8 h-8 rounded-lg border border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed flex items-center justify-center" disabled="">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tooltip:block z-30 whitespace-nowrap bg-slate-900 text-white font-code-sql text-[10px] p-2 rounded-md shadow-lg">
+                  🔒 FK PROTEGIDA: 22 SKUs activos.<br>ON DELETE RESTRICT bloquea DELETE.
+                </div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Fila 2: TCG & Cartas -->
+<tr class="hover:bg-slate-50/70 transition-colors group" data-codigo="CAT-02" data-estado="visible" data-nombre="TCG &amp; Juegos de Cartas Coleccionables" data-skus="12" data-tipo="principal">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100/70 text-amber-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                TCG
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-slate-900 group-hover:text-amber-600 transition-colors">TCG &amp; Juegos de Cartas Coleccionables</span>
+<span class="font-code-sql text-[10px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded font-semibold border border-amber-100">CAT-02</span>
+</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">link</span>
+<span>slug: tcg-cartas</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Categoría Principal
+            </span>
+<div class="font-code-sql text-[10px] text-slate-400 mt-1">Nivel 0 • Raíz</div>
+</td>
+<td class="py-4 px-4 max-w-xs">
+<p class="text-slate-600 text-xs line-clamp-2 leading-relaxed">
+              Trading Card Games, sobres de expansión, bundles de coleccionista y barajas selladas competitivas.
+            </p>
+<span class="font-code-sql text-[10px] text-slate-400 block mt-1">Ejemplos: Magic: The Gathering, Pokémon, Lorcana</span>
+</td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="text-xs font-bold text-slate-900">12 Títulos</span>
+<div class="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-amber-500 h-full rounded-full" style="width: 48%"></div>
+</div>
+<span class="font-code-sql text-[10px] text-slate-400 mt-1">21% del catálogo • 8 Base • 4 Exp</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block"></span>
+              Visible en Menú
+            </span>
+</td>
+<td class="py-4 px-5 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="editCategory('CAT-02', 'TCG &amp; Juegos de Cartas Coleccionables', 'tcg-cartas', 'principal', '', 'Trading Card Games y sobres.', true, true)" title="Editar Categoría">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="viewSkus('CAT-02', 'TCG &amp; Cartas', 12)" title="Ver 12 SKUs Asociados">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<div class="relative group/tooltip">
+<button class="w-8 h-8 rounded-lg border border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed flex items-center justify-center" disabled="">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tooltip:block z-30 whitespace-nowrap bg-slate-900 text-white font-code-sql text-[10px] p-2 rounded-md shadow-lg">
+                  🔒 FK PROTEGIDA: 12 SKUs activos.
+                </div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Fila 3: Juegos Familiares & Party -->
+<tr class="hover:bg-slate-50/70 transition-colors group" data-codigo="CAT-03" data-estado="visible" data-nombre="Juegos Familiares &amp; Party" data-skus="14" data-tipo="principal">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100/70 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                FAM
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-slate-900 group-hover:text-emerald-600 transition-colors">Juegos Familiares &amp; Party</span>
+<span class="font-code-sql text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-semibold border border-emerald-100">CAT-03</span>
+</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">link</span>
+<span>slug: familiares-party</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Categoría Principal
+            </span>
+<div class="font-code-sql text-[10px] text-slate-400 mt-1">Nivel 0 • Raíz</div>
+</td>
+<td class="py-4 px-4 max-w-xs">
+<p class="text-slate-600 text-xs line-clamp-2 leading-relaxed">
+              Títulos de reglas accesibles, alta interacción social y curvas de aprendizaje rápidas para toda la familia.
+            </p>
+<span class="font-code-sql text-[10px] text-slate-400 block mt-1">Ejemplos: Catan, Wingspan, Exploding Kittens</span>
+</td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="text-xs font-bold text-slate-900">14 Títulos</span>
+<div class="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-emerald-600 h-full rounded-full" style="width: 55%"></div>
+</div>
+<span class="font-code-sql text-[10px] text-slate-400 mt-1">24% del catálogo • 12 Base • 2 Exp</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block"></span>
+              Visible en Menú
+            </span>
+</td>
+<td class="py-4 px-5 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="editCategory('CAT-03', 'Juegos Familiares &amp; Party', 'familiares-party', 'principal', '', 'Títulos de reglas accesibles y alta interacción.', true, true)" title="Editar Categoría">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="viewSkus('CAT-03', 'Familiares &amp; Party', 14)" title="Ver 14 SKUs Asociados">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<div class="relative group/tooltip">
+<button class="w-8 h-8 rounded-lg border border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed flex items-center justify-center" disabled="">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tooltip:block z-30 whitespace-nowrap bg-slate-900 text-white font-code-sql text-[10px] p-2 rounded-md shadow-lg">
+                  🔒 FK PROTEGIDA: 14 SKUs activos.
+                </div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Fila 4: Mecánica Deck Building -->
+<tr class="hover:bg-slate-50/70 transition-colors group" data-codigo="MEC-01" data-estado="filtro" data-nombre="Deck Building (Construcción de Mazos)" data-skus="9" data-tipo="mecanica">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100/70 text-purple-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                MEC
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-slate-900 group-hover:text-purple-600 transition-colors">Deck Building (Construcción de Mazos)</span>
+<span class="font-code-sql text-[10px] bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-semibold border border-purple-100">MEC-01</span>
+</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">tune</span>
+<span>slug: deck-building</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-100">
+<span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+              Mecánica de Juego
+            </span>
+<div class="font-code-sql text-[10px] text-slate-400 mt-1">Faceta Transversal</div>
+</td>
+<td class="py-4 px-4 max-w-xs">
+<p class="text-slate-600 text-xs line-clamp-2 leading-relaxed">
+              Los jugadores comienzan con una reserva básica de cartas y optimizan su baraja comprando mejores cartas.
+            </p>
+<span class="font-code-sql text-[10px] text-slate-400 block mt-1">Ejemplos: Dune: Imperium, Clank!, Star Realms</span>
+</td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="text-xs font-bold text-slate-900">9 Títulos</span>
+<div class="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-purple-600 h-full rounded-full" style="width: 35%"></div>
+</div>
+<span class="font-code-sql text-[10px] text-slate-400 mt-1">15% del catálogo • 6 Base • 3 Exp</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+<span class="material-symbols-outlined text-[13px]">filter_alt</span>
+              Filtro Activo en Catálogo
+            </span>
+</td>
+<td class="py-4 px-5 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="editCategory('MEC-01', 'Deck Building (Construcción de Mazos)', 'deck-building', 'mecanica', '', 'Los jugadores optimizan su mazo.', false, true)" title="Editar Mecánica">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="viewSkus('MEC-01', 'Deck Building', 9)" title="Ver 9 SKUs Asociados">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<div class="relative group/tooltip">
+<button class="w-8 h-8 rounded-lg border border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed flex items-center justify-center" disabled="">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tooltip:block z-30 whitespace-nowrap bg-slate-900 text-white font-code-sql text-[10px] p-2 rounded-md shadow-lg">
+                  🔒 FK PROTEGIDA: 9 SKUs asociados a esta faceta.
+                </div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Fila 5: Mecánica Worker Placement -->
+<tr class="hover:bg-slate-50/70 transition-colors group" data-codigo="MEC-02" data-estado="filtro" data-nombre="Colocación de Trabajadores (Worker Placement)" data-skus="8" data-tipo="mecanica">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100/70 text-purple-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                WPL
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-slate-900 group-hover:text-purple-600 transition-colors">Colocación de Trabajadores (Worker Placement)</span>
+<span class="font-code-sql text-[10px] bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-semibold border border-purple-100">MEC-02</span>
+</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">tune</span>
+<span>slug: worker-placement</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-100">
+<span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+              Mecánica de Juego
+            </span>
+<div class="font-code-sql text-[10px] text-slate-400 mt-1">Faceta Transversal</div>
+</td>
+<td class="py-4 px-4 max-w-xs">
+<p class="text-slate-600 text-xs line-clamp-2 leading-relaxed">
+              Asignación de meeples o peones a espacios de acción limitados para ejecutar recolección o construcción.
+            </p>
+<span class="font-code-sql text-[10px] text-slate-400 block mt-1">Ejemplos: Ark Nova, Dune: Imperium, Agricola</span>
+</td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="text-xs font-bold text-slate-900">8 Títulos</span>
+<div class="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-purple-600 h-full rounded-full" style="width: 31%"></div>
+</div>
+<span class="font-code-sql text-[10px] text-slate-400 mt-1">14% del catálogo • 6 Base • 2 Exp</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+<span class="material-symbols-outlined text-[13px]">filter_alt</span>
+              Filtro Activo en Catálogo
+            </span>
+</td>
+<td class="py-4 px-5 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="editCategory('MEC-02', 'Colocación de Trabajadores (Worker Placement)', 'worker-placement', 'mecanica', '', 'Asignación de peones a espacios limitados.', false, true)" title="Editar Mecánica">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="viewSkus('MEC-02', 'Worker Placement', 8)" title="Ver 8 SKUs Asociados">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<div class="relative group/tooltip">
+<button class="w-8 h-8 rounded-lg border border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed flex items-center justify-center" disabled="">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tooltip:block z-30 whitespace-nowrap bg-slate-900 text-white font-code-sql text-[10px] p-2 rounded-md shadow-lg">
+                  🔒 FK PROTEGIDA: 8 SKUs asociados.
+                </div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Fila 6: Accesorios y Protección -->
+<tr class="hover:bg-slate-50/70 transition-colors group" data-codigo="CAT-04" data-estado="visible" data-nombre="Accesorios y Protección" data-skus="4" data-tipo="principal">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                ACC
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-slate-900 group-hover:text-slate-800 transition-colors">Accesorios y Protección</span>
+<span class="font-code-sql text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-semibold border border-slate-200">CAT-04</span>
+</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">link</span>
+<span>slug: accesorios-fundas</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Categoría Principal
+            </span>
+<div class="font-code-sql text-[10px] text-slate-400 mt-1">Nivel 0 • Raíz</div>
+</td>
+<td class="py-4 px-4 max-w-xs">
+<p class="text-slate-600 text-xs line-clamp-2 leading-relaxed">
+              Fundas protectoras para cartas (sleeves), tapetes de neopreno, dados de resina y cajas para barajas.
+            </p>
+<span class="font-code-sql text-[10px] text-slate-400 block mt-1">Ejemplos: Dragon Shield Matte, Ultimate Guard</span>
+</td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="text-xs font-bold text-slate-900">4 Títulos</span>
+<div class="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-slate-400 h-full rounded-full" style="width: 18%"></div>
+</div>
+<span class="font-code-sql text-[10px] text-slate-400 mt-1">7% del catálogo • 4 Artículos</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block"></span>
+              Visible en Menú
+            </span>
+</td>
+<td class="py-4 px-5 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="editCategory('CAT-04', 'Accesorios y Protección', 'accesorios-fundas', 'principal', '', 'Fundas y cajas protectoras.', true, false)" title="Editar Categoría">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="viewSkus('CAT-04', 'Accesorios', 4)" title="Ver 4 SKUs Asociados">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<div class="relative group/tooltip">
+<button class="w-8 h-8 rounded-lg border border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed flex items-center justify-center" disabled="">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute right-0 bottom-full mb-1 hidden group-hover/tooltip:block z-30 whitespace-nowrap bg-slate-900 text-white font-code-sql text-[10px] p-2 rounded-md shadow-lg">
+                  🔒 FK PROTEGIDA: 4 SKUs activos.
+                </div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Fila 7: Miniaturas & Temáticos (Ameritrash) -->
+<tr class="hover:bg-slate-50/70 transition-colors group bg-slate-50/30" data-codigo="CAT-05" data-estado="inactivo" data-nombre="Miniaturas &amp; Temáticos (Ameritrash)" data-skus="0" data-tipo="principal">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                MIN
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-slate-700 group-hover:text-slate-900 transition-colors">Miniaturas &amp; Temáticos (Ameritrash)</span>
+<span class="font-code-sql text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-semibold border border-slate-200">CAT-05</span>
+</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">link</span>
+<span>slug: tematicos-miniaturas</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              Categoría Principal
+            </span>
+<div class="font-code-sql text-[10px] text-slate-400 mt-1">Nivel 0 • Raíz</div>
+</td>
+<td class="py-4 px-4 max-w-xs">
+<p class="text-slate-500 text-xs line-clamp-2 leading-relaxed">
+              Enfoque dramático y narrativo, alta presencia de miniaturas plásticas, combate y dados.
+            </p>
+<span class="font-code-sql text-[10px] text-slate-400 block mt-1">En preparación • Sin inventario cargado</span>
+</td>
+<td class="py-4 px-4 text-center whitespace-nowrap">
+<div class="inline-flex flex-col items-center">
+<span class="text-xs font-bold text-slate-400">0 Títulos</span>
+<div class="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-slate-200 h-full rounded-full" style="width: 0%"></div>
+</div>
+<span class="font-code-sql text-[10px] text-emerald-600 mt-1 font-medium">Permite DROP seguro</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400 inline-block"></span>
+              Inactivo / Borrador
+            </span>
+</td>
+<td class="py-4 px-5 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="editCategory('CAT-05', 'Miniaturas &amp; Temáticos (Ameritrash)', 'tematicos-miniaturas', 'principal', '', 'Enfoque narrativo y combate.', false, false)" title="Editar Categoría">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors flex items-center justify-center shadow-xs" onclick="viewSkus('CAT-05', 'Miniaturas', 0)" title="Ver 0 SKUs">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+<button class="w-8 h-8 rounded-lg border border-rose-200 bg-rose-50/80 text-rose-600 hover:bg-rose-100 transition-colors flex items-center justify-center shadow-xs" onclick="confirmDelete('CAT-05', 'Miniaturas &amp; Temáticos (Ameritrash)')" title="Eliminar Categoría (0 dependencias FK)">
+<span class="material-symbols-outlined text-[16px]">delete_forever</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- 5. Paginación Inferior (Idéntica a A3) -->
+<div class="py-3 px-5 border-t border-slate-200/80 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+<div class="text-xs text-slate-500 font-medium">
+      Mostrando <span class="font-bold text-slate-800" id="visibleCount">7</span> de <span class="font-bold text-slate-800">16</span> taxonomías activas en el esquema <span class="text-slate-300">|</span> <span class="font-code-sql text-[11px] text-slate-400">Filtro RDBMS: dbo.Categorias (Estado &lt;&gt; 'Eliminado')</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 disabled:opacity-40 transition-colors shadow-xs" disabled="">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<span class="h-8 w-8 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">1</span>
+<button class="h-8 w-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center transition-colors shadow-xs">2</button>
+<button class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 5. Barra de Telemetría y Especificaciones SQL en la Base (Idéntica a A3) -->
+
+</div></main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter border-t border-slate-200/60"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
+<!-- Drawer Lateral: Crear / Editar Categoría -->
+<div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 transition-opacity opacity-0 pointer-events-none duration-300" id="categoryDrawerBackdrop">
+<div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out" id="categoryDrawer">
+<div class="p-6 bg-slate-900 text-white flex items-center justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+<span class="font-code-sql text-[11px] text-emerald-400 font-bold tracking-wider uppercase">dbo.sp_Admin_GuardarCategoria</span>
+</div>
+<h2 class="text-xl font-bold text-white mt-1" id="drawerTitle">+ Nueva Categoría / Mecánica</h2>
+<p class="text-xs text-slate-400 mt-0.5">Definición de entidades taxonómicas y restricciones relacionales.</p>
+</div>
+<button class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" onclick="toggleDrawer(false)">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<form class="flex-1 overflow-y-auto p-6 space-y-4" id="categoryForm" onsubmit="handleFormSubmit(event)">
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+          Identificador Taxonómico <span class="font-code-sql text-[11px] text-emerald-600">(IDENTITY / NVARCHAR(10))</span>
+</label>
+<input class="w-full h-10 px-3.5 rounded-lg bg-slate-50 border border-slate-200 font-code-sql text-xs text-slate-800 focus:outline-none" id="formCategoriaCodigo" placeholder="Autogenerado (ej: CAT-06 o MEC-03)" readonly="" type="text" value="CAT-06">
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">
+          Nombre de la Categoría o Mecánica <span class="text-rose-500">*</span>
+<span class="font-code-sql text-[10px] text-slate-400 font-normal">VARCHAR(100) NOT NULL</span>
+</label>
+<input class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" id="formCategoriaNombre" oninput="autoGenerateSlug(this.value)" placeholder="ej: Juegos de Deducción Social" required="" type="text">
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">
+          Slug Canónico URL <span class="text-rose-500">*</span>
+<span class="font-code-sql text-[10px] text-emerald-600 font-normal">UNIQUE CONSTRAINT [IX_Slug]</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">link</span>
+<input class="w-full pl-9 pr-3.5 h-10 rounded-lg bg-white border border-slate-200 font-code-sql text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" id="formCategoriaSlug" placeholder="deduccion-social" required="" type="text">
+</div>
+<span class="font-code-sql text-[10px] text-slate-400 mt-1 block">Ruta: ludikard.cr/catalogo?categoria={slug}</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">Tipo de Nodo</label>
+<div class="relative">
+<select class="w-full h-10 pl-3 pr-8 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs appearance-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer" id="formCategoriaTipo">
+<option value="principal">Categoría Principal (Raíz)</option>
+<option value="mecanica">Mecánica de Juego</option>
+<option value="subcategoria">Subcategoría Especializada</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">expand_more</span>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">
+            Categoría Padre <span class="font-code-sql text-[10px] text-slate-400 font-normal">(Nullable)</span>
+</label>
+<div class="relative">
+<select class="w-full h-10 pl-3 pr-8 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs appearance-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer" id="formCategoriaPadre">
+<option value="">[NULL] Ninguna (Nodo Raíz)</option>
+<option value="CAT-01">CAT-01 • Eurogames &amp; Estrategia</option>
+<option value="CAT-02">CAT-02 • TCG &amp; Cartas Coleccionables</option>
+<option value="CAT-03">CAT-03 • Juegos Familiares &amp; Party</option>
+<option value="CAT-04">CAT-04 • Accesorios y Protección</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">expand_more</span>
+</div>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">
+          Descripción y Criterio <span class="font-code-sql text-[10px] text-slate-400 font-normal">NVARCHAR(500)</span>
+</label>
+<textarea class="w-full p-3 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" id="formCategoriaDesc" placeholder="Breve explicación de las dinámicas de juego o tipo de productos contemplados en esta categoría..." rows="3"></textarea>
+</div>
+<div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+<span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Configuración de Despliegue Storefront (BIT)</span>
+<label class="flex items-start gap-2.5 cursor-pointer">
+<input checked="" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" id="formCheckMenu" type="checkbox">
+<div>
+<span class="text-xs font-bold text-slate-800 block">Publicar en Menú de Navegación del Cliente</span>
+<span class="text-[11px] text-slate-500">Habilita el enlace directo en el header y footer de la tienda online (BIT = 1).</span>
+</div>
+</label>
+<label class="flex items-start gap-2.5 cursor-pointer">
+<input checked="" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" id="formCheckFiltro" type="checkbox">
+<div>
+<span class="text-xs font-bold text-slate-800 block">Habilitar como Faceta / Filtro en Catálogo</span>
+<span class="text-[11px] text-slate-500">Aparecerá en el panel lateral de búsqueda para filtrar productos por esta mecánica o categoría.</span>
+</div>
+</label>
+</div>
+<div class="p-3.5 rounded-lg bg-slate-900 font-code-sql text-[11px] text-emerald-400">
+<div class="text-slate-400 mb-1 flex items-center justify-between text-[10px]">
+<span>EJECUCIÓN TRANSACCIONAL PROYECTADA:</span>
+<span class="text-emerald-500">BEGIN TRAN</span>
+</div>
+<code class="text-slate-200 text-[10px]">
+          EXEC dbo.sp_Admin_GuardarCategoria<br>
+          &nbsp;&nbsp;@Nombre = '<span id="sqlPreviewNombre">...</span>',<br>
+          &nbsp;&nbsp;@Slug = '<span id="sqlPreviewSlug">...</span>',<br>
+          &nbsp;&nbsp;@Tipo = '<span id="sqlPreviewTipo">principal</span>',<br>
+          &nbsp;&nbsp;@PublicarMenu = 1;
+        </code>
+</div>
+<div class="pt-2 flex items-center justify-end gap-2">
+<button class="h-10 px-4 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors" onclick="toggleDrawer(false)" type="button">
+          Cancelar
+        </button>
+<button class="h-10 px-4 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-1.5 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[16px]">save</span>
+<span>Guardar Transacción (COMMIT)</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Modal: Árbol de Dependencias / Auditoría Taxonómica -->
+<div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300" id="treeModal">
+<div class="w-full max-w-2xl bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] border border-slate-200">
+<div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-emerald-400 text-[20px]">account_tree</span>
+<div>
+<h3 class="text-sm font-bold text-white">Jerarquía Relacional de Categorías</h3>
+<p class="font-code-sql text-[10px] text-slate-400">Grafo acíclico dirigido • Claves Foráneas Recursivas (dbo.Categorias)</p>
+</div>
+</div>
+<button class="w-7 h-7 rounded-lg bg-white/10 text-white hover:bg-white/20 flex items-center justify-center" onclick="toggleModalTree()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<div class="p-5 overflow-y-auto space-y-3 font-code-sql text-xs">
+<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-col gap-2">
+<div class="flex items-center justify-between text-slate-900 font-bold">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-indigo-600">folder_open</span>
+            CAT-01: Eurogames &amp; Estrategia (22 SKUs)
+          </span>
+<span class="text-emerald-700 text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">NODO RAÍZ</span>
+</div>
+<div class="pl-6 border-l-2 border-indigo-200 space-y-1 ml-2 text-slate-600 text-[11px]">
+<div>├── MEC-01: Deck Building [Dune: Imperium, Clank!] (9 SKUs)</div>
+<div>└── MEC-02: Worker Placement [Ark Nova, Dune] (8 SKUs)</div>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-col gap-2">
+<div class="flex items-center justify-between text-slate-900 font-bold">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-indigo-600">folder_open</span>
+            CAT-02: TCG &amp; Juegos de Cartas Coleccionables (12 SKUs)
+          </span>
+<span class="text-emerald-700 text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">NODO RAÍZ</span>
+</div>
+<div class="pl-6 border-l-2 border-indigo-200 space-y-1 ml-2 text-slate-600 text-[11px]">
+<div>└── SUBCAT-01: Boosters &amp; Cajas Selladas (12 SKUs)</div>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-slate-900 font-bold">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-indigo-600">folder_open</span>
+          CAT-03: Juegos Familiares &amp; Party (14 SKUs)
+        </span>
+<span class="text-emerald-700 text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">NODO RAÍZ</span>
+</div>
+<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-slate-900 font-bold">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-indigo-600">folder_open</span>
+          CAT-04: Accesorios y Protección (4 SKUs)
+        </span>
+<span class="text-emerald-700 text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">NODO RAÍZ</span>
+</div>
+<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-slate-500 font-bold">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-slate-400">folder</span>
+          CAT-05: Miniaturas &amp; Temáticos (0 SKUs)
+        </span>
+<span class="text-rose-600 font-code-sql text-[10px] bg-rose-50 px-2 py-0.5 rounded border border-rose-200">HOJA VACÍA (ELIGIBLE PARA DROP)</span>
+</div>
+</div>
+<div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+<button class="h-9 px-4 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors" onclick="toggleModalTree()">
+        Entendido, cerrar grafo
+      </button>
+</div>
+</div>
+</div>
+<!-- Toast Notificación -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" id="toastNotification">
+<div class="rounded-xl bg-slate-900 text-white p-4 shadow-2xl flex items-center gap-3 border-l-4 border-emerald-400 max-w-md">
+<span class="material-symbols-outlined text-emerald-400 text-[22px]" id="toastIcon">check_circle</span>
+<div>
+<div class="text-xs font-bold text-white" id="toastTitle">Transacción Exitosa</div>
+<div class="font-code-sql text-[11px] text-slate-400 mt-0.5" id="toastMessage">COMMIT TRANSACTION ejecutado en dbo.sp_Admin_GuardarCategoria</div>
+</div>
+</div>
+</div>
+
+
+
+
+
+<script src="../js/categorias.js" defer></script></body></html>

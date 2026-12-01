@@ -1,0 +1,790 @@
+<!DOCTYPE html><html lang="es" style="width: 1280px; height: 1757px; overflow: hidden; position: relative;"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Productos</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="dashboard" href="dashboard.html"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span class="font-body-md text-body-md">Dashboard</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg bg-tertiary-container text-on-tertiary-container font-bold shadow-sm transition-all" data-path="productos" href="productos.html"><span class="material-symbols-outlined text-[18px]">casino</span><span class="font-body-md text-body-md">Productos</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="marcas" href="marcas.html"><span class="material-symbols-outlined text-[18px]">copyright</span><span class="font-body-md text-body-md">Marcas</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="categorias" href="categorias.html"><span class="material-symbols-outlined text-[18px]">category</span><span class="font-body-md text-body-md">Categorías</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="clientes" href="clientes.html"><span class="material-symbols-outlined text-[18px]">group</span><span class="font-body-md text-body-md">Clientes</span></a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="pedidos" href="pedidos.html"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="font-body-md text-body-md">Pedidos</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="inventario" href="inventario.html"><span class="material-symbols-outlined text-[18px]">inventory_2</span><span class="font-body-md text-body-md">Inventario</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="promociones-y-cupones" href="promociones-y-cupones.html"><span class="material-symbols-outlined text-[18px]">confirmation_number</span><span class="font-body-md text-body-md">Promociones y Cupones</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="resenas" href="resenas.html"><span class="material-symbols-outlined text-[18px]">rate_review</span><span class="font-body-md text-body-md">Reseñas</span></a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="auditoria" href="auditoria.html"><span class="material-symbols-outlined text-[18px]">policy</span><span class="font-body-md text-body-md">Auditoría (Triggers)</span></a><a class="flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all" data-path="reportes" href="reportes.html"><span class="material-symbols-outlined text-[18px]">analytics</span><span class="font-body-md text-body-md">Reportes (10 Informes)</span></a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span class="material-symbols-outlined text-[16px]">storefront</span><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold">Admin Master</div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none">superuser@ludikard.cr</div></div></div></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
+<!-- Top View Heading & Operational Controls -->
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md mb-space-lg">
+  <div class="flex-1 max-w-2xl">
+    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Gestión de Productos y Catálogo Maestro</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+      Catálogo relacional de juegos base, expansiones y accesorios. Control de precios en Colones (CRC), reglas de dependencia jerárquica y validación de integridad referencial SQL Server.
+    </p>
+  </div>
+  <div class="flex flex-col gap-2 shrink-0">
+    <div class="flex items-center gap-2">
+      <button class="flex-1 px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface font-title-sm text-[12px] font-semibold hover:bg-surface-container transition-all flex items-center justify-center gap-2 shadow-sm" type="button">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant">file_download</span>
+        <span>Exportar (CSV / SQL)</span>
+      </button>
+      <button class="flex-1 px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface font-title-sm text-[12px] font-semibold hover:bg-surface-container transition-all flex items-center justify-center gap-2 shadow-sm" type="button">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant">manage_history</span>
+        <span>Auditoría de Cambios</span>
+      </button>
+    </div>
+    <button class="w-full py-2.5 px-5 rounded-xl bg-primary text-on-primary font-title-sm text-[14px] font-semibold hover:bg-primary-container transition-all flex items-center justify-center gap-2 shadow-sm" id="btnOpenNewProduct" onclick="document.getElementById('modalNewProduct').classList.remove('hidden')" type="button">
+      <span class="material-symbols-outlined text-[20px]">add_circle</span>
+      <span>+ Registrar Nuevo Producto</span>
+    </button>
+  </div>
+</div>
+<!-- KPI Bento Cards: Relational Health & Inventory Aggregates -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+  <!-- Card 1: SKUs -->
+  <div class="p-4 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Catálogo Total</span>
+        <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+        </div>
+      </div>
+      <div class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight mt-1">58</div>
+    </div>
+    <div class="mt-3 pt-2 flex items-center justify-between text-[11px] font-code-sql text-on-surface-variant bg-surface-container-low px-2 py-1 rounded-lg">
+      <span>42 Base</span>
+      <span>•</span>
+      <span>12 Expansiones</span>
+      <span>•</span>
+      <span>4 Accesorios</span>
+    </div>
+  </div>
+
+  <!-- Card 2: Average Price -->
+  <div class="p-4 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Precio Promedio (PVP)</span>
+        <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-tertiary">
+          <span class="material-symbols-outlined text-[20px]">payments</span>
+        </div>
+      </div>
+      <div class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight mt-1 flex items-baseline gap-1.5">
+        <span>₡28 450</span>
+        <span class="font-label-sm text-[11px] text-tertiary font-bold">IVA 13%</span>
+      </div>
+    </div>
+    <div class="mt-3 pt-2 flex items-center justify-between text-[11px] font-code-sql text-on-surface-variant bg-surface-container-low px-2 py-1 rounded-lg">
+      <span class="text-on-surface">Neto: ₡25 177</span>
+      <span class="text-tertiary font-bold">sp_CalcularImpuestos</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Expansions -->
+  <div class="p-4 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Expansiones Mapeadas</span>
+        <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[20px]">account_tree</span>
+        </div>
+      </div>
+      <div class="font-headline-lg text-headline-lg font-bold text-primary tracking-tight mt-1 flex items-baseline gap-1.5">
+        <span>12</span>
+        <span class="font-body-sm text-[12px] text-on-surface-variant font-normal">en 7 Juegos Base</span>
+      </div>
+    </div>
+    <div class="mt-3 pt-2 flex items-center gap-2 bg-surface-container-low px-2 py-1 rounded-lg">
+      <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden flex-1">
+        <div class="bg-primary h-full rounded-full" style="width: 92%"></div>
+      </div>
+      <span class="font-code-sql text-[11px] font-bold text-primary">92%</span>
+    </div>
+  </div>
+
+  <!-- Card 4: Orphan FK Alert -->
+  <div class="p-4 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-[11px] font-semibold text-error uppercase tracking-wider">Alerta Relacional</span>
+        <div class="w-8 h-8 rounded-lg bg-error-container/40 flex items-center justify-center text-error">
+          <span class="material-symbols-outlined text-[20px]">warning</span>
+        </div>
+      </div>
+      <div class="font-headline-lg text-headline-lg font-bold text-error tracking-tight mt-1 flex items-baseline gap-1.5">
+        <span>1</span>
+        <span class="font-body-sm text-[12px] text-error font-semibold">Expansión Huérfana</span>
+      </div>
+    </div>
+    <div class="mt-3 pt-2 flex items-center justify-between text-[11px] font-code-sql bg-error-container/20 px-2 py-1 rounded-lg text-error font-semibold">
+      <span>FK_JuegoBaseID IS NULL</span>
+      <button class="underline hover:text-on-error-container font-bold" onclick="document.getElementById('drawerExpansionTool').scrollIntoView({behavior: 'smooth'})" type="button">Corregir</button>
+    </div>
+  </div>
+</div>
+<!-- Search, Filter Bar and Query Stats Strip -->
+<div class="p-space-md bg-surface-container-lowest rounded-xl shadow-sm mb-space-md flex flex-col gap-space-md">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center">
+<!-- Search Input -->
+<div class="md:col-span-5 relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Buscar por Nombre, SKU, GTIN/EAN, Editorial..." type="text">
+</div>
+<!-- Type Filter -->
+<div class="md:col-span-3">
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20">
+<option value="">Tipo: Todos los Registros</option>
+<option value="base">Juegos Base (Base Games)</option>
+<option value="expansion">Expansiones (Requires Parent FK)</option>
+<option value="accessory">Accesorios y Fundas (Sleeves)</option>
+<option value="preorder">En Preventa Activa</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+<!-- Brand/Publisher Filter -->
+<div class="md:col-span-2">
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20">
+<option value="">Editorial: Todas</option>
+<option value="devir">Devir Iberia</option>
+<option value="asmodee">Asmodee Chile/CR</option>
+<option value="maldito">Maldito Games</option>
+<option value="stonemaier">Stonemaier Games</option>
+<option value="ludonova">Ludonova</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+<!-- Relational Status Filter -->
+<div class="md:col-span-2">
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20">
+<option value="">Estado: Todos</option>
+<option value="1">Activo (En Catálogo)</option>
+<option value="0">Inactivo / Lógico</option>
+<option value="low">Stock Crítico (&lt; Mínimo)</option>
+<option value="soldout">Agotado (Existencia = 0)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Active Pills & Counter -->
+<div class="flex flex-wrap items-center justify-between gap-space-xs pt-space-xs text-[12px] font-body-sm text-on-surface-variant">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Filtros Activos:</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-code-sql text-[11px] text-on-surface flex items-center gap-1">
+          Editorial: Devir
+          <button class="hover:text-error" type="button"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-code-sql text-[11px] text-on-surface flex items-center gap-1">
+          Stock: Activo
+          <button class="hover:text-error" type="button"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<button class="text-primary hover:underline font-code-sql text-[11px] ml-1" type="button">Restablecer filtros</button>
+</div>
+<div class="font-code-sql text-[11px] text-on-surface-variant">
+        Mostrando <strong class="text-on-surface font-bold">58 productos</strong> registrados en <span class="bg-surface-container px-1 py-0.5 rounded">dbo.Productos</span>
+</div>
+</div>
+</div>
+<!-- Layout Grid: Main Catalog Table (8 Cols) + Interactive Expansion Dependency Linker (4 Cols) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mb-space-lg">
+<!-- Main Data Table Container (8 Cols on Desktop) -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col justify-between">
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-md text-body-md border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
+<th class="py-3 px-4">SKU / GTIN</th>
+<th class="py-3 px-4">Producto &amp; Editorial</th>
+<th class="py-3 px-4">Relación / Dependencia FK</th>
+<th class="py-3 px-4 text-right">Precio Unitario</th>
+<th class="py-3 px-4 text-center">Existencias</th>
+<th class="py-3 px-4 text-center">Estado</th>
+<th class="py-3 px-4 text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<!-- Row 1: Base Game (Parent with Children) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-4 font-code-sql text-code-sql">
+<div class="font-bold text-primary">LDK-DUN-002</div>
+<div class="text-[10px] text-outline">8435407632918</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-11 h-11 rounded-lg object-cover shadow-sm bg-surface-container" data-alt="Cover artwork of modern tabletop dungeon crawler board game with acrylic monster chits, rich saturated fantasy illustration, studio product view" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCxdWiBx5gP7WXb4oKquvrdmwdXGBmuPUirTr5Es1M1yjT6Z5KNFIluGnf0sHg4DXq3FI5PgZJtSZA2HVX4GMsxp6fDcu9oPm8mNh6rM7Idq04o5q5RUnaWNQrnTxt08CJ-3hg1Lds2Q_qSme1Gvp2C3kHgnbcpyYRps98_KG-o_KO4NtzW_3uy8KzooBJAC-XxH8SA68Reu1Gi__E9ZLn0KmIYVq7F2hQhqsg5Mk">
+<div class="min-w-0">
+<div class="font-title-sm text-title-sm font-bold truncate text-on-surface flex items-center gap-1.5">
+                      Dune: Imperium
+                      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-primary-fixed text-on-primary-fixed uppercase tracking-wide">Juego Base</span>
+</div>
+<div class="text-[12px] text-on-surface-variant flex items-center gap-1">
+<span>Dire Wolf / Asmodee</span>
+<span>•</span>
+<span class="font-code-sql text-[11px]">ID #101</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">account_tree</span>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-code-sql text-[11px] font-bold">2 Expansiones</span>
+</div>
+<div class="text-[11px] text-outline-variant mt-0.5">Rise of Ix, Immortality</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="font-price-sm text-price-sm text-on-surface">₡45 900</div>
+<div class="text-[10px] font-code-sql text-on-surface-variant">Neto: ₡40 619</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-tertiary-container/15 text-tertiary font-code-sql text-[11px] font-bold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                  14 un. (Stock OK)
+                </div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-fixed text-on-tertiary-fixed-variant">Activo</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Editar Producto" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Gestionar Jerarquía" type="button">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 flex items-center justify-center transition-colors" onclick="alert('Operación protegida: Actualizando UPDATE dbo.Productos SET Activo = 0 WHERE ProductoID = 101. Integridad referencial con PedidoDetalle garantizada.')" title="Eliminar lógico (Activo=0)" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Expansion Dependent on Row 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-low/20">
+<td class="py-3.5 px-4 font-code-sql text-code-sql">
+<div class="font-bold text-primary">LDK-DUN-EXP01</div>
+<div class="text-[10px] text-outline">8435407635544</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-11 h-11 rounded-lg object-cover shadow-sm bg-surface-container" data-alt="Cover box art of Dune Imperium Rise of Ix board game expansion, warm sand background with space technology illustration, crisp studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVdWO1OLV5mREPoiTxLSQvVd1LzHx5M3LWHN7fi1yoqyV4IVExQYVssdUMnFOdcTwBdRjPVW8c451VhGwb0NLfkVyaUOWozIkqmxVk7gut17GiDzhmDz_qdYh608CRpVyr3qFk79k4XrAcdoRFYE5LC6qNtnhwu3UDxZlGl5DT646lA1gteI9pCutavMAb-Ft-Z_xggCOls3951hq0rZcRxPM0F80HTuKmtR2zMAk">
+<div class="min-w-0">
+<div class="font-title-sm text-title-sm font-bold truncate text-on-surface flex items-center gap-1.5">
+                      Dune: Rise of Ix
+                      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-secondary-fixed text-on-secondary-fixed-variant uppercase tracking-wide">Expansión</span>
+</div>
+<div class="text-[12px] text-on-surface-variant flex items-center gap-1">
+<span>Dire Wolf / Asmodee</span>
+<span>•</span>
+<span class="font-code-sql text-[11px]">ID #102</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-fixed/50 text-on-primary-fixed-variant font-code-sql text-[11px] font-semibold">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span>FK: Dune: Imperium (#101)</span>
+</div>
+<div class="text-[10px] text-on-surface-variant mt-0.5">Valida carrito pre-checkout</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="font-price-sm text-price-sm text-on-surface">₡27 500</div>
+<div class="text-[10px] font-code-sql text-on-surface-variant">Neto: ₡24 336</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-secondary-container/20 text-secondary font-code-sql text-[11px] font-bold">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+                  3 un. (Mínimo: 4)
+                </div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-fixed text-on-tertiary-fixed-variant">Activo</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Editar Producto" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Reasignar Juego Base" type="button">
+<span class="material-symbols-outlined text-[18px]">link_off</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 flex items-center justify-center transition-colors" title="Eliminar lógico" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Orphan Expansion with Warning Badge -->
+<tr class="hover:bg-error-container/20 transition-colors bg-error-container/10">
+<td class="py-3.5 px-4 font-code-sql text-code-sql">
+<div class="font-bold text-error">DEV-IM-EXP02</div>
+<div class="text-[10px] text-outline">8436017228741</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-11 h-11 rounded-lg object-cover shadow-sm bg-surface-container" data-alt="Cover illustration of an aquatic fantasy board game expansion with glowing deep-sea leviathans and coral reefs, card game components layout" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmb-XfnNPkf9gl3_yllsaEvea5djvKkboDnwN-TD61TxiQZKQbywpzY-vFo5ge8Uo0ECusO4Pn0cG5ijkxugSWX705sK0NYJuciDK0FIs4K7fLvqoAC5Aa_w5C8QG-ofENnj_RiQjcjBNH0x7GXnoix97E1jFxzJ7Cey_E_1OV5bfL24ed0Mw5Ym3lImudqmWuXcOAru1Y3WxGexVzOJew4svfAtNb0wg7I4myqvI">
+<div class="min-w-0">
+<div class="font-title-sm text-title-sm font-bold truncate text-error flex items-center gap-1.5">
+                      Isla de Monstruos: Abismo
+                      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-error-container text-error uppercase tracking-wide">Sin Vinculación</span>
+</div>
+<div class="text-[12px] text-on-surface-variant flex items-center gap-1">
+<span>Devir Iberia</span>
+<span>•</span>
+<span class="font-code-sql text-[11px]">ID #108</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error-container text-error font-code-sql text-[11px] font-bold animate-pulse">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+<span>NULL (Requiere Base)</span>
+</div>
+<div class="text-[10px] text-error mt-0.5 font-medium">Bloqueado para venta online</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="font-price-sm text-price-sm text-on-surface">₡18 900</div>
+<div class="text-[10px] font-code-sql text-on-surface-variant">Neto: ₡16 725</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-surface-container text-on-surface-variant font-code-sql text-[11px] font-bold">
+                  8 un. (Retenido)
+                </div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-error text-on-error">Incompleto</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1 rounded-lg bg-primary text-on-primary font-code-sql text-[11px] font-bold flex items-center gap-1 shadow-sm" onclick="document.getElementById('drawerExpansionTool').scrollIntoView({behavior:'smooth'})" title="Vincular Ahora" type="button">
+<span class="material-symbols-outlined text-[14px]">add_link</span>
+                    Vincular
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Base Game Standalone with 0 Stock -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-4 font-code-sql text-code-sql">
+<div class="font-bold text-primary">LDK-CAT-001</div>
+<div class="text-[10px] text-outline">8436017220103</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-11 h-11 rounded-lg object-cover shadow-sm bg-surface-container" data-alt="Classic board game setup with hexagonal terrain tiles, miniature wooden settlements and roads, warm pastoral lighting, top-down isometric angle" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7SghjJBWnDPKRjOCJ6kuSrr47dAxlrI25cMRhHyyEv_O7MkVfTClzja9HXjKHvRJI9TjRy1ytGRMpXxMftvEH9pgiV3icUziOZt3om2L94slaKIXe6Wvy6JgE9WVzrC-EHiwMV4_E1REo32qrpscAQYiK-LSu1vcCR48N96floLRi9yMdSfixKIHv0CYdr4ZzFdFXs1fBS8-eRprLIWA5cfLQ_jKqxn6VGJ5Nx2M">
+<div class="min-w-0">
+<div class="font-title-sm text-title-sm font-bold truncate text-on-surface flex items-center gap-1.5">
+                      Catan: El Juego
+                      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-primary-fixed text-on-primary-fixed uppercase tracking-wide">Juego Base</span>
+</div>
+<div class="text-[12px] text-on-surface-variant flex items-center gap-1">
+<span>Devir Iberia</span>
+<span>•</span>
+<span class="font-code-sql text-[11px]">ID #114</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">account_tree</span>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-code-sql text-[11px] font-bold">4 Expansiones</span>
+</div>
+<div class="text-[11px] text-outline-variant mt-0.5">Navegantes, Ciudades y Caballeros...</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="font-price-sm text-price-sm text-on-surface">₡32 000</div>
+<div class="text-[10px] font-code-sql text-on-surface-variant">Neto: ₡28 318</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-container text-error font-code-sql text-[11px] font-bold">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+                  0 un. (Agotado)
+                </div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-secondary-container text-on-secondary-container">Preventa</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Editar Producto" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Gestionar Jerarquía" type="button">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 flex items-center justify-center transition-colors" title="Eliminar lógico" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Accessory (No Expansion Relation) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-4 font-code-sql text-code-sql">
+<div class="font-bold text-on-surface-variant">SLV-STD-100</div>
+<div class="text-[10px] text-outline">0801628965001</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-11 h-11 rounded-lg object-cover shadow-sm bg-surface-container" data-alt="Pack of clear card game protective sleeves, matte finish, lying on top of a fantasy card game mat, soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmLpr_9tLzdy7hEXDnaiukteSdDsUEnnLaljF5rvtLXpFoapwnX6bEIHjJFvIuO0elsWVs8yz5pfx6aJOwh0k-vSx99SoU1Dbyf_2YAZP3iRDT4XOwbSuNw00xBV2ymuROf8oSkOUAMJ96rLknGvwIWQTYYeSqCpCZHECbBciIwEXof3AJrigi5xp8cghKLEP7rDALuoLWrpU35mSvoebKyqfenjxtm5AORYT9gVM">
+<div class="min-w-0">
+<div class="font-title-sm text-title-sm font-bold truncate text-on-surface flex items-center gap-1.5">
+                      Fundas Dragon Shield Matte Clear (100)
+                      <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-surface-container-high text-on-surface-variant uppercase tracking-wide">Accesorio</span>
+</div>
+<div class="text-[12px] text-on-surface-variant flex items-center gap-1">
+<span>Arcane Tinmen</span>
+<span>•</span>
+<span class="font-code-sql text-[11px]">ID #204</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="text-outline text-[12px] italic">Independiente (N/A)</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="font-price-sm text-price-sm text-on-surface">₡8 500</div>
+<div class="text-[10px] font-code-sql text-on-surface-variant">Neto: ₡7 522</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-tertiary-container/15 text-tertiary font-code-sql text-[11px] font-bold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                  42 un. (Stock OK)
+                </div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-fixed text-on-tertiary-fixed-variant">Activo</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Editar Producto" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-outline-variant flex items-center justify-center cursor-not-allowed opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 flex items-center justify-center transition-colors" title="Eliminar lógico" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination and Record Scope Bar -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm font-code-sql text-[12px] text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span>Páginas:</span>
+<span class="font-bold text-on-surface">1 de 6</span>
+<span>(Registros 1 - 5 de 58)</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-container text-outline cursor-not-allowed" disabled="" type="button">Anterior</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-bold" type="button">1</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container" type="button">2</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container" type="button">3</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container" type="button">Siguiente</button>
+</div>
+</div>
+</div>
+<!-- Expansion & Dependency Manager Tool (4 Cols on Desktop) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md" id="drawerExpansionTool">
+<!-- Card: Relational Constraint Enforcer -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[22px] text-primary">account_tree</span>
+<h2 class="font-title-sm text-title-sm text-on-surface font-bold">Gestor de Expansiones y Dependencias</h2>
+</div>
+<span class="px-2 py-0.5 rounded font-code-sql text-[10px] font-bold bg-primary-fixed text-on-primary-fixed-variant">RDBMS RULE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+            Regla de Negocio ACID: Toda expansión <strong>DEBE</strong> estar vinculada a un registro válido en <code class="font-code-sql text-[11px] bg-surface-container px-1 py-0.5 rounded">dbo.Productos</code> donde <code class="font-code-sql text-[11px] bg-surface-container px-1 py-0.5 rounded">EsExpansion = 0</code>.
+          </p>
+<!-- Selected Expansion Context Box -->
+<div class="p-space-sm rounded-lg bg-surface-container-low mb-space-md flex flex-col gap-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline-variant font-bold">
+<span>EXPANSIÓN SELECCIONADA</span>
+<span class="text-error font-code-sql font-bold">DESVINCULADA</span>
+</div>
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-lg object-cover shadow-sm bg-surface-container" data-alt="Cover illustration of Isla de Monstruos Abismo expansion box, vibrant fantasy sea monsters, board game component mockup" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZHp5BOzFhjNFspsUjc4TcSsZMLErgB2VnC00nAyfCuMcvhZKuJ-4W2yNw9bxnxALRMhHrZ2CbHGXdiqElIcxTvj28PKXq3K9ZfytIKb4LzeQJ8n82mfnbxlYzxF3a85H6eH_SfS7n5puWN8a_JziQ5yHQmMxNf_MDFian8MQ2K6YllbKKG2EE1dhfqaTzFqHsR6mgtOqToDF0_zq5vvaUrZvPEjgU1gFW9-yXePE">
+<div>
+<div class="font-title-sm text-title-sm font-bold text-on-surface">Isla de Monstruos: Abismo</div>
+<div class="font-code-sql text-[11px] text-on-surface-variant">SKU: DEV-IM-EXP02 | Devir</div>
+</div>
+</div>
+</div>
+<!-- Interactive FK Assignment Form -->
+<form class="flex flex-col gap-space-md" onsubmit="event.preventDefault(); alert('Transacción ejecutada con éxito: UPDATE dbo.Productos SET JuegoBaseID = 102 WHERE ProductoID = 108. Se activó el Trigger TR_ValidarJuegoBaseActivo.');">
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">
+                Juego Base Padre (FOREIGN KEY)
+              </label>
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20">
+<option disabled="" selected="" value="">-- Seleccione Juego Base Padre --</option>
+<option value="102">Isla de Monstruos (Juego Base #102 - Devir Iberia)</option>
+<option value="101">Dune: Imperium (Juego Base #101 - Dire Wolf)</option>
+<option value="114">Catan: El Juego (Juego Base #114 - Devir Iberia)</option>
+<option value="120">Wingspan (Juego Base #120 - Stonemaier Games)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+<span class="font-code-sql text-[11px] text-tertiary mt-1 block">Constraint: FK_Expansiones_JuegoBase activo</span>
+</div>
+<!-- Validation Checkbox Rule -->
+<div class="p-space-sm rounded-lg bg-primary-fixed/30 flex items-start gap-2">
+<input checked="" class="mt-1 w-4 h-4 rounded text-primary focus:ring-primary/20" id="chkEnforceCartWarning" type="checkbox">
+<label class="font-body-sm text-body-sm text-on-surface" for="chkEnforceCartWarning">
+<strong>Alerta Pre-Compra en Tienda:</strong> Advertir al comprador antes del checkout si no posee el juego base en su carrito o historial de compras.
+              </label>
+</div>
+<!-- Standalone Conversion Flag -->
+
+<div class="flex flex-col gap-2 pt-space-xs">
+<button class="w-full h-11 rounded-xl bg-primary-container text-on-primary font-title-sm text-title-sm hover:bg-primary transition-all flex items-center justify-center gap-2 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Guardar Asociación Relacional</span>
+</button>
+<button class="w-full h-10 rounded-xl bg-surface-container-low text-on-surface-variant font-title-sm text-title-sm hover:bg-surface-container hover:text-on-surface transition-all flex items-center justify-center gap-2" onclick="alert('Se requiere confirmación de Administrador para declarar el producto como Standalone sin dependencias.');" type="button">
+<span class="material-symbols-outlined text-[18px]">link_off</span>
+<span>Desvincular (Solo Standalone)</span>
+</button>
+</div>
+</form>
+</div>
+<!-- Technical Transaction Callout -->
+<div class="mt-space-lg pt-space-md font-code-sql text-[11px] text-outline-variant bg-surface-container-low p-2 rounded">
+<div class="flex items-center gap-1 text-on-surface-variant font-bold mb-0.5">
+<span class="material-symbols-outlined text-[14px] text-primary">terminal</span>
+<span>TRANSACTION ISOLATION</span>
+</div>
+<div>BEGIN TRAN;</div>
+<div>UPDATE dbo.Productos SET JuegoBaseID = @ID;</div>
+<div>COMMIT TRAN;</div>
+</div>
+</div>
+<!-- Quick Relational Tree Summary Card -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold mb-space-xs">Jerarquía Actual en Memoria</h3>
+<ul class="flex flex-col gap-2 font-code-sql text-[12px]">
+<li class="p-2 rounded bg-surface-container-low flex items-center justify-between">
+<span class="font-bold text-primary">Dune: Imperium</span>
+<span class="text-tertiary">2 hijas OK</span>
+</li>
+<li class="p-2 rounded bg-surface-container-low flex items-center justify-between">
+<span class="font-bold text-primary">Catan: El Juego</span>
+<span class="text-tertiary">4 hijas OK</span>
+</li>
+<li class="p-2 rounded bg-error-container/30 flex items-center justify-between text-error font-bold">
+<span>Isla de Monstruos</span>
+<span>1 pendiente</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Interactive Modal / Full Drawer Preview: "Crear / Editar Producto" -->
+<div class="hidden fixed inset-0 z-50 overflow-y-auto bg-inverse-surface/50 backdrop-blur-sm flex items-center justify-center p-4" id="modalNewProduct">
+<div class="relative w-full max-w-4xl bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden my-8">
+<!-- Modal Header -->
+<div class="px-space-lg py-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[22px]">casino</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Ficha Maestra de Producto (CRUD)</h3>
+<p class="font-code-sql text-[11px] text-on-surface-variant">dbo.sp_Admin_InsertarOActualizarProducto | Transacción ACID con validación FK</p>
+</div>
+</div>
+<button class="w-9 h-9 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" onclick="document.getElementById('modalNewProduct').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body Form -->
+<form class="p-space-lg flex flex-col gap-space-lg" onsubmit="event.preventDefault(); alert('Producto guardado correctamente en dbo.Productos mediante sp_Admin_InsertarOActualizarProducto.'); document.getElementById('modalNewProduct').classList.add('hidden');">
+<!-- Tab / Step Indicator Bar -->
+<div class="flex items-center gap-space-sm font-label-md text-label-md text-on-surface-variant pb-space-xs">
+<span class="px-3 py-1 rounded-full bg-primary text-on-primary font-bold">1. Datos Generales &amp; Editorial</span>
+<span class="px-3 py-1 rounded-full bg-surface-container font-semibold">2. Tipo &amp; Dependencia FK</span>
+<span class="px-3 py-1 rounded-full bg-surface-container font-semibold">3. Precios &amp; Régimen Costa Rica</span>
+<span class="px-3 py-1 rounded-full bg-surface-container font-semibold">4. Ficha Técnica Lúdica</span>
+</div>
+<!-- Section 1: Identification & Catalog Codes -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="md:col-span-2">
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Nombre Completo del Producto *</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none" placeholder="Ej: Terraforming Mars: Expedición Ares" required="" type="text" value="Terraforming Mars: Expedición Ares">
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Editorial / Proveedor (FK) *</label>
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none" required="">
+<option value="1">Maldito Games (ES)</option>
+<option value="2">Devir Iberia (ES/CR)</option>
+<option value="3">Asmodee Chile (LATAM)</option>
+<option value="4">Stonemaier Games (US)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Código SKU Interno *</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-code-sql focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none" required="" type="text" value="LDK-TFM-003">
+<span class="font-code-sql text-[10px] text-outline">Índice Clustered Primario</span>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Código GTIN / EAN-13 *</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-code-sql focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none" required="" type="text" value="8437019827361">
+<span class="font-code-sql text-[10px] text-outline">Validación de 13 dígitos</span>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Categoría Temática</label>
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none">
+<option>Estrategia &amp; Gestión de Recursos</option>
+<option>Eurogame Económico</option>
+<option>Familiar / Fiesta</option>
+<option>Deckbuilding / Cartas</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Section 2: Product Type & Relational Constraints -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-2">Tipo Estructural de Catálogo (Discriminador Relacional)</label>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-lowest shadow-sm cursor-pointer hover:bg-surface-container">
+<input class="w-4 h-4 text-primary" name="productTypeRadio" type="radio" value="base">
+<div>
+<div class="font-title-sm text-title-sm font-bold text-on-surface">Juego Base</div>
+<div class="text-[11px] text-on-surface-variant">Standalone. Puede ser padre de expansiones.</div>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-lowest shadow-sm cursor-pointer hover:bg-surface-container">
+<input checked="" class="w-4 h-4 text-primary" name="productTypeRadio" type="radio" value="expansion">
+<div>
+<div class="font-title-sm text-title-sm font-bold text-primary">Expansión</div>
+<div class="text-[11px] text-on-surface-variant">Obliga asignación de FK_JuegoBaseID.</div>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-lowest shadow-sm cursor-pointer hover:bg-surface-container">
+<input class="w-4 h-4 text-primary" name="productTypeRadio" type="radio" value="accessory">
+<div>
+<div class="font-title-sm text-title-sm font-bold text-on-surface">Accesorio / Fundas</div>
+<div class="text-[11px] text-on-surface-variant">Sin jerarquía obligatoria de juego.</div>
+</div>
+</label>
+</div>
+</div>
+<!-- Dynamic Parent Selector shown when type is Expansion -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div>
+<label class="block font-label-md text-label-md text-primary font-bold mb-1">
+                Juego Base Requerido (Parent FK) *
+              </label>
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20">
+<option selected="" value="301">Terraforming Mars (Juego Base #301 - Maldito Games)</option>
+<option value="101">Dune: Imperium (Juego Base #101 - Dire Wolf)</option>
+<option value="114">Catan: El Juego (Juego Base #114 - Devir)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none text-[20px]">link</span>
+</div>
+</div>
+<div class="flex items-center pt-5">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="text-on-surface">Validación Automática:</strong> El sistema garantiza que las expansiones no se vendan a clientes que no cuenten con el juego base registrado en su cuenta, salvo aceptación explícita.
+              </p>
+</div>
+</div>
+</div>
+<!-- Section 3: Pricing in Costa Rican Colones (CRC) + Inventory Thresholds -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Costo Adquisición (CRC)</label>
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant">₡</span>
+<input class="w-full h-11 pl-8 pr-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-code-sql" type="number" value="16500">
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">PVP con IVA 13% (CRC) *</label>
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-primary">₡</span>
+<input class="w-full h-11 pl-8 pr-3 rounded-lg bg-surface-container-low text-primary font-code-sql text-code-sql font-bold" required="" type="number" value="26900">
+</div>
+<span class="font-code-sql text-[10px] text-tertiary">IVA Desglosado: ₡3 095</span>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Stock Físico Inicial</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-code-sql" type="number" value="10">
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Punto Reorden Mínimo</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-code-sql" type="number" value="3">
+</div>
+</div>
+<!-- Section 4: Board Game Attributes (Metadata for Tabletop Enthusiasts) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Jugadores (Min - Max)</label>
+<div class="flex items-center gap-2">
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-center" placeholder="Min" type="number" value="1">
+<span class="text-outline-variant">-</span>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-center" placeholder="Max" type="number" value="4">
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Tiempo de Partida</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md" type="text" value="45 - 60 min">
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Edad Recomendada</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md" type="text" value="14+ años">
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Estado de Publicación</label>
+<div class="relative">
+<select class="w-full h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none">
+<option value="1">Activo en Catálogo</option>
+<option value="2">Preventa Exclusiva</option>
+<option value="0">Borrador / Oculto</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- SQL Server Integrity Warning Box -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-sm text-[12px] text-on-surface-variant font-code-sql">
+<span class="material-symbols-outlined text-[20px] text-primary">verified</span>
+<div>
+<strong class="text-on-surface">Política de Integridad Referencial SQL Server:</strong>
+            Para evitar errores de violación de clave foránea (<code class="bg-surface-container px-1 rounded">FK_PedidoDetalle_Producto</code>), los registros eliminados pasan a <code class="bg-surface-container px-1 rounded">Activo = 0</code> (Eliminación Lógica). No se permite <code class="bg-surface-container px-1 rounded">DELETE CASCADE</code> para salvaguardar el histórico contable costarricense.
+          </div>
+</div>
+<!-- Modal Actions -->
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md h-11 rounded-xl bg-surface-container text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high transition-all" onclick="document.getElementById('modalNewProduct').classList.add('hidden')" type="button">
+            Cancelar
+          </button>
+<button class="px-space-xl h-11 rounded-xl bg-primary-container text-on-primary font-title-sm text-title-sm hover:bg-primary transition-all flex items-center gap-2 shadow-md" type="submit">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>Guardar Producto en SQL Server</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Technical System & Stored Procedure Bar -->
+
+</div></main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
+
+
+
+
+
+
+
+</body></html>
