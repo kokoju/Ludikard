@@ -7,6 +7,7 @@ DB_SERVICE="LudikardDB"
 MIGRATION_SERVICE="flyway"
 BACKEND_SERVICE="backend"
 HEALTH_URL="http://127.0.0.1:8000/health_router/health"
+RESET_DB=true   # true: borra la base de datos en cada deploy
 
 cd "$(dirname "$0")"
 
@@ -16,6 +17,10 @@ if [[ ! -f .env ]]; then
 fi
 
 dc() { docker compose -f "$COMPOSE_FILE" "$@"; }
+
+if [[ "$RESET_DB" == "true" ]]; then
+  dc down -v --remove-orphans
+fi
 
 dc up -d "$DB_SERVICE"
 # 'run' espera a que la base esté healthy y falla si la migración falla
