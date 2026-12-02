@@ -31,8 +31,9 @@ CREATE TABLE "avatars"(
     "is_active" BIT NOT NULL DEFAULT 1
 );
 
-ALTER TABLE "avatars" 
-    ADD CONSTRAINT "fk_avatars_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
+-- Nota: la FK "fk_avatars_user_id" (avatars -> users) se agrega despues de
+-- crear la tabla "users", porque ambas tablas se referencian mutuamente y
+-- SQL Server exige que la tabla referenciada ya exista al crear la FK.
 ALTER TABLE "avatars"
     ADD CONSTRAINT "fk_avatars_file_id" FOREIGN KEY("file_id") REFERENCES "files"("id");
 
@@ -60,6 +61,10 @@ ALTER TABLE
     "users" ADD CONSTRAINT "fk_users_suspended_by" FOREIGN KEY("suspended_by") REFERENCES "users"("id");
 ALTER TABLE
     "users" ADD CONSTRAINT "fk_users_avatar_id" FOREIGN KEY("avatar_id") REFERENCES "avatars"("id");
+-- Cierre del ciclo avatars <-> users: ahora que ambas tablas ya existen,
+-- se agrega la FK que faltaba para que la base se pueda crear desde cero.
+ALTER TABLE "avatars"
+    ADD CONSTRAINT "fk_avatars_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
 
 ALTER TABLE "users" ADD CONSTRAINT "ck_unique_username" UNIQUE ("username");
 ALTER TABLE "users" ADD CONSTRAINT "ck_unique_email" UNIQUE ("email");
