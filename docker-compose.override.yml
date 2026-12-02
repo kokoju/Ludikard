@@ -1,5 +1,5 @@
 services:
   backend:
-    command: ["uvicorn", "App.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     volumes:
-      - "./Backend/App:/code/App"
+      - "./backend/app:/code/app"
