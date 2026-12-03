@@ -10,10 +10,8 @@ import pyodbc
 
 from app.database.session import call_procedure
 
-# ---------------------------------------------------------------------------
-# TODO (procedimientos almacenados pendientes de crear en database/):
-# Este repositorio llama a los siguientes SP, que AÚN NO EXISTEN en la base
-# de datos. Hay que crearlos con exactamente estos parámetros.
+# -------------------------------------------------------------------------
+# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
 #
 #   - sp_promociones_crear: @categoria_id, @nombre, @descripcion, @descuento, @fecha_inicio, @fecha_fin | OUTPUT @promocion_id
 #   - sp_promociones_listar: @solo_vigentes, @categoria_id, @offset, @limit

@@ -9,10 +9,8 @@ import pyodbc
 
 from app.database.session import call_procedure
 
-# ---------------------------------------------------------------------------
-# TODO (procedimientos almacenados pendientes de crear en database/):
-# Este repositorio llama a los siguientes SP, que AÚN NO EXISTEN en la base
-# de datos. Hay que crearlos con exactamente estos parámetros.
+# -------------------------------------------------------------------------
+# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
 #
 #   - sp_direcciones_crear: @usuario_id, @province, @city, @zip_code, @line_1, @line_2, @latitude, @longitude | OUTPUT @direccion_id
 #   - sp_direcciones_listar: @usuario_id

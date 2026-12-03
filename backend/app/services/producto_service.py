@@ -121,11 +121,20 @@ class ProductoService:
         return producto
 
     def actualizar(
-        self, connection: pyodbc.Connection, producto_id: int, cambios: dict[str, Any]
+        self,
+        connection: pyodbc.Connection,
+        producto_id: int,
+        cambios: dict[str, Any],
+        usuario_id: int | None = None,
     ) -> dict[str, Any]:
-        """Actualiza un producto y refresca sus categorías."""
+        """Actualiza un producto y devuelve su estado nuevo.
+
+        `usuario_id` es el administrador responsable: se envía a
+        `sp_productos_actualizar` para que la auditoría de precio registre el
+        actor del cambio.
+        """
         with translating_sql_errors():
-            self.repo.actualizar(connection, producto_id, **cambios)
+            self.repo.actualizar(connection, producto_id, usuario_id=usuario_id, **cambios)
             producto = self.repo.obtener_detalle(connection, producto_id)
         if producto is None:
             raise NotFoundError("El producto no existe.")

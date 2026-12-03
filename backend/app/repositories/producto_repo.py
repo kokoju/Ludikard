@@ -8,23 +8,32 @@ from typing import Any
 import pyodbc
 
 from app.database.session import call_procedure
+from app.database.transformadores import materializar_producto
 
 # ---------------------------------------------------------------------------
-# TODO (procedimientos almacenados pendientes de crear en database/):
-# Este repositorio llama a los siguientes SP, que AÚN NO EXISTEN en la base
-# de datos. Hay que crearlos con exactamente estos parámetros.
+# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
 #
-#   - sp_productos_crear: @gtin, @name, @price, @discount, @brand, @description, @category_ids, @is_expansion, @base_game_id, @is_preorder, @release_date, @image_urls | OUTPUT @producto_id
-#   - sp_productos_listar: @busqueda, @marca_id, @categoria_id, @precio_min, @precio_max, @is_active, @orden, @offset, @limit
-#   - sp_productos_catalogo: @busqueda, @marca_id, @categoria_id, @precio_min, @precio_max, @orden, @offset, @limit
+#   - sp_productos_crear: @gtin, @name, @price, @discount, @brand, @description,
+#     @category_ids, @is_expansion, @base_game_id, @is_preorder, @release_date,
+#     @image_urls | OUTPUT @producto_id
+#   - sp_productos_listar: @busqueda, @marca_id, @categoria_id, @precio_min,
+#     @precio_max, @is_active, @orden, @offset, @limit
+#   - sp_productos_catalogo: @busqueda, @marca_id, @categoria_id, @precio_min,
+#     @precio_max, @orden, @offset, @limit
 #   - sp_productos_destacados: @cantidad
 #   - sp_productos_ofertas_vigentes: @cantidad
 #   - sp_productos_obtener_detalle: @producto_id
-#   - sp_productos_actualizar: @producto_id, @gtin, @name, @price, @discount, @description, @brand, @is_expansion, @base_game_id, @is_preorder, @release_date
+#   - sp_productos_actualizar: @producto_id, @gtin, @name, @price, @discount,
+#     @description, @brand, @is_expansion, @base_game_id, @is_preorder,
+#     @release_date, @usuario_id
 #   - sp_productos_activar_desactivar: @producto_id, @is_active
 #   - sp_productos_agregar_categoria: @producto_id, @categoria_id
 #   - sp_productos_quitar_categoria: @producto_id, @categoria_id
 #   - sp_productos_agregar_imagen: @producto_id, @image_url, @number_image
+#
+# `@category_ids` e `@image_urls` viajan como CSV; las columnas `category_ids`,
+# `category_names` e `image_urls` regresan como JSON serializado y se
+# materializan con `materializar_producto`.
 # ---------------------------------------------------------------------------
 
 
@@ -100,7 +109,7 @@ class ProductoRepository:
                 "limit": limit,
             },
         )
-        return resultado.filas
+        return [materializar_producto(fila) for fila in resultado.filas]
 
     def buscar_catalogo(
         self,
@@ -130,7 +139,7 @@ class ProductoRepository:
                 "limit": limit,
             },
         )
-        return resultado.filas
+        return [materializar_producto(fila) for fila in resultado.filas]
 
     def destacados(
         self, connection: pyodbc.Connection, *, cantidad: int = 8
@@ -139,7 +148,7 @@ class ProductoRepository:
         resultado = call_procedure(
             connection, "sp_productos_destacados", {"cantidad": cantidad}
         )
-        return resultado.filas
+        return [materializar_producto(fila) for fila in resultado.filas]
 
     def ofertas_vigentes(
         self, connection: pyodbc.Connection, *, cantidad: int = 8
@@ -148,7 +157,7 @@ class ProductoRepository:
         resultado = call_procedure(
             connection, "sp_productos_ofertas_vigentes", {"cantidad": cantidad}
         )
-        return resultado.filas
+        return [materializar_producto(fila) for fila in resultado.filas]
 
     def obtener_detalle(
         self, connection: pyodbc.Connection, producto_id: int
@@ -157,13 +166,16 @@ class ProductoRepository:
         resultado = call_procedure(
             connection, "sp_productos_obtener_detalle", {"producto_id": producto_id}
         )
-        return resultado.filas[0] if resultado.filas else None
+        if not resultado.filas:
+            return None
+        return materializar_producto(resultado.filas[0])
 
     def actualizar(
         self,
         connection: pyodbc.Connection,
         producto_id: int,
         *,
+        usuario_id: int | None = None,
         gtin: str | None = None,
         name: str | None = None,
         price: int | None = None,
@@ -175,7 +187,12 @@ class ProductoRepository:
         is_preorder: bool | None = None,
         release_date: Any = None,
     ) -> None:
-        """Actualiza un producto. Llama a `sp_productos_actualizar`."""
+        """Actualiza un producto. Llama a `sp_productos_actualizar`.
+
+        `usuario_id` identifica al administrador responsable del cambio: el
+        procedimiento lo guarda en `SESSION_CONTEXT` y el trigger
+        `trg_products_auditoria_precio` lo usa como actor de la auditoría.
+        """
         call_procedure(
             connection,
             "sp_productos_actualizar",
@@ -191,6 +208,7 @@ class ProductoRepository:
                 "base_game_id": base_game_id,
                 "is_preorder": is_preorder,
                 "release_date": release_date,
+                "usuario_id": usuario_id,
             },
         )
 

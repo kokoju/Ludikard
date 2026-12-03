@@ -1,9 +1,11 @@
 """Excepciones propias del backend y traducción de errores de SQL Server.
 
-Los procedimientos almacenados reportan sus errores con `THROW`/`RAISERROR`.
-Para que el usuario reciba un mensaje comprensible, los servicios envuelven las
-llamadas en `translating_sql_errors()` y este módulo convierte el error de
-`pyodbc` en una excepción propia con código y status HTTP.
+Los procedimientos almacenados reportan sus errores con `THROW`/`RAISERROR`
+usando los códigos del catálogo `dbo.error_catalog` (50001…50031). Este módulo
+es el **único lugar** del backend donde se decide qué excepción y qué status
+HTTP corresponden a cada código: `translate_sql_error` lee el número que
+reporta SQL Server y lo resuelve contra `CATALOGO_ERRORES`, una tabla única que
+cubre los 31 códigos del catálogo más las etiquetas heredadas.
 
 Convención de mensajes de los SP: usar el código entre corchetes, por ejemplo
 `THROW 50001, '[STOCK_INSUFICIENTE] No hay existencias suficientes', 1;`.
@@ -13,6 +15,7 @@ from __future__ import annotations
 
 import re
 from contextlib import contextmanager
+from dataclasses import dataclass
 from typing import Any, Iterator
 
 import pyodbc
@@ -55,10 +58,17 @@ class DuplicateResourceError(LudikardError):
 
 
 class BusinessRuleError(LudikardError):
-    """Regla de negocio incumplida reportada por el procedimiento almacenado."""
+    """Regla de negocio incumplida: la operación choca con el estado actual."""
 
     code = "regla_negocio"
-    status_code = 400
+    status_code = 409
+
+
+class ValidacionNegocioError(LudikardError):
+    """Los datos enviados no permiten completar la operación."""
+
+    code = "validacion_negocio"
+    status_code = 422
 
 
 class StockInsuficienteError(BusinessRuleError):
@@ -87,6 +97,90 @@ class CouponInvalidoError(BusinessRuleError):
 
     code = "cupon_invalido"
     status_code = 400
+
+
+class CarritoVacioError(BusinessRuleError):
+    """El carrito no tiene líneas que se puedan procesar."""
+
+    code = "carrito_vacio"
+    status_code = 409
+
+
+class CarritoCantidadInvalidaError(BusinessRuleError):
+    """La cantidad indicada para una línea del carrito no es válida."""
+
+    code = "cantidad_invalida"
+    status_code = 409
+
+
+class ProductoInactivoError(BusinessRuleError):
+    """El producto está desactivado y no admite la operación."""
+
+    code = "producto_inactivo"
+    status_code = 409
+
+
+class ProductoNoLanzadoError(BusinessRuleError):
+    """El producto ya está en el mercado y no admite preventas."""
+
+    code = "producto_no_lanzado"
+    status_code = 409
+
+
+class PromocionInvalidaError(BusinessRuleError):
+    """La promoción no cumple las reglas del catálogo."""
+
+    code = "promocion_invalida"
+    status_code = 409
+
+
+class ResenaSinCompraError(BusinessRuleError):
+    """Solo se puede reseñar un producto que el cliente compró."""
+
+    code = "resena_sin_compra"
+    status_code = 409
+
+
+class MovimientoInvalidoError(BusinessRuleError):
+    """El movimiento de inventario no es válido para el stock actual."""
+
+    code = "movimiento_invalido"
+    status_code = 409
+
+
+class EnvioSinZonaError(BusinessRuleError):
+    """No hay zona de envío configurada para la provincia o ciudad."""
+
+    code = "envio_sin_zona"
+    status_code = 409
+
+
+class DireccionInvalidaError(NotFoundError):
+    """La dirección no existe o no pertenece al usuario."""
+
+    code = "direccion_invalida"
+    status_code = 404
+
+
+class ParametroInvalidoError(ValidacionNegocioError):
+    """Un parámetro recibido no cumple las reglas del procedimiento."""
+
+    code = "parametro_invalido"
+    status_code = 422
+
+
+class ReferenciaInvalidaError(ValidacionNegocioError):
+    """La operación referencia un registro que no existe."""
+
+    code = "referencia_invalida"
+    status_code = 422
+
+
+class OperacionNoPermitidaError(LudikardError):
+    """La operación está prohibida por las reglas de la base de datos."""
+
+    code = "operacion_no_permitida"
+    status_code = 405
 
 
 class CredencialesInvalidasError(LudikardError):
@@ -131,28 +225,85 @@ class ErrorBaseDatosError(LudikardError):
     status_code = 500
 
 
-# Códigos de negocio que los procedimientos deben escribir en sus mensajes.
-_CODE_TO_EXCEPTION: dict[str, type[LudikardError]] = {
-    "STOCK_INSUFICIENTE": StockInsuficienteError,
-    "STOCK_NEGATIVO": StockInsuficienteError,
-    "SIN_EXISTENCIAS": StockInsuficienteError,
-    "TRANSICION_INVALIDA": TransicionInvalidaError,
-    "ESTADO_INVALIDO": TransicionInvalidaError,
-    "CANCELACION_INVALIDA": CancelacionInvalidaError,
-    "CANCELACION_YA_APLICADA": CancelacionInvalidaError,
-    "PEDIDO_NO_CANCELABLE": CancelacionInvalidaError,
-    "CUPON_INVALIDO": CouponInvalidoError,
-    "CUPON_VENCIDO": CouponInvalidoError,
-    "DUPLICADO": DuplicateResourceError,
-    "YA_EXISTE": DuplicateResourceError,
-    "NO_ENCONTRADO": NotFoundError,
-    "NO_ENCONTRADA": NotFoundError,
-}
+@dataclass(frozen=True)
+class ReglaError:
+    """Regla que asocia un código de la base de datos con su respuesta HTTP.
 
+    Attributes:
+        etiqueta: etiqueta que el procedimiento escribe entre corchetes.
+        excepcion: excepción del backend que se lanza al recibir el código.
+        numero: número del error en `dbo.error_catalog` (None para etiquetas
+            heredadas que ningún procedimiento emite).
+    """
+
+    etiqueta: str
+    excepcion: type[LudikardError]
+    numero: int | None = None
+
+
+# ---------------------------------------------------------------------------
+# Catálogo único de errores. Todos los códigos de `dbo.error_catalog` (50001 a
+# 50031) están aquí: si un procedimiento emite un código, el backend ya sabe
+# qué status HTTP corresponde. Al final se listan las etiquetas heredadas que
+# el backend reconocía pero que ningún procedimiento actual emite.
+# ---------------------------------------------------------------------------
+CATALOGO_ERRORES: tuple[ReglaError, ...] = (
+    # --- 404 · el recurso no existe ---------------------------------------
+    ReglaError("NO_ENCONTRADO", NotFoundError, 50007),
+    ReglaError("USUARIO_NO_ENCONTRADO", NotFoundError, 50017),
+    ReglaError("DIRECCION_INVALIDA", DireccionInvalidaError, 50011),
+    # --- 401 · credenciales ------------------------------------------------
+    ReglaError("USUARIO_INACTIVO", CredencialesInvalidasError, 50018),
+    # --- 403 · el usuario no es el dueño del recurso ------------------------
+    ReglaError("USUARIO_NO_AUTORIZADO", PermisosInsuficientesError, 50027),
+    # --- 405 · la base prohíbe la operación ---------------------------------
+    ReglaError("DELETE_FISICO_PROHIBIDO", OperacionNoPermitidaError, 50028),
+    # --- 409 · conflicto con el estado actual -------------------------------
+    ReglaError("STOCK_INSUFICIENTE", StockInsuficienteError, 50001),
+    ReglaError("STOCK_NEGATIVO", StockInsuficienteError, 50002),
+    ReglaError("TRANSICION_INVALIDA", TransicionInvalidaError, 50003),
+    ReglaError("CANCELACION_INVALIDA", CancelacionInvalidaError, 50004),
+    ReglaError("CANCELACION_YA_APLICADA", CancelacionInvalidaError, 50005),
+    ReglaError("DUPLICADO", DuplicateResourceError, 50008),
+    ReglaError("CARRITO_VACIO", CarritoVacioError, 50009),
+    ReglaError("PRODUCTO_INACTIVO", ProductoInactivoError, 50010),
+    ReglaError("PROMOCION_INVALIDA", PromocionInvalidaError, 50015),
+    ReglaError("RESENA_DUPLICADA", DuplicateResourceError, 50019),
+    ReglaError("RESENA_SIN_COMPRA", ResenaSinCompraError, 50020),
+    ReglaError("MOVIMIENTO_INVALIDO", MovimientoInvalidoError, 50021),
+    ReglaError("EXISTENCIA_NEGATIVA", StockInsuficienteError, 50022),
+    ReglaError("ENVIO_SIN_ZONA", EnvioSinZonaError, 50023),
+    ReglaError("CARRITO_CANTIDAD_INVALIDA", CarritoCantidadInvalidaError, 50025),
+    ReglaError("STOCK_SIN_REGISTRO", StockInsuficienteError, 50026),
+    ReglaError("PRODUCTO_NO_LANZADO", ProductoNoLanzadoError, 50029),
+    # --- 400 · el cupón no se puede aplicar --------------------------------
+    ReglaError("CUPON_INVALIDO", CouponInvalidoError, 50013),
+    ReglaError("CUPON_VENCIDO", CouponInvalidoError, 50014),
+    # --- 422 · los datos no permiten completar la operación -----------------
+    ReglaError("PARAMETRO_INVALIDO", ParametroInvalidoError, 50006),
+    ReglaError("METODO_PAGO_INVALIDO", ParametroInvalidoError, 50012),
+    ReglaError("RANGO_FECHA_INVALIDO", ParametroInvalidoError, 50016),
+    ReglaError("ORDEN_ESTADO_INVALIDO", ParametroInvalidoError, 50024),
+    ReglaError("CONTACTO_INVALIDO", ParametroInvalidoError, 50030),
+    ReglaError("CAMPOS_OBLIGATORIOS", ParametroInvalidoError, 50031),
+    # --- Etiquetas heredadas: ningún procedimiento actual las emite ---------
+    ReglaError("SIN_EXISTENCIAS", StockInsuficienteError),
+    ReglaError("ESTADO_INVALIDO", TransicionInvalidaError),
+    ReglaError("PEDIDO_NO_CANCELABLE", CancelacionInvalidaError),
+    ReglaError("YA_EXISTE", DuplicateResourceError),
+    ReglaError("NO_ENCONTRADA", NotFoundError),
+)
+
+_POR_NUMERO: dict[int, ReglaError] = {
+    regla.numero: regla for regla in CATALOGO_ERRORES if regla.numero is not None
+}
+_POR_ETIQUETA: dict[str, ReglaError] = {regla.etiqueta: regla for regla in CATALOGO_ERRORES}
+
+# Errores del motor de SQL Server que no dependen del catálogo de negocio.
 _SQL_ERROR_MAP: dict[int, type[LudikardError]] = {
     2601: DuplicateResourceError,  # Violación de UNIQUE
     2627: DuplicateResourceError,  # Violación de la restricción UNIQUE
-    547: BusinessRuleError,  # Violación de FK
+    547: ReferenciaInvalidaError,  # Violación de FK
     2812: ProcedimientoNoDisponibleError,  # No se encontró el procedimiento
     229: ErrorBaseDatosError,  # Permisos insuficientes
     262: ErrorBaseDatosError,  # El objeto ya existe
@@ -172,12 +323,12 @@ def _sql_error_details(exc: pyodbc.Error) -> tuple[int | None, str]:
     return number, message
 
 
-def _extract_business_code(message: str) -> type[LudikardError] | None:
-    """Busca un código de negocio conocido dentro del mensaje del SP."""
+def _extract_business_code(message: str) -> ReglaError | None:
+    """Busca en el mensaje la etiqueta de negocio del catálogo."""
     upper = message.upper()
-    for code, exception_type in _CODE_TO_EXCEPTION.items():
-        if f"[{code}]" in upper or f"{code}:" in upper:
-            return exception_type
+    for etiqueta, regla in _POR_ETIQUETA.items():
+        if f"[{etiqueta}]" in upper or f"{etiqueta}:" in upper:
+            return regla
     return None
 
 
@@ -194,25 +345,36 @@ def _clean_message(message: str) -> str:
 
 
 def translate_sql_error(exc: Exception) -> LudikardError:
-    """Convierte un error de SQL Server en una excepción propia."""
+    """Convierte un error de SQL Server en una excepción propia.
+
+    La resolución sigue este orden:
+
+    1. el número de error que reporta SQL Server, contra `CATALOGO_ERRORES`;
+    2. la etiqueta `[ETIQUETA]` escrita en el mensaje del procedimiento;
+    3. el mapa de errores del motor de SQL Server (`_SQL_ERROR_MAP`);
+    4. un error genérico de base de datos (HTTP 500).
+    """
     if not isinstance(exc, pyodbc.Error):
         return ErrorBaseDatosError(f"Error inesperado: {exc}")
 
     number, message = _sql_error_details(exc)
 
-    business_type = _extract_business_code(message)
-    if business_type is not None:
+    regla = _POR_NUMERO.get(number) if number is not None else None
+    if regla is None:
+        regla = _extract_business_code(message)
+    if regla is not None:
         limpio = _clean_message(message)
         limpio = re.sub(r"^\[[A-Z_]+\]\s*", "", limpio).strip()
-        return business_type(limpio or message)
+        return regla.excepcion(limpio or message)
 
     if number is not None:
         mapped = _SQL_ERROR_MAP.get(number)
         if mapped is DuplicateResourceError:
             return DuplicateResourceError("Ya existe un registro con esos valores únicos.")
-        if mapped is BusinessRuleError:
-            return BusinessRuleError(
-                "La operación infringe una regla de integridad o una regla de negocio."
+        if mapped is ReferenciaInvalidaError:
+            return ReferenciaInvalidaError(
+                "La operación referencia un registro que no existe.",
+                details=f"SQL Server: {message}",
             )
         if mapped is ProcedimientoNoDisponibleError:
             return ProcedimientoNoDisponibleError(

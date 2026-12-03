@@ -22,8 +22,11 @@ from app.core.exceptions import (
     ErrorBaseDatosError,
     LudikardError,
     NotFoundError,
+    OperacionNoPermitidaError,
+    ParametroInvalidoError,
     PermisosInsuficientesError,
     ProcedimientoNoDisponibleError,
+    ValidacionNegocioError,
 )
 from app.routers import (
     carrito,
@@ -34,6 +37,7 @@ from app.routers import (
     inventario,
     marca,
     pedido,
+    preventa,
     promocion,
     producto,
     reporte,
@@ -75,6 +79,7 @@ app.include_router(inventario.router, prefix="/api/v1")
 app.include_router(resena.router, prefix="/api/v1")
 app.include_router(promocion.router, prefix="/api/v1")
 app.include_router(reporte.router, prefix="/api/v1")
+app.include_router(preventa.router, prefix="/api/v1")
 
 # --- Salud (fuera del prefijo, usada por deploy.sh) -----------------------
 app.include_router(health.router)
@@ -168,6 +173,9 @@ __all__ = [
     "ErrorBaseDatosError",
     "LudikardError",
     "NotFoundError",
+    "OperacionNoPermitidaError",
+    "ParametroInvalidoError",
     "PermisosInsuficientesError",
     "ProcedimientoNoDisponibleError",
+    "ValidacionNegocioError",
 ]

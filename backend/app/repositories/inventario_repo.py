@@ -9,10 +9,8 @@ import pyodbc
 
 from app.database.session import call_procedure
 
-# ---------------------------------------------------------------------------
-# TODO (procedimientos almacenados pendientes de crear en database/):
-# Este repositorio llama a los siguientes SP, que AÚN NO EXISTEN en la base
-# de datos. Hay que crearlos con exactamente estos parámetros.
+# -------------------------------------------------------------------------
+# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
 #
 #   - sp_inventario_registrar_movimiento: @producto_id, @bodega_id, @cantidad, @accion, @motivo, @usuario_id | OUTPUT @movimiento_id
 #   - sp_inventario_listar_stock: @busqueda, @producto_id, @bodega_id, @offset, @limit

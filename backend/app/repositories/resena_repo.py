@@ -8,10 +8,8 @@ import pyodbc
 
 from app.database.session import call_procedure
 
-# ---------------------------------------------------------------------------
-# TODO (procedimientos almacenados pendientes de crear en database/):
-# Este repositorio llama a los siguientes SP, que AÚN NO EXISTEN en la base
-# de datos. Hay que crearlos con exactamente estos parámetros.
+# -------------------------------------------------------------------------
+# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
 #
 #   - sp_resenas_crear: @producto_id, @usuario_id, @puntaje, @comentario | OUTPUT @resena_id
 #   - sp_resenas_listar_por_producto: @producto_id

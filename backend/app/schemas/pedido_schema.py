@@ -21,12 +21,18 @@ class PedidoConfirmar(BaseModel):
 
 
 class PedidoEstado(BaseModel):
-    """Nuevo estado del pedido."""
+    """Nuevo estado del pedido.
+
+    Los ocho estados son los que admite `dbo.order` y valida
+    `sp_pedidos_cambiar_estado` contra `dbo.order_status_transitions`:
+    `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `completed`,
+    `cancelled` y `refunded`.
+    """
 
     status: Annotated[
         str,
         Field(
-            pattern=r"^(pending|confirmed|processing|completed|cancelled|refunded)$"
+            pattern=r"^(pending|confirmed|processing|shipped|delivered|completed|cancelled|refunded)$"
         ),
     ]
 

@@ -8,18 +8,24 @@ from typing import Any
 import pyodbc
 
 from app.database.session import call_procedure
+from app.database.transformadores import materializar_pedido
 
 # ---------------------------------------------------------------------------
-# TODO (procedimientos almacenados pendientes de crear en database/):
-# Este repositorio llama a los siguientes SP, que AÚN NO EXISTEN en la base
-# de datos. Hay que crearlos con exactamente estos parámetros.
+# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
 #
-#   - sp_pedidos_confirmar: @usuario_id, @direccion_id, @metodo_pago, @referencia, @codigo_cupon | OUTPUT @pedido_id
+#   - sp_pedidos_confirmar: @usuario_id, @direccion_id, @metodo_pago,
+#     @referencia, @codigo_cupon | OUTPUT @pedido_id
 #   - sp_pedidos_cambiar_estado: @pedido_id, @estado, @usuario_id
 #   - sp_pedidos_cancelar: @pedido_id, @usuario_id, @motivo
-#   - sp_pedidos_historial_cliente: @usuario_id, @estado, @desde, @hasta, @offset, @limit
-#   - sp_pedidos_listar_todos: @estado, @cliente_id, @desde, @hasta, @offset, @limit
+#   - sp_pedidos_historial_cliente: @usuario_id, @estado, @desde, @hasta,
+#     @offset, @limit
+#   - sp_pedidos_listar_todos: @estado, @cliente_id, @desde, @hasta,
+#     @offset, @limit
 #   - sp_pedidos_obtener_detalle: @pedido_id, @usuario_id
+#
+# Las columnas `details`, `shipping`, `payment` y `status_history` de
+# `sp_pedidos_obtener_detalle` regresan como JSON serializado y se
+# materializan con `materializar_pedido`.
 # ---------------------------------------------------------------------------
 
 
@@ -139,4 +145,6 @@ class PedidoRepository:
             "sp_pedidos_obtener_detalle",
             {"pedido_id": pedido_id, "usuario_id": usuario_id},
         )
-        return resultado.filas[0] if resultado.filas else None
+        if not resultado.filas:
+            return None
+        return materializar_pedido(resultado.filas[0])

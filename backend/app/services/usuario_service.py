@@ -54,7 +54,12 @@ class UsuarioService:
         return usuario
 
     def login(self, connection: pyodbc.Connection, email: str, password: str) -> dict[str, Any]:
-        """Verifica las credenciales y devuelve el token de acceso."""
+        """Verifica las credenciales y devuelve el token de acceso.
+
+        `sp_usuarios_obtener_por_email` expone el hash en la columna
+        `password_hash`; es el único procedimiento que lo devuelve, por eso la
+        verificación se hace contra esa columna y no contra `password`.
+        """
         with translating_sql_errors():
             usuario = self.repo.obtener_por_email(connection, email)
 
@@ -62,11 +67,14 @@ class UsuarioService:
             raise CredencialesInvalidasError("El correo o la contraseña no son correctos.")
         if not usuario.get("is_active", False):
             raise CredencialesInvalidasError("El usuario está inactivo.")
-        if not verify_password(password, usuario.get("password", "")):
+        if not verify_password(password, usuario.get("password_hash", "")):
             raise CredencialesInvalidasError("El correo o la contraseña no son correctos.")
 
         with translating_sql_errors():
             self.repo.registrar_ultimo_acceso(connection, int(usuario["id"]))
+
+        # El hash nunca sale de la API.
+        usuario.pop("password_hash", None)
 
         token = create_access_token(subject=str(usuario["id"]), role=usuario["role"])
         return {
@@ -106,11 +114,22 @@ class UsuarioService:
         password_actual: str,
         password_nuevo: str,
     ) -> None:
-        """Cambia la contraseña tras verificar la actual."""
+        """Cambia la contraseña tras verificar la actual.
+
+        La verificación previa necesita el hash almacenado. El único
+        procedimiento que lo expone es `sp_usuarios_obtener_por_email`, así
+        que primero se lee la ficha del usuario para conocer su correo y
+        después se pide esa fila.
+        """
         usuario = self.obtener_por_id(connection, usuario_id)
         if usuario is None:
             raise NotFoundError("El usuario no existe.")
-        if not verify_password(password_actual, usuario.get("password", "")):
+
+        with translating_sql_errors():
+            con_hash = self.repo.obtener_por_email(connection, str(usuario["email"]))
+        if con_hash is None:
+            raise NotFoundError("El usuario no existe.")
+        if not verify_password(password_actual, con_hash.get("password_hash", "")):
             raise CredencialesInvalidasError("La contraseña actual no es correcta.")
         with translating_sql_errors():
             self.repo.cambiar_password(connection, usuario_id, hash_password(password_nuevo))

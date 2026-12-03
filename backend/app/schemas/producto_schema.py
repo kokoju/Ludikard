@@ -32,7 +32,18 @@ class ProductoCrear(ProductoBase):
 
 
 class ProductoActualizar(BaseModel):
-    """Datos para actualizar un producto."""
+    """Datos para actualizar un producto.
+
+    Solo se admiten los campos que acepta `sp_productos_actualizar`. Las
+    categorías se cambian con los endpoints dedicados
+    (`POST`/`DELETE /productos/{id}/categorias/{categoria_id}`) y las imágenes
+    con `POST /productos/{id}/imagenes`, porque el procedimiento de
+    actualización no administra ninguna de las dos. `extra="forbid"` hace que
+    un campo no soportado se rechace con 422 en lugar de descartarse en
+    silencio.
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     gtin: Annotated[str | None, Field(min_length=1, max_length=20)] = None
     name: Annotated[str | None, Field(min_length=1, max_length=255)] = None
@@ -40,7 +51,6 @@ class ProductoActualizar(BaseModel):
     discount: Annotated[Decimal | None, Field(ge=0, le=1)] = None
     description: Annotated[str | None, Field(max_length=500)] = None
     brand: int | None = None
-    category_ids: list[int] | None = None
     is_expansion: bool | None = None
     base_game_id: int | None = None
     is_preorder: bool | None = None
@@ -105,9 +115,16 @@ class ProductoRespuesta(BaseModel):
 
 
 class ProductoDetalle(ProductoRespuesta):
-    """Detalle de producto con disponibilidad y reseñas."""
+    """Detalle de producto con disponibilidad y reseñas.
+
+    `sp_productos_obtener_detalle` añade `cost`, `is_featured`,
+    `estado_lanzamiento` y `disponibilidad` a las columnas del listado.
+    """
 
     disponibilidad: int = 0
+    cost: int | None = None
+    is_featured: bool = False
+    estado_lanzamiento: str | None = None
     resenas: list["ResenaRespuesta"] = Field(default_factory=list)
 
 

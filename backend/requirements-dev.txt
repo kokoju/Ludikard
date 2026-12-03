@@ -1,0 +1,11 @@
+# Dependencias de desarrollo y pruebas del backend de Ludikard.
+#
+#   pip install -r requirements.txt -r requirements-dev.txt
+#
+# La suite de pruebas (`backend/tests/`) corre contra la base de datos real
+# del contenedor `LudikardDB`: no usa simulacros, así que necesita que
+# Docker esté levantado y las migraciones de Flyway aplicadas.
+-r requirements.txt
+
+pytest>=8.0
+httpx>=0.27

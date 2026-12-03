@@ -135,12 +135,14 @@
         document.getElementById('simLabelDesc').innerText = `Envío GAM Bonificado:`;
       }
 
+      // La base de datos no calcula IVA: los precios ya lo incluyen
+      // (V2__schema_extensions.sql). El total es el mismo que devuelve
+      // `sp_carrito_obtener`: subtotal - descuentos + envío.
       const taxableBase = Math.max(0, cartSubtotal - discount);
-      const iva = Math.round(taxableBase * 0.13);
-      const finalTotal = taxableBase + iva;
+      const finalTotal = taxableBase;
 
       document.getElementById('simValueDesc').innerText = `-₡${discount.toLocaleString('es-CR')} CRC`;
-      document.getElementById('simIvaDesc').innerText = `₡${iva.toLocaleString('es-CR')} CRC`;
+      document.getElementById('simIvaDesc').innerText = 'Incluido';
       document.getElementById('simTotalFinal').innerText = `₡${finalTotal.toLocaleString('es-CR')} CRC`;
     }
 

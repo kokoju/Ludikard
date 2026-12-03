@@ -7,11 +7,10 @@ from typing import Any
 import pyodbc
 
 from app.database.session import call_procedure
+from app.database.transformadores import materializar_carrito
 
 # ---------------------------------------------------------------------------
-# TODO (procedimientos almacenados pendientes de crear en database/):
-# Este repositorio llama a los siguientes SP, que AÚN NO EXISTEN en la base
-# de datos. Hay que crearlos con exactamente estos parámetros.
+# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
 #
 #   - sp_carrito_obtener: @usuario_id
 #   - sp_carrito_agregar: @usuario_id, @producto_id, @cantidad | OUTPUT @carrito_id
@@ -20,6 +19,9 @@ from app.database.session import call_procedure
 #   - sp_carrito_vaciar: @usuario_id
 #   - sp_carrito_aplicar_cupon: @usuario_id, @codigo
 #   - sp_carrito_quitar_cupon: @usuario_id
+#
+# La columna `items` de `sp_carrito_obtener` regresa como JSON serializado y
+# se materializa con `materializar_carrito`.
 # ---------------------------------------------------------------------------
 
 
@@ -33,7 +35,9 @@ class CarritoRepository:
         resultado = call_procedure(
             connection, "sp_carrito_obtener", {"usuario_id": usuario_id}
         )
-        return resultado.filas[0] if resultado.filas else None
+        if not resultado.filas:
+            return None
+        return materializar_carrito(resultado.filas[0])
 
     def agregar(
         self, connection: pyodbc.Connection, usuario_id: int, producto_id: int, cantidad: int

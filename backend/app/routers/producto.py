@@ -162,12 +162,17 @@ def crear_producto(
 def actualizar_producto(
     producto_id: int,
     datos: ProductoActualizar,
-    _administrador: Administrador,
+    administrador: Administrador,
     servicio: ServicioProducto,
     connection: Conexion,
 ) -> ProductoRespuesta:
     """Actualiza un producto existente."""
-    return servicio.actualizar(connection, producto_id, datos.model_dump(exclude_unset=True))
+    return servicio.actualizar(
+        connection,
+        producto_id,
+        datos.model_dump(exclude_unset=True),
+        usuario_id=int(administrador["id"]),
+    )
 
 
 @router.put(
