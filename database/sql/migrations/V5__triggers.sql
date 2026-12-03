@@ -1,5 +1,5 @@
 /* =====================================================================
-   Ludikard · V6 · Triggers
+   Ludikard · V5 · Triggers
    ---------------------------------------------------------------------
    1. trg_products_auditoria_precio · AFTER UPDATE multi-fila: registra el
       cambio de precio de los productos en `dbo.audit_log`.
@@ -125,5 +125,5 @@ BEGIN
 END
 GO
 
-PRINT 'Ludikard V6: triggers creados.';
+PRINT 'Ludikard V5: triggers creados.';
 GO

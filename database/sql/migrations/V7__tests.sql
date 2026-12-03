@@ -1,9 +1,9 @@
 /* =====================================================================
-   Ludikard · V8 · Pruebas de aceptación de la capa de datos
+   Ludikard · V7 · Pruebas de aceptación de la capa de datos
    ---------------------------------------------------------------------
    NOTA IMPORTANTE
    Este script se ejecuta FUERA de una transacción de Flyway. Eso se
-   declara en el archivo contiguo `V8__tests.sql.conf`
+   declara en el archivo contiguo `V7__tests.sql.conf`
    (`executeInTransaction=false`), y es obligatorio: las fases negativas
    llaman a procedimientos con `SET XACT_ABORT ON`, cuyo error invalida
    (dooms) la transacción completa. Si Flyway abriera su propia
@@ -325,7 +325,7 @@ BEGIN TRY
          @usuario_id   = 3,
          @direccion_id = 2,
          @metodo_pago  = N'credit_card',
-         @referencia   = N'QA-V8-T04-0001',
+         @referencia   = N'QA-V7-T04-0001',
          @codigo_cupon = NULL,
          @pedido_id    = @pedido_id OUTPUT;
 
@@ -410,11 +410,11 @@ BEGIN TRY
          @usuario_id   = 4,
          @direccion_id = 3,
          @metodo_pago  = N'paypal',
-         @referencia   = N'QA-V8-T05-0001',
+         @referencia   = N'QA-V7-T05-0001',
          @codigo_cupon = NULL,
          @pedido_id    = @pedido_id OUTPUT;
 
-    EXEC dbo.sp_pedidos_cancelar @pedido_id = @pedido_id, @usuario_id = 4, @motivo = N'Prueba de aceptación V8';
+    EXEC dbo.sp_pedidos_cancelar @pedido_id = @pedido_id, @usuario_id = 4, @motivo = N'Prueba de aceptación V7';
 
     SELECT @stock_final = s.quantity
     FROM dbo.stock s
@@ -502,7 +502,7 @@ BEGIN TRY
              @usuario_id   = @usuario_id,
              @direccion_id = 4,
              @metodo_pago  = N'bank_transfer',
-             @referencia   = N'QA-V8-T06-0001',
+             @referencia   = N'QA-V7-T06-0001',
              @codigo_cupon = NULL,
              @pedido_id    = @pedido_id OUTPUT;
         SET @detalle = N'El pedido con existencias insuficientes fue aceptado.';
@@ -796,7 +796,7 @@ BEGIN TRY
     BEGIN TRANSACTION;
 
     EXEC dbo.sp_resenas_crear @producto_id = @producto_id, @usuario_id = @usuario_id,
-                               @puntaje = 5, @comentario = N'Reseña de aceptación V8',
+                               @puntaje = 5, @comentario = N'Reseña de aceptación V7',
                                @resena_id = @resena_id OUTPUT;
 
     IF @resena_id IS NULL
@@ -937,5 +937,5 @@ GROUP BY veredicto;
 IF EXISTS (SELECT 1 FROM #tmp_resultados WHERE veredicto = 'FAIL')
     THROW 50099, '[PRUEBAS_FALLIDAS] Al menos un caso de prueba de la capa de datos falló; revise la tabla de resultados.', 1;
 
-PRINT 'Ludikard V8: las 10 pruebas de aceptación pasaron.';
+PRINT 'Ludikard V7: las 10 pruebas de aceptación pasaron.';
 GO

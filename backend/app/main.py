@@ -108,7 +108,7 @@ async def handler_ludikard_error(request: Request, exc: LudikardError) -> JSONRe
 async def handler_validacion(request: Request, exc: RequestValidationError) -> JSONResponse:
     """Normaliza los errores de validación de Pydantic."""
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={
             "detail": "Los datos enviados no son válidos.",
             "code": "validacion",

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Ludikard · V5 · Vistas de lectura reutilizables
+   Ludikard · V4 · Vistas de lectura reutilizables
    ---------------------------------------------------------------------
    Las vistas son de solo lectura y exponen los cálculos que usan los
    reportes y la aplicación. No contienen lógica de escritura.
@@ -234,5 +234,5 @@ PIVOT (
 ) piv;
 GO
 
-PRINT 'Ludikard V5: vistas de lectura creadas.';
+PRINT 'Ludikard V4: vistas de lectura creadas.';
 GO

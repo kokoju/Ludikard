@@ -1,5 +1,5 @@
 /* =====================================================================
-   Ludikard · V4 · Procedimientos almacenados
+   Ludikard · V3 · Procedimientos almacenados
    ---------------------------------------------------------------------
    Contrato con el backend FastAPI (backend/app/repositories) y con
    los alias que usa el frontend (carpeta frontend).
@@ -450,6 +450,17 @@ BEGIN
 END
 GO
 
+/* ---------------------------------------------------------------------
+   Procedimiento canónico de actualización de clientes.
+
+   Nota: aquí NO existe un alias "sp_Clientes_Actualizar". La base usa la
+   collation "SQL_Latin1_General_CP1_CI_AS", que no distingue mayúsculas de
+   minúsculas, así que ese alias y este procedimiento canónico serían el
+   MISMO objeto: el alias lo reemplazaba y su cuerpo ("EXEC
+   dbo.sp_clientes_actualizar") terminaba llamándose a sí mismo, provocando
+   el error 217 y un 500 en "PUT /clientes/{id}". Por eso el alias se
+   eliminó y este procedimiento es el único que existe.
+   --------------------------------------------------------------------- */
 CREATE OR ALTER PROCEDURE dbo.sp_clientes_actualizar
     @cliente_id   BIGINT,
     @first_name   NVARCHAR(100) = NULL,
@@ -2429,6 +2440,15 @@ BEGIN
 END
 GO
 
+/* ---------------------------------------------------------------------
+   Cambio de estado de un pedido.
+
+   Al pasar a "refunded" el procedimiento reintegra las existencias una
+   sola vez por producto y pedido, con el mismo patrón y las mismas
+   protecciones que usa "sp_pedidos_cancelar", y deja el movimiento de
+   inventario registrado en "audit_inventory" con la acción "add" y el
+   motivo "return".
+   --------------------------------------------------------------------- */
 CREATE OR ALTER PROCEDURE dbo.sp_pedidos_cambiar_estado
     @pedido_id  BIGINT,
     @estado    NVARCHAR(25),
@@ -2438,7 +2458,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    DECLARE @estado_actual NVARCHAR(25);
+    DECLARE @estado_actual NVARCHAR(25), @bodega_id BIGINT;
 
     BEGIN TRY
         BEGIN TRY
@@ -2480,6 +2500,55 @@ BEGIN
 
         IF @estado = N'refunded'
         BEGIN
+            -- Reintegro de existencias por devolución: una sola vez por producto
+            -- y pedido. El movimiento queda registrado en `audit_inventory` con
+            -- la acción `add` y el motivo `return`, igual que en la cancelación.
+            SELECT TOP (1) @bodega_id = w.id
+            FROM dbo.warehouses w
+            WHERE w.is_active = 1
+            ORDER BY w.id;
+
+            IF @bodega_id IS NOT NULL
+            BEGIN
+                DECLARE @devoluciones TABLE (product_id BIGINT PRIMARY KEY, quantity INT, old_quantity INT);
+
+                SELECT od.product_id,
+                       SUM(od.quantity) AS quantity,
+                       ISNULL(st.quantity, 0) AS old_quantity
+                INTO #detalle_devolucion
+                FROM dbo.order_details od
+                LEFT JOIN dbo.stock st ON st.product_id = od.product_id AND st.warehouse_id = @bodega_id
+                WHERE od.order_id = @pedido_id
+                GROUP BY od.product_id, st.quantity;
+
+                INSERT INTO @devoluciones (product_id, quantity, old_quantity)
+                SELECT d.product_id, d.quantity, d.old_quantity
+                FROM #detalle_devolucion d
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM dbo.audit_inventory ai
+                    WHERE ai.order_id = @pedido_id
+                      AND ai.product_id = d.product_id
+                      AND ai.action = N'add'
+                      AND ai.reason = N'return'
+                );
+
+                IF EXISTS (SELECT 1 FROM @devoluciones)
+                BEGIN
+                    UPDATE st
+                    SET st.quantity = ISNULL(st.quantity, 0) + d.quantity
+                    FROM dbo.stock st
+                    JOIN @devoluciones d ON d.product_id = st.product_id
+                    WHERE st.warehouse_id = @bodega_id;
+
+                    INSERT INTO dbo.audit_inventory (warehouse_id, product_id, action, reason, old_quantity, new_quantity,
+                                                     changed_by, created_at, order_id, quantity, nota)
+                    SELECT @bodega_id, d.product_id, N'add', N'return', d.old_quantity, d.old_quantity + d.quantity,
+                           @usuario_id, SYSDATETIME(), @pedido_id, d.quantity,
+                           CONCAT('Devolución del pedido ', @pedido_id)
+                    FROM @devoluciones d;
+                END
+            END
+
             UPDATE dbo.payment  SET status = N'refunded', updated_at = SYSDATETIME() WHERE order_id = @pedido_id;
             UPDATE dbo.shipping SET status = N'returned', updated_at = SYSDATETIME() WHERE order_id = @pedido_id;
         END
@@ -3840,21 +3909,6 @@ BEGIN
 END
 GO
 
-CREATE OR ALTER PROCEDURE dbo.sp_Clientes_Actualizar
-    @cliente_id   BIGINT,
-    @first_name   NVARCHAR(100) = NULL,
-    @last_name    NVARCHAR(100) = NULL,
-    @phone_number NVARCHAR(20)  = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SET XACT_ABORT ON;
-
-    EXEC dbo.sp_clientes_actualizar @cliente_id = @cliente_id, @first_name = @first_name,
-                                    @last_name = @last_name, @phone_number = @phone_number;
-END
-GO
-
 CREATE OR ALTER PROCEDURE dbo.sp_AprobarResena
     @resena_id  BIGINT,
     @usuario_id BIGINT = NULL
@@ -3966,5 +4020,5 @@ CLOSE proc_cur;
 DEALLOCATE proc_cur;
 GO
 
-PRINT 'Ludikard V4: procedimientos almacenados creados.';
+PRINT 'Ludikard V3: procedimientos almacenados creados.';
 GO

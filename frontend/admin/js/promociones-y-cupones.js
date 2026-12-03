@@ -136,7 +136,7 @@
       }
 
       // La base de datos no calcula IVA: los precios ya lo incluyen
-      // (V2__schema_extensions.sql). El total es el mismo que devuelve
+      // (V1__structureBDLudikard.sql). El total es el mismo que devuelve
       // `sp_carrito_obtener`: subtotal - descuentos + envío.
       const taxableBase = Math.max(0, cartSubtotal - discount);
       const finalTotal = taxableBase;

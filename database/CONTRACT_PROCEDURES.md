@@ -65,17 +65,21 @@ Los parámetros `OUTPUT` se declaran así: `{"usuario_id": "BIGINT"}`.
 | Versión | Archivo | Contenido |
 |---|---|---|
 | `V1` | `database/sql/init/V1__createDatabase.sql` | Crea la base `LudikardDB`. |
-| `V1` | `database/sql/migrations/V1__structureBDLudikard.sql` | Esquema base: 20 tablas, FK, CHECK e índices. |
-| `V2` | `database/sql/migrations/V2__schema_extensions.sql` | Extensión **aditiva**: columnas de costo/descuento, `order_status_transitions`, `audit_log`, `shipping_zones`, `error_catalog`, `preventa_suscripcion`, índices y ampliación del CHECK de estados. |
-| `V3` | `database/sql/migrations/V3__data.sql` | Datos semilla: 10 marcas, 10 categorías, 50 productos, 21 usuarios, 32 pedidos, 5 promociones, 3 cupones, 20 reseñas, 206 movimientos, 22 preventas. |
-| `V4` | `database/sql/migrations/V4__procedures.sql` | 82 procedimientos canónicos + 19 alias del frontend + rol `LudikardAppRole`. |
-| `V5` | `database/sql/migrations/V5__views.sql` | 7 vistas de lectura. |
-| `V6` | `database/sql/migrations/V6__triggers.sql` | 4 triggers (auditoría y borrado lógico/prohibido). |
-| `V7` | `database/sql/migrations/V7__reports.sql` | Reportes R1–R10 + concesión de `EXECUTE` al rol de aplicación. |
-| `V8` | `database/sql/migrations/V8__tests.sql` | 10 casos de prueba con veredicto `PASS/FAIL`; la migración falla si alguna prueba no pasa. |
-| `V8` | `database/sql/migrations/V8__tests.sql.conf` | `executeInTransaction=false`: obligatorio porque las fases negativas llaman a procedimientos con `XACT_ABORT ON`, cuyo error invalidaría la transacción de Flyway. |
+| `V1` | `database/sql/migrations/V1__structureBDLudikard.sql` | **Esquema completo**: 28 tablas (23 del esquema original + 5 de la extensión aditiva: `order_status_transitions`, `audit_log`, `shipping_zones`, `preventa_suscripcion`, `error_catalog`), columnas de costo/descuento, FK, CHECK, índices y las semillas de `order_status_transitions` y `error_catalog`. |
+| `V2` | `database/sql/migrations/V2__data.sql` | Datos semilla: 10 marcas, 10 categorías, 50 productos, 21 usuarios, 32 pedidos, 5 promociones, 3 cupones, 20 reseñas, 206 movimientos, 22 preventas. |
+| `V3` | `database/sql/migrations/V3__procedures.sql` | 100 procedimientos (82 canónicos + 18 alias del frontend) + rol `LudikardAppRole`. |
+| `V4` | `database/sql/migrations/V4__views.sql` | 7 vistas de lectura. |
+| `V5` | `database/sql/migrations/V5__triggers.sql` | 4 triggers (auditoría y borrado lógico/prohibido). |
+| `V6` | `database/sql/migrations/V6__reports.sql` | Reportes R1–R10 + concesión de `EXECUTE` al rol de aplicación. |
+| `V7` | `database/sql/migrations/V7__tests.sql` | 10 casos de prueba con veredicto `PASS/FAIL`; la migración falla si alguna prueba no pasa. |
+| `V7` | `database/sql/migrations/V7__tests.sql.conf` | `executeInTransaction=false`: obligatorio porque las fases negativas llaman a procedimientos con `XACT_ABORT ON`, cuyo error invalidaría la transacción de Flyway. |
 
-> **Por qué V8 va fuera de la transacción de Flyway.** Las fases negativas de
+> **Numeración continua.** Las correcciones que antes vivían en
+> `V2__schema_extensions.sql` y `V9__fix_clientes_actualizar_y_devoluciones.sql`
+> se fusionaron dentro de los archivos que les correspondían (`V1` y `V3`) y
+> el resto se renumeró para no dejar huecos: la serie vigente es `V1…V7`.
+
+> **Por qué V7 va fuera de la transacción de Flyway.** Las fases negativas de
 > las pruebas provoke un error en procedimientos que usan `SET XACT_ABORT ON`;
 > en T-SQL ese error *dooms* la transacción completa y el `ROLLBACK` interno
 > del procedimiento revierte **toda** la pila de transacciones. Si Flyway
@@ -93,8 +97,9 @@ Fuera de Flyway (scripts manuales de verificación):
 | `database/sql/tests/verificar_privilegios_rol.sql` | Comprueba que el rol de aplicación solo puede ejecutar procedimientos. |
 
 Todos los scripts usan `CREATE OR ALTER`, separadores `GO` y son **idempotentes**
-en cuanto a estructura (V2–V7 se pueden volver a aplicar sin efectos
-adversos).
+en cuanto a estructura (las migraciones de objetos —`V3` procedimientos, `V4`
+vistas, `V5` triggers y `V6` reportes— se pueden volver a aplicar sin efectos
+adversos; el esquema de `V1` y la semilla de `V2` se crean una sola vez).
 
 ---
 
@@ -106,11 +111,11 @@ adversos).
 | Bodega de venta | `sp_pedidos_confirmar` | La bodega activa de menor `id` (en la semilla: `Bodega Central`, id 1). Todo el stock semilla vive ahí. |
 | Checkout atómico | `sp_pedidos_confirmar` | Encabezado + detalle + pago + envío + descuento de existencias + auditoría, todo en una sola transacción. |
 | Cancelación | `sp_pedidos_cancelar` | Reintegra el stock **una sola vez** (busca el movimiento `add/return` del pedido), marca el pedido `cancelled`, el pago `refunded` y el envío `failed`. Segunda cancelación → `50005`. Pedido enviado → `50004`. |
-| Transiciones de estado | `sp_pedidos_cambiar_estado` | Validadas contra `dbo.order_status_transitions`. Transición no permitida → `50003`. Estados: `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `completed`, `cancelled`, `refunded`. |
+| Transiciones de estado | `sp_pedidos_cambiar_estado` | Validadas contra `dbo.order_status_transitions`. Transición no permitida → `50003`. Estados: `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `completed`, `cancelled`, `refunded`. Al pasar a `refunded` **reintegra el stock una sola vez** (movimiento `add`/`return` en `audit_inventory`), marca el pago `refunded` y el envío `returned`. |
 | Descuentos | `sp_carrito_obtener`, `sp_pedidos_confirmar` | Por línea se aplica el **mayor** entre el descuento del producto y la promoción vigente de su categoría (no se acumulan). El cupón se aplica solo sobre las líneas **sin** promoción de categoría. El envío se suma al final. |
 | Reseñas | `sp_resenas_crear` | Solo quien compró el producto (pedido no cancelado/reembolsado) puede reseñar → `50020`. Un cliente no puede reseñar dos veces el mismo producto → `50019`. |
 | Preventas | `sp_preventas_*` | Solo productos con `estado_lanzamiento <> 'lanzado'` → `50029`. `UNIQUE(user_id, product_id)` → `50008`. Estados: `pendiente`, `notificado`, `cancelado`. Canal preferido: `correo`, `telefono`, `ambos` → `50030`. |
-| Auditoría | Triggers de V6 | Un renglón en `dbo.audit_log` por fila modificada (trigger multi-fila con `inserted JOIN deleted`). |
+| Auditoría | Triggers de V5 | Un renglón en `dbo.audit_log` por fila modificada (trigger multi-fila con `inserted JOIN deleted`). |
 | Borrado lógico | `trg_address_delete_logico` | `DELETE` sobre `dbo.address` se traduce en `is_active = 0`. |
 | Borrado físico prohibido | `trg_order_preventir_delete` | `DELETE` sobre `dbo.[order]` falla con `50028`. |
 
@@ -345,10 +350,17 @@ nombres citados por la interfaz existan en la base de datos.
 | `sp_RegistrarReservaPreventa` | `sp_preventas_suscribir` | |
 | `sp_Promociones_CrearOModificar` | `sp_promociones_crear` / `sp_promociones_actualizar` | `@resultado_promocion_id OUTPUT`. |
 | `sp_Inventario_RegistrarMovimiento` | `sp_inventario_registrar_movimiento` | |
-| `sp_Clientes_Actualizar` | `sp_clientes_actualizar` | |
 | `sp_AprobarResena` | reactivación de `dbo.reviews` | `is_active = 1`. |
 | `sp_Resenas_DescartarSpam` | `dbo.reviews` | `is_active = 0` (borrado lógico). |
 | `sp_ValidarCredencialesUsuario` | autenticación | Ver 5.1. |
+
+> **No existe un alias `sp_Clientes_Actualizar`.** La base usa la collation
+> `SQL_Latin1_General_CP1_CI_AS`, que **no distingue mayúsculas de minúsculas**:
+> ese alias y el procedimiento canónico `sp_clientes_actualizar` serían *el
+> mismo objeto*. El alias lo reemplazaba y su cuerpo (`EXEC
+> dbo.sp_clientes_actualizar`) terminaba llamándose a sí mismo, provocando el
+> error 217 y un `500` en `PUT /clientes/{id}`. Por eso se eliminó y el
+> procedimiento canónico es el único que existe.
 
 ---
 
@@ -374,7 +386,7 @@ histórico congelado en `order_details.amount_total` (no el precio vigente).
 
 ---
 
-## 8. Vistas (V5)
+## 8. Vistas (V4)
 
 | Vista | Contenido |
 |---|---|
@@ -386,7 +398,7 @@ histórico congelado en `order_details.amount_total` (no el precio vigente).
 | `vw_productos_mas_vendidos` | Ranking por unidades y por ingresos (`RANK()`). |
 | `vw_matriz_cliente_categoria` | Matriz cliente × categoría (`PIVOT`). |
 
-## 9. Triggers (V6)
+## 9. Triggers (V5)
 
 | Trigger | Tabla | Tipo | Efecto |
 |---|---|---|---|
@@ -402,7 +414,7 @@ El actor del cambio se toma de `SESSION_CONTEXT`
 
 ## 10. Rol de aplicación (mínimo privilegio)
 
-`dbo.LudikardAppRole` se crea en V4 y seinea así:
+`dbo.LudikardAppRole` se crea en V3 y seinea así:
 
 ```sql
 DENY SELECT, INSERT, UPDATE, DELETE, REFERENCES ON SCHEMA::dbo TO [LudikardAppRole];
@@ -420,7 +432,7 @@ GRANT EXECUTE ON OBJECT::dbo.<sp> TO [LudikardAppRole];   -- uno por procedimien
 
 ## 11. Pruebas
 
-### 11.1 `V8__tests.sql` (migración)
+### 11.1 `V7__tests.sql` (migración)
 
 Diez casos con veredicto `PASS/FAIL`; la migración lanza `50099` si alguno falla.
 

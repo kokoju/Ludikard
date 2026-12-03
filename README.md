@@ -124,7 +124,7 @@ Las convenciones están en [`frontend/AGENTS.md`](frontend/AGENTS.md) y el siste
 | Compras | `shopping_cart`, `shopping_cart_details`, `coupons`, `promotions` |
 | Pedidos | `order`, `order_details`, `order_status_history`, `shipping`, `payment` |
 
-Los cambios al esquema se agregan como archivos nuevos en `database/sql/migrations/` (`V2__descripcion.sql`, `V3__...`). No se deben editar las migraciones ya aplicadas.
+Los cambios al esquema se agregan como archivos nuevos en `database/sql/migrations/` (`V8__descripcion.sql`, `V9__...`). No se deben editar las migraciones ya aplicadas. La serie vigente es `V1…V7`; su consolidación se hizo antes de desplegar el esquema (ver `database/AUDITORIA_CONTRATO.md` §8.1).
 
 ## Despliegue
 

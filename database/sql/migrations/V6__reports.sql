@@ -1,5 +1,5 @@
 /* =====================================================================
-   Ludikard · V7 · Reportes analíticos R1 – R10
+   Ludikard · V6 · Reportes analíticos R1 – R10
    ---------------------------------------------------------------------
    Todos los reportes:
      · son procedimientos almacenados parametrizados (no SQL en la app);
@@ -434,7 +434,7 @@ GO
 
 /* ---------------------------------------------------------------------
    El rol de aplicación también puede ejecutar los reportes analíticos
-   (los procedimientos de V4 ya tienen EXECUTE concedido).
+   (los procedimientos de V3 ya tienen EXECUTE concedido).
    --------------------------------------------------------------------- */
 IF EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'LudikardAppRole' AND type = N'R')
 BEGIN
@@ -463,5 +463,5 @@ BEGIN
 END
 GO
 
-PRINT 'Ludikard V7: reportes R1 a R10 creados.';
+PRINT 'Ludikard V6: reportes R1 a R10 creados.';
 GO

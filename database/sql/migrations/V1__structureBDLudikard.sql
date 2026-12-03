@@ -84,7 +84,9 @@ CREATE TABLE "categories"(
     "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
     "name" VARCHAR(100) NOT NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Borrado lógico: preferir la desactivación sobre el borrado físico.
+    "is_active" BIT NOT NULL CONSTRAINT "df_categories_is_active" DEFAULT 1
 );
 
 ALTER TABLE "categories" ADD CONSTRAINT "ck_categories_unique_name" UNIQUE ("name");
@@ -99,7 +101,9 @@ CREATE TABLE "brands"(
     "logo_url" VARCHAR(500) NULL,
     "description" VARCHAR(500) NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Borrado lógico: preferir la desactivación sobre el borrado físico.
+    "is_active" BIT NOT NULL CONSTRAINT "df_brands_is_active" DEFAULT 1
 );
 
 ALTER TABLE "brands" ADD CONSTRAINT "ck_brands_unique_name" UNIQUE ("name");
@@ -121,7 +125,15 @@ CREATE TABLE "products"(
     "is_preorder" BIT NOT NULL DEFAULT 0,
     "release_date" DATETIME2 NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Costo de adquisición del producto: permite medir rentabilidad con el
+    -- costo histórico y exponer el precio vigente junto al costo.
+    "cost" BIGINT NOT NULL CONSTRAINT "df_products_cost" DEFAULT 0,
+    -- Marca los productos destacados del catálogo.
+    "is_featured" BIT NOT NULL CONSTRAINT "df_products_is_featured" DEFAULT 0,
+    -- 'anunciado' | 'preventas' | 'lanzado'. Un producto distinto de 'lanzado'
+    -- todavía no está en el mercado y admite suscripciones de preventa.
+    "estado_lanzamiento" VARCHAR(20) NOT NULL CONSTRAINT "df_products_estado_lanzamiento" DEFAULT 'lanzado'
 );
 
 ALTER TABLE
@@ -134,6 +146,7 @@ ALTER TABLE "products" ADD CONSTRAINT "ck_products_discount_range" CHECK ("disco
 ALTER TABLE "products" ADD CONSTRAINT "ck_products_unique_gtin" UNIQUE ("gtin");
 ALTER TABLE "products" ADD CONSTRAINT "ck_products_not_self_base" CHECK ("base_game_id" <> "id");
 ALTER TABLE "products" ADD CONSTRAINT "ck_products_expansion_logic" CHECK (("is_expansion" = 0 AND "base_game_id" IS NULL) OR ("is_expansion" = 1 AND "base_game_id" IS NOT NULL));
+ALTER TABLE "products" ADD CONSTRAINT "ck_products_estado_lanzamiento" CHECK ("estado_lanzamiento" IN ('anunciado', 'preventas', 'lanzado'));
 
 ---
 
@@ -178,7 +191,9 @@ CREATE TABLE "reviews"(
     "score" SMALLINT NOT NULL,
     "content" VARCHAR(500) NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Borrado lógico: preferir la desactivación sobre el borrado físico.
+    "is_active" BIT NOT NULL CONSTRAINT "df_reviews_is_active" DEFAULT 1
 );
 
 ALTER TABLE
@@ -204,7 +219,9 @@ CREATE TABLE "stock"(
     "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
     "warehouse_id" BIGINT NOT NULL,
     "product_id" BIGINT NOT NULL,
-    "quantity" INT NOT NULL
+    "quantity" INT NOT NULL,
+    -- Mínimo de inventario por producto y bodega.
+    "min_stock" INT NOT NULL CONSTRAINT "df_stock_min_stock" DEFAULT 0
 );
 
 ALTER TABLE
@@ -226,7 +243,14 @@ CREATE TABLE "audit_inventory"(
     "old_quantity" INT NOT NULL,
     "new_quantity" INT NOT NULL,
     "changed_by" BIGINT NULL,
-    "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Pedido que originó el movimiento: permite probar que la devolución por
+    -- cancelación ocurre una sola vez.
+    "order_id" BIGINT NULL,
+    -- Cantidad movida en el movimiento.
+    "quantity" INT NOT NULL CONSTRAINT "df_audit_inventory_quantity" DEFAULT 0,
+    -- Detalle libre del motivo.
+    "nota" VARCHAR(255) NULL
 );
 
 ALTER TABLE
@@ -253,7 +277,9 @@ CREATE TABLE "coupons"(
     "discount" NUMERIC(3, 2) NOT NULL DEFAULT 0,
     "valid_until" DATETIME2 NOT NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Borrado lógico: preferir la desactivación sobre el borrado físico.
+    "is_active" BIT NOT NULL CONSTRAINT "df_coupons_is_active" DEFAULT 1
 );
 
 ALTER TABLE "coupons" ADD CONSTRAINT "ck_coupons_discount_range" CHECK ("discount" >= 0 AND "discount" <= 1);
@@ -306,14 +332,23 @@ CREATE TABLE "order"(
     "total_price" INT NOT NULL,
     "discount" NUMERIC(3, 2) NOT NULL DEFAULT 0,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Desglose del total: subtotal - descuento + envío = total.
+    "subtotal" BIGINT NOT NULL CONSTRAINT "df_order_subtotal" DEFAULT 0,
+    "discount_amount" BIGINT NOT NULL CONSTRAINT "df_order_discount_amount" DEFAULT 0,
+    "shipping_cost" BIGINT NOT NULL CONSTRAINT "df_order_shipping_cost" DEFAULT 0
 );
 
 ALTER TABLE
     "order" ADD CONSTRAINT "fk_order_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
 
-ALTER TABLE "order" ADD CONSTRAINT "ck_order_valid_status" CHECK ("status" IN ('pending', 'confirmed', 'processing', 'completed', 'cancelled', 'refunded'));
+ALTER TABLE "order" ADD CONSTRAINT "ck_order_valid_status" CHECK ("status" IN ('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded'));
 ALTER TABLE "order" ADD CONSTRAINT "ck_order_positive_total_price" CHECK ("total_price" >= 0);
+
+-- Cierre del ciclo audit_inventory <-> order: ahora que la tabla "order" ya
+-- existe, se agrega la FK que permite saber qué pedido originó el movimiento.
+ALTER TABLE "audit_inventory"
+    ADD CONSTRAINT "fk_audit_inventory_order_id" FOREIGN KEY("order_id") REFERENCES "order"("id");
 
 ---
 
@@ -323,7 +358,17 @@ CREATE TABLE "order_details"(
     "product_id" BIGINT NOT NULL,
     "name" VARCHAR(255) NOT NULL,
     "quantity" INT NOT NULL,
-    "price" INT NOT NULL
+    "price" INT NOT NULL,
+    -- Descuento histórico de la línea (fracción 0..1, misma semántica que
+    -- products.discount).
+    "discount" NUMERIC(3, 2) NOT NULL CONSTRAINT "df_order_details_discount" DEFAULT 0,
+    -- Costo histórico unitario: se congela el costo del momento de la venta.
+    "unit_cost" BIGINT NOT NULL CONSTRAINT "df_order_details_unit_cost" DEFAULT 0,
+    -- Descuento de la línea en colones.
+    "discount_amount" BIGINT NOT NULL CONSTRAINT "df_order_details_discount_amount" DEFAULT 0,
+    -- Importe neto histórico de la línea (precio unitario histórico x
+    -- cantidad - descuento); no se recalcula con el precio actual.
+    "amount_total" BIGINT NOT NULL CONSTRAINT "df_order_details_amount_total" DEFAULT 0
 );
 
 ALTER TABLE
@@ -334,6 +379,7 @@ ALTER TABLE
 ALTER TABLE "order_details" ADD CONSTRAINT "ck_order_details_positive_quantity" CHECK ("quantity" >= 0);
 ALTER TABLE "order_details" ADD CONSTRAINT "ck_order_details_unique_order_id_product_id" UNIQUE ("order_id", "product_id");
 ALTER TABLE "order_details" ADD CONSTRAINT "ck_order_details_positive_price" CHECK ("price" >= 0);
+ALTER TABLE "order_details" ADD CONSTRAINT "ck_order_details_discount_range" CHECK ("discount" >= 0 AND "discount" <= 1);
 
 ---
 
@@ -350,7 +396,7 @@ ALTER TABLE
 ALTER TABLE
     "order_status_history" ADD CONSTRAINT "fk_order_status_history_changed_by" FOREIGN KEY("changed_by") REFERENCES "users"("id");
 
-ALTER TABLE "order_status_history" ADD CONSTRAINT "ck_order_status_history_valid_status" CHECK ("status" IN ('pending', 'confirmed', 'processing', 'completed', 'cancelled', 'refunded'));
+ALTER TABLE "order_status_history" ADD CONSTRAINT "ck_order_status_history_valid_status" CHECK ("status" IN ('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded'));
 
 ---
 
@@ -365,7 +411,9 @@ CREATE TABLE "address"(
     "latitude" DECIMAL(9, 6) NOT NULL,
     "longitude" DECIMAL(9, 6) NOT NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Borrado lógico: preferir la desactivación sobre el borrado físico.
+    "is_active" BIT NOT NULL CONSTRAINT "df_address_is_active" DEFAULT 1
 );
 
 ALTER TABLE
@@ -389,7 +437,9 @@ CREATE TABLE "shipping"(
     "longitude" DECIMAL(9, 6) NOT NULL,
     "status" VARCHAR(25) NOT NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Costo de envío congelado del pedido.
+    "shipping_cost" BIGINT NOT NULL CONSTRAINT "df_shipping_shipping_cost" DEFAULT 0
 );
 
 ALTER TABLE
@@ -438,7 +488,9 @@ CREATE TABLE promotions(
     "start_date" DATETIME2 NOT NULL,
     "end_date" DATETIME2 NOT NULL,
     "created_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    "updated_at" DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    -- Borrado lógico: preferir la desactivación sobre el borrado físico.
+    "is_active" BIT NOT NULL CONSTRAINT "df_promotions_is_active" DEFAULT 1
 );
 
 ALTER TABLE
@@ -446,6 +498,148 @@ ALTER TABLE
 
 ALTER TABLE "promotions" ADD CONSTRAINT "ck_promotions_discount_range" CHECK ("discount" >= 0 AND "discount" <= 1);
 ALTER TABLE "promotions" ADD CONSTRAINT "ck_promotions_valid_dates" CHECK ("end_date" > "start_date");
+
+---
+
+-- Transiciones válidas entre estados de pedido.
+CREATE TABLE "order_status_transitions"(
+    "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    "from_status" VARCHAR(25) NOT NULL,
+    "to_status" VARCHAR(25) NOT NULL,
+    "description" VARCHAR(200) NOT NULL
+);
+
+ALTER TABLE "order_status_transitions" ADD CONSTRAINT "ck_order_status_transitions_from" CHECK ("from_status" IN ('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded'));
+ALTER TABLE "order_status_transitions" ADD CONSTRAINT "ck_order_status_transitions_to" CHECK ("to_status" IN ('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'refunded'));
+ALTER TABLE "order_status_transitions" ADD CONSTRAINT "ck_order_status_transitions_distintos" CHECK ("from_status" <> "to_status");
+ALTER TABLE "order_status_transitions" ADD CONSTRAINT "ck_order_status_transitions_unique" UNIQUE ("from_status", "to_status");
+
+-- Catálogo de transiciones: es el maestro que consulta "sp_pedidos_cambiar_estado".
+INSERT INTO "order_status_transitions" ("from_status", "to_status", "description")
+VALUES
+    ('pending',    'confirmed',  'El administrador confirma el pedido.'),
+    ('pending',    'cancelled',  'El cliente o el administrador cancela antes de preparar.'),
+    ('confirmed',  'processing', 'El pedido pasa a preparación en bodega.'),
+    ('confirmed',  'cancelled',  'Cancelación antes de la preparación.'),
+    ('processing', 'shipped',    'El pedido sale de la bodega hacia el cliente.'),
+    ('processing', 'cancelled',  'Cancelación antes del envío.'),
+    ('shipped',    'delivered',  'El pedido fue entregado al cliente.'),
+    ('shipped',    'completed',  'Alias histórico de entregado.'),
+    ('delivered',  'refunded',   'Devolución económica posterior a la entrega.'),
+    ('completed',  'refunded',   'Devolución económica posterior a la entrega.');
+
+---
+
+-- Auditoría genérica de cambios sobre cualquier entidad.
+CREATE TABLE "audit_log"(
+    "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    "entity_name" VARCHAR(50) NOT NULL,
+    "entity_id" BIGINT NOT NULL,
+    "field_name" VARCHAR(50) NOT NULL,
+    "old_value" VARCHAR(255) NULL,
+    "new_value" VARCHAR(255) NULL,
+    "changed_by" BIGINT NULL,
+    "changed_at" DATETIME2 NOT NULL CONSTRAINT "df_audit_log_changed_at" DEFAULT SYSDATETIME()
+);
+
+ALTER TABLE
+    "audit_log" ADD CONSTRAINT "fk_audit_log_changed_by" FOREIGN KEY("changed_by") REFERENCES "users"("id");
+
+---
+
+-- Zonas y tarifas de envío.
+CREATE TABLE "shipping_zones"(
+    "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    "name" VARCHAR(100) NOT NULL,
+    "province" VARCHAR(100) NULL,
+    "city" VARCHAR(100) NULL,
+    "cost" BIGINT NOT NULL,
+    "is_active" BIT NOT NULL CONSTRAINT "df_shipping_zones_is_active" DEFAULT 1
+);
+
+ALTER TABLE "shipping_zones" ADD CONSTRAINT "ck_shipping_zones_cost" CHECK ("cost" >= 0);
+ALTER TABLE "shipping_zones" ADD CONSTRAINT "ck_shipping_zones_unique" UNIQUE ("name", "province", "city");
+
+---
+
+-- Lista de preventas: un usuario se suscribe a un juego de mesa que todavía no
+-- está en el mercado para recibir un aviso cuando esté disponible.
+CREATE TABLE "preventa_suscripcion"(
+    "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    "user_id" BIGINT NOT NULL,
+    "product_id" BIGINT NOT NULL,
+    "canal_preferido" VARCHAR(20) NOT NULL,
+    "correo" VARCHAR(255) NULL,
+    "telefono" VARCHAR(20) NULL,
+    "estado" VARCHAR(20) NOT NULL CONSTRAINT "df_preventa_suscripcion_estado" DEFAULT 'pendiente',
+    "fecha_registro" DATETIME2 NOT NULL CONSTRAINT "df_preventa_suscripcion_fecha_registro" DEFAULT SYSDATETIME(),
+    "fecha_notificacion" DATETIME2 NULL
+);
+
+ALTER TABLE
+    "preventa_suscripcion" ADD CONSTRAINT "fk_preventa_suscripcion_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
+ALTER TABLE
+    "preventa_suscripcion" ADD CONSTRAINT "fk_preventa_suscripcion_product_id" FOREIGN KEY("product_id") REFERENCES "products"("id");
+
+ALTER TABLE "preventa_suscripcion" ADD CONSTRAINT "ck_preventa_suscripcion_canal" CHECK ("canal_preferido" IN ('correo', 'telefono', 'ambos'));
+ALTER TABLE "preventa_suscripcion" ADD CONSTRAINT "ck_preventa_suscripcion_estado" CHECK ("estado" IN ('pendiente', 'notificado', 'cancelado'));
+ALTER TABLE "preventa_suscripcion" ADD CONSTRAINT "ck_preventa_suscripcion_contacto" CHECK (
+       ("canal_preferido" = 'correo'    AND "correo"   IS NOT NULL AND LEN(LTRIM(RTRIM("correo"))) > 3)
+    OR ("canal_preferido" = 'telefono'  AND "telefono" IS NOT NULL AND LEN(LTRIM(RTRIM("telefono"))) >= 8)
+    OR ("canal_preferido" = 'ambos'     AND "correo"   IS NOT NULL AND LEN(LTRIM(RTRIM("correo"))) > 3
+                                     AND "telefono" IS NOT NULL AND LEN(LTRIM(RTRIM("telefono"))) >= 8)
+);
+ALTER TABLE "preventa_suscripcion" ADD CONSTRAINT "ck_preventa_suscripcion_notificacion" CHECK ("estado" <> 'notificado' OR "fecha_notificacion" IS NOT NULL);
+ALTER TABLE "preventa_suscripcion" ADD CONSTRAINT "ck_preventa_suscripcion_unique" UNIQUE ("user_id", "product_id");
+
+---
+
+-- Catálogo de errores de negocio: cada caso distinto tiene su propio código y
+-- el mensaje que ve el usuario final es el que lanza el procedimiento con THROW.
+CREATE TABLE "error_catalog"(
+    "codigo" INT NOT NULL PRIMARY KEY,
+    "codigo_negocio" VARCHAR(50) NOT NULL,
+    "modulo" VARCHAR(50) NOT NULL,
+    "mensaje_base" VARCHAR(255) NOT NULL
+);
+
+ALTER TABLE "error_catalog" ADD CONSTRAINT "ck_error_catalog_codigo_negocio" UNIQUE ("codigo_negocio");
+
+INSERT INTO "error_catalog" ("codigo", "codigo_negocio", "modulo", "mensaje_base")
+VALUES
+    (50001, 'STOCK_INSUFICIENTE',   'inventario',  'No hay existencias suficientes para completar la operación.'),
+    (50002, 'STOCK_NEGATIVO',       'inventario',  'La operación dejaría la existencia en negativo.'),
+    (50003, 'TRANSICION_INVALIDA',  'pedidos',     'La transición de estado solicitada no está permitida.'),
+    (50004, 'CANCELACION_INVALIDA', 'pedidos',     'El pedido no se puede cancelar en su estado actual.'),
+    (50005, 'CANCELACION_YA_APLICADA', 'pedidos',  'El pedido ya fue cancelado y las existencias ya fueron reintegradas.'),
+    (50006, 'PARAMETRO_INVALIDO',   'general',     'Uno o más parámetros tienen un valor inválido.'),
+    (50007, 'NO_ENCONTRADO',        'general',     'El registro solicitado no existe.'),
+    (50008, 'DUPLICADO',            'general',     'Ya existe un registro con esos valores únicos.'),
+    (50009, 'CARRITO_VACIO',        'carrito',     'El carrito no tiene líneas para procesar.'),
+    (50010, 'PRODUCTO_INACTIVO',    'productos',   'El producto no está disponible en el catálogo.'),
+    (50011, 'DIRECCION_INVALIDA',   'direcciones', 'La dirección no existe o no pertenece al usuario.'),
+    (50012, 'METODO_PAGO_INVALIDO', 'pedidos',     'El método de pago no está permitido.'),
+    (50013, 'CUPON_INVALIDO',       'carrito',     'El cupón no existe o no está activo.'),
+    (50014, 'CUPON_VENCIDO',        'carrito',     'El cupón está vencido.'),
+    (50015, 'PROMOCION_INVALIDA',   'promociones', 'La promoción tiene un período o descuento inválido.'),
+    (50016, 'RANGO_FECHA_INVALIDO', 'general',     'El rango de fechas es inválido.'),
+    (50017, 'USUARIO_NO_ENCONTRADO','usuarios',    'El usuario no existe.'),
+    (50018, 'USUARIO_INACTIVO',     'usuarios',    'El usuario está inactivo.'),
+    (50019, 'RESENA_DUPLICADA',     'resenas',     'El cliente ya publicó una reseña para ese producto.'),
+    (50020, 'RESENA_SIN_COMPRA',    'resenas',     'Solo los clientes que compraron el producto pueden reseñarlo.'),
+    (50021, 'MOVIMIENTO_INVALIDO',  'inventario',  'El tipo o el motivo del movimiento no son válidos.'),
+    (50022, 'EXISTENCIA_NEGATIVA',  'inventario',  'La existencia no puede quedar en negativo.'),
+    (50023, 'ENVIO_SIN_ZONA',       'envios',      'No existe una zona de envío para el destino indicado.'),
+    (50024, 'ORDEN_ESTADO_INVALIDO','pedidos',     'El valor de ordenamiento solicitado no es válido.'),
+    (50025, 'CARRITO_CANTIDAD_INVALIDA', 'carrito','La cantidad debe ser un entero entre 1 y 999.'),
+    (50026, 'STOCK_SIN_REGISTRO',   'inventario',  'El producto no tiene registro de existencias en esa bodega.'),
+    (50027, 'USUARIO_NO_AUTORIZADO','general',     'El usuario no tiene permisos para realizar la operación.'),
+    (50028, 'DELETE_FISICO_PROHIBIDO', 'general', 'El borrado físico está prohibido: use la desactivación lógica.'),
+    (50029, 'PRODUCTO_NO_LANZADO',  'preventa',     'El producto ya está en el mercado o no admite preventas.'),
+    (50030, 'CONTACTO_INVALIDO',    'preventa',     'El medio de contacto seleccionado no es válido.'),
+    (50031, 'CAMPOS_OBLIGATORIOS',  'general',     'Faltan campos obligatorios para completar la operación.');
+
+---
 
 -- Índices no agrupados para optimizar consultas frecuentes (especialmente aquellas que involucran filtros y ordenamientos sin acceder a las llaves primarias):
 -- 1. Consultar el historial de estados de un pedido ordenado por fecha
@@ -467,3 +661,65 @@ INCLUDE ("total_price", "created_at");
 CREATE NONCLUSTERED INDEX "ix_payment_order_id_status"
 ON "payment" ("order_id", "status")
 INCLUDE ("amount", "method", "created_at");
+
+-- 5. Consultar la auditoría de una entidad y sus cambios
+CREATE NONCLUSTERED INDEX "ix_audit_log_entity"
+ON "audit_log" ("entity_name", "entity_id", "changed_at" DESC)
+INCLUDE ("field_name", "old_value", "new_value", "changed_by");
+
+-- 6. Revisar la auditoría en orden cronológico
+CREATE NONCLUSTERED INDEX "ix_audit_log_changed_at"
+ON "audit_log" ("changed_at" DESC);
+
+-- 7. Buscar la zona de envío aplicable a un destino
+CREATE NONCLUSTERED INDEX "ix_shipping_zones_busqueda"
+ON "shipping_zones" ("is_active", "province", "city");
+
+-- 8. Listar las suscripciones de preventa de un producto
+CREATE NONCLUSTERED INDEX "ix_preventa_suscripcion_producto"
+ON "preventa_suscripcion" ("product_id", "estado")
+INCLUDE ("canal_preferido", "fecha_registro", "fecha_notificacion");
+
+-- 9. Listar las preventas por estado de la suscripción
+CREATE NONCLUSTERED INDEX "ix_preventa_suscripcion_estado"
+ON "preventa_suscripcion" ("estado", "product_id")
+INCLUDE ("user_id", "canal_preferido", "fecha_registro");
+
+-- 10. Listar las preventas de un usuario
+CREATE NONCLUSTERED INDEX "ix_preventa_suscripcion_usuario"
+ON "preventa_suscripcion" ("user_id", "estado");
+
+-- 11. Consultar las líneas de un pedido
+CREATE NONCLUSTERED INDEX "ix_order_details_order_id"
+ON "order_details" ("order_id")
+INCLUDE ("product_id", "quantity", "price", "amount_total", "discount", "unit_cost");
+
+-- 12. Consultar las líneas de venta de un producto
+CREATE NONCLUSTERED INDEX "ix_order_details_product_id"
+ON "order_details" ("product_id")
+INCLUDE ("order_id", "quantity", "amount_total", "unit_cost");
+
+-- 13. Filtrar el catálogo por marca
+CREATE NONCLUSTERED INDEX "ix_products_brand_id"
+ON "products" ("brand")
+INCLUDE ("name", "price", "discount", "cost", "is_active", "is_featured");
+
+-- 14. Consultar las existencias de un producto
+CREATE NONCLUSTERED INDEX "ix_stock_product_id"
+ON "stock" ("product_id")
+INCLUDE ("warehouse_id", "quantity", "min_stock");
+
+-- 15. Listar las reseñas de un producto
+CREATE NONCLUSTERED INDEX "ix_reviews_product_id"
+ON "reviews" ("product_id", "is_active")
+INCLUDE ("user_id", "score", "content", "created_at");
+
+-- 16. Listar los pedidos por fecha y estado
+CREATE NONCLUSTERED INDEX "ix_order_created_at_status"
+ON "order" ("created_at" DESC, "status")
+INCLUDE ("user_id", "total_price", "subtotal", "discount_amount", "shipping_cost");
+
+-- 17. Consultar los productos de una categoría
+CREATE NONCLUSTERED INDEX "ix_product_categories_category_id"
+ON "product_categories" ("category_id")
+INCLUDE ("product_id");

@@ -1,0 +1,274 @@
+"""Genera la huella del esquema de `LudikardDB`.
+
+La huella describe, para cada objeto de la base:
+  · tipo y nombre;
+  · hash SHA-256 de `OBJECT_DEFINITION` (para vistas, procedimientos,
+    funciones y triggers);
+  · columnas con tipo, nulabilidad, valor por defecto e identidad;
+  · constraints (PK, UNIQUE, CHECK, FK y default) con su definición;
+  · índices con sus columnas, included, filtro y unicidad;
+  · triggers;
+  · conteo de filas por tabla.
+
+El texto es determinista: el mismo esquema produce siempre el mismo archivo,
+de modo que dos huellas se comparan con `diff` sin ruido.
+
+Uso:
+    python tools/huella_esquema.py database/huella_antes.txt
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "backend"))
+os.environ.setdefault("MSSQL_HOST", "127.0.0.1")
+
+import pyodbc  # noqa: E402
+
+from app.core.config import get_settings  # noqa: E402
+
+# Tablas de bookkeeping de Flyway: su contenido cambia con el versionado y no
+# forma parte del esquema de la aplicación.
+TABLAS_FLYWAY = {"flyway_schema_history"}
+
+
+def _consulta(cur: pyodbc.Cursor, sql: str) -> list[tuple]:
+    cur.execute(sql)
+    return [tuple(fila) for fila in cur.fetchall()]
+
+
+def _tipo(cur: pyodbc.Cursor, sql: str) -> str:
+    cur.execute(sql)
+    return str(cur.fetchone()[0])
+
+
+def _hash(texto: str | None) -> str:
+    if texto is None:
+        return "NULL"
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def construir(cur: pyodbc.Cursor) -> str:
+    lineas: list[str] = []
+
+    # ------------------------------------------------------------------
+    # 1. Objetos del esquema
+    # ------------------------------------------------------------------
+    lineas.append("=== SECCION 1: OBJETOS (tipo | nombre | hash OBJECT_DEFINITION) ===")
+    objetos = _consulta(
+        cur,
+        """
+        SELECT o.type_desc, SCHEMA_NAME(o.schema_id) + '.' + o.name,
+               OBJECT_DEFINITION(o.object_id)
+        FROM sys.objects o
+        WHERE o.is_ms_shipped = 0
+          AND o.type IN ('U', 'V', 'P', 'FN', 'IF', 'TF', 'TR')
+        ORDER BY o.type_desc, SCHEMA_NAME(o.schema_id), o.name
+        """,
+    )
+    for tipo, nombre, definicion in objetos:
+        lineas.append(f"{tipo}|{nombre}|{_hash(definicion)}")
+    lineas.append(f"TOTAL OBJETOS: {len(objetos)}")
+    lineas.append("")
+
+    # ------------------------------------------------------------------
+    # 2. Columnas
+    # ------------------------------------------------------------------
+    lineas.append("=== SECCION 2: COLUMNAS (tabla | pos.column | tipo | nullable | default | identity) ===")
+    columnas = _consulta(
+        cur,
+        """
+        SELECT OBJECT_NAME(c.object_id), c.column_id, c.name,
+               TYPE_NAME(c.user_type_id),
+               c.max_length, c.precision, c.scale,
+               c.is_nullable, c.is_identity,
+               dc.definition,
+               c.is_computed, cc.definition
+        FROM sys.columns c
+        LEFT JOIN sys.default_constraints dc ON dc.parent_object_id = c.object_id AND dc.parent_column_id = c.column_id
+        LEFT JOIN sys.computed_columns cc ON cc.object_id = c.object_id AND cc.column_id = c.column_id
+        WHERE c.object_id IN (SELECT object_id FROM sys.objects WHERE is_ms_shipped = 0 AND type = 'U')
+        ORDER BY OBJECT_NAME(c.object_id), c.column_id
+        """,
+    )
+    for (tabla, _cid, nombre, tipo, maxlen, prec, esc, nullable, identity,
+         default, computed, ccomp) in columnas:
+        default_txt = "NULL" if default is None else default
+        if computed:
+            default_txt = f"COMPUTED:{ccomp}"
+        lineas.append(
+            f"{tabla}|{nombre}|{tipo}(max={maxlen},p={prec},s={esc})|"
+            f"NULLABLE={nullable}|IDENTITY={identity}|DEFAULT={default_txt}"
+        )
+    lineas.append(f"TOTAL COLUMNAS: {len(columnas)}")
+    lineas.append("")
+
+    # ------------------------------------------------------------------
+    # 3. Constraints
+    # ------------------------------------------------------------------
+    lineas.append("=== SECCION 3: CONSTRAINTS (tabla | nombre | tipo | definicion | referencia) ===")
+    constraints = _consulta(
+        cur,
+        """
+        SELECT OBJECT_NAME(kc.parent_object_id), kc.name,
+               CASE WHEN kc.type = 'PK' THEN 'PRIMARY KEY' ELSE 'UNIQUE' END,
+               STUFF((SELECT ', ' + c.name
+                      FROM sys.index_columns ic
+                      JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                      WHERE ic.object_id = kc.parent_object_id AND ic.index_id = kc.unique_index_id
+                        AND ic.is_included_column = 0
+                      ORDER BY ic.key_ordinal
+                      FOR XML PATH('')), 1, 2, ''),
+               NULL
+        FROM sys.key_constraints kc
+        UNION ALL
+        SELECT OBJECT_NAME(cc.parent_object_id), cc.name, 'CHECK', cc.definition, NULL
+        FROM sys.check_constraints cc
+        UNION ALL
+        SELECT OBJECT_NAME(fk.parent_object_id), fk.name, 'FOREIGN KEY',
+               STUFF((SELECT ', ' + cp.name
+                      FROM sys.foreign_key_columns fkc
+                      JOIN sys.columns cp ON cp.object_id = fkc.parent_object_id
+                                           AND cp.column_id = fkc.parent_column_id
+                      WHERE fkc.constraint_object_id = fk.object_id
+                      ORDER BY fkc.constraint_column_id
+                      FOR XML PATH('')), 1, 2, ''),
+               SCHEMA_NAME(rt.schema_id) + '.' + rt.name + '(' +
+               STUFF((SELECT ', ' + cr.name
+                      FROM sys.foreign_key_columns fkc
+                      JOIN sys.columns cr ON cr.object_id = fkc.referenced_object_id
+                                           AND cr.column_id = fkc.referenced_column_id
+                      WHERE fkc.constraint_object_id = fk.object_id
+                      ORDER BY fkc.constraint_column_id
+                      FOR XML PATH('')), 1, 2, '') + ')'
+        FROM sys.foreign_keys fk
+        JOIN sys.tables rt ON rt.object_id = fk.referenced_object_id
+        UNION ALL
+        SELECT OBJECT_NAME(dc.parent_object_id), dc.name, 'DEFAULT', dc.definition, NULL
+        FROM sys.default_constraints dc
+        ORDER BY 1, 2
+        """,
+    )
+    for tabla, nombre, tipo, definicion, referencia in constraints:
+        ref = referencia or ""
+        lineas.append(f"{tabla}|{nombre}|{tipo}|{definicion}|{ref}")
+    lineas.append(f"TOTAL CONSTRAINTS: {len(constraints)}")
+    lineas.append("")
+
+    # ------------------------------------------------------------------
+    # 4. Índices
+    # ------------------------------------------------------------------
+    lineas.append("=== SECCION 4: INDICES (tabla | nombre | tipo | unique | primary | filtro | columnas | included) ===")
+    indices = _consulta(
+        cur,
+        """
+        SELECT OBJECT_NAME(i.object_id), i.name, i.type_desc, i.is_unique, i.is_primary_key,
+               i.filter_definition,
+               STUFF((SELECT ', ' + c.name + CASE WHEN ic.is_descending_key = 1 THEN ' DESC' ELSE '' END
+                      FROM sys.index_columns ic
+                      JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                      WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id
+                        AND ic.is_included_column = 0
+                      ORDER BY ic.key_ordinal
+                      FOR XML PATH('')), 1, 2, ''),
+               STUFF((SELECT ', ' + c.name
+                      FROM sys.index_columns ic
+                      JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                      WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id
+                        AND ic.is_included_column = 1
+                      ORDER BY ic.index_column_id
+                      FOR XML PATH('')), 1, 2, '')
+        FROM sys.indexes i
+        WHERE i.object_id IN (SELECT object_id FROM sys.objects WHERE is_ms_shipped = 0 AND type IN ('U', 'V'))
+          AND i.type > 0
+        ORDER BY OBJECT_NAME(i.object_id), i.name
+        """,
+    )
+    for tabla, nombre, tipo, unico, pk, filtro, cols, incl in indices:
+        lineas.append(
+            f"{tabla}|{nombre}|{tipo}|UNIQUE={unico}|PK={pk}|FILTER={filtro or 'NONE'}|"
+            f"COLS={cols}|INCLUDE={incl}"
+        )
+    lineas.append(f"TOTAL INDICES: {len(indices)}")
+    lineas.append("")
+
+    # ------------------------------------------------------------------
+    # 5. Triggers
+    # ------------------------------------------------------------------
+    lineas.append("=== SECCION 5: TRIGGERS (tabla | nombre | tipo | disabled | noChequeo | hash) ===")
+    triggers = _consulta(
+        cur,
+        """
+        SELECT OBJECT_NAME(t.parent_id), t.name, t.type_desc, t.is_disabled, t.is_not_for_replication,
+               OBJECT_DEFINITION(t.object_id)
+        FROM sys.triggers t
+        WHERE t.parent_class = 1
+        ORDER BY OBJECT_NAME(t.parent_id), t.name
+        """,
+    )
+    for tabla, nombre, tipo, disabled, nocheck, definicion in triggers:
+        lineas.append(
+            f"{tabla}|{nombre}|{tipo}|DISABLED={disabled}|NOT_FOR_REPLICATION={nocheck}|{_hash(definicion)}"
+        )
+    lineas.append(f"TOTAL TRIGGERS: {len(triggers)}")
+    lineas.append("")
+
+    # ------------------------------------------------------------------
+    # 6. Conteo de filas por tabla
+    # ------------------------------------------------------------------
+    lineas.append("=== SECCION 6: CONTEO POR TABLA ===")
+    tablas = [
+        nombre
+        for (nombre,) in _consulta(
+            cur,
+            """
+            SELECT name FROM sys.tables WHERE is_ms_shipped = 0 ORDER BY name
+            """,
+        )
+    ]
+    total_filas = 0
+    for tabla in tablas:
+        if tabla in TABLAS_FLYWAY:
+            continue
+        filas = int(_tipo(cur, f"SELECT COUNT(*) FROM [{tabla}]"))
+        total_filas += filas
+        lineas.append(f"{tabla}|{filas}")
+    lineas.append(f"TOTAL FILAS (sin flyway_schema_history): {total_filas}")
+    lineas.append("")
+
+    # ------------------------------------------------------------------
+    # 7. Resumen
+    # ------------------------------------------------------------------
+    lineas.append("=== SECCION 7: RESUMEN ===")
+    for etiqueta, sql in (
+        ("TABLAS", "SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0"),
+        ("VISTAS", "SELECT COUNT(*) FROM sys.views WHERE is_ms_shipped = 0"),
+        ("PROCEDIMIENTOS", "SELECT COUNT(*) FROM sys.procedures WHERE is_ms_shipped = 0"),
+        ("FUNCIONES", "SELECT COUNT(*) FROM sys.objects WHERE type IN ('FN','IF','TF') AND is_ms_shipped = 0"),
+        ("TRIGGERS", "SELECT COUNT(*) FROM sys.triggers WHERE parent_class = 1"),
+        ("OBJETOS_TOTAL", "SELECT COUNT(*) FROM sys.objects WHERE is_ms_shipped = 0"),
+    ):
+        lineas.append(f"{etiqueta}|{_tipo(cur, sql)}")
+    lineas.append("")
+
+    return "\n".join(lineas)
+
+
+def main() -> None:
+    destino = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("huella.txt")
+    conn = pyodbc.connect(get_settings().connection_string, timeout=30)
+    try:
+        cur = conn.cursor()
+        contenido = construir(cur)
+    finally:
+        conn.close()
+    destino.write_text(contenido, encoding="utf-8", newline="\n")
+    print(f"Huella escrita en {destino} ({len(contenido.splitlines())} lineas)")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Ludikard · V3 · Datos de prueba (sección 8 de la especificación)
+   Ludikard · V2 · Datos de prueba (sección 8 de la especificación)
    ---------------------------------------------------------------------
    Volumen mínimo exigido por la especificación:
      · 10 marcas
@@ -805,5 +805,5 @@ FROM dbo.[order] o
 CROSS APPLY (SELECT COUNT(*) AS lineas FROM dbo.order_details od WHERE od.order_id = o.id) c;
 GO
 
-PRINT 'Ludikard V3: datos de prueba cargados.';
+PRINT 'Ludikard V2: datos de prueba cargados.';
 GO
