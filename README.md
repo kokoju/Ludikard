@@ -35,6 +35,7 @@ Ludikard/
 ├── frontend/
 │   ├── client/              # Pantallas de la tienda
 │   ├── admin/               # Panel de administración
+│   ├── shared/js/           # Capa común (scripts clásicos, global `Ludikard`)
 │   └── docs/screens/        # Capturas
 ├── .github/workflows/       # Despliegue automático
 ├── docker-compose.yml
@@ -70,6 +71,7 @@ Ludikard/
    | `MSSQL_SA_PASSWORD` | Contraseña del usuario `sa`. Debe cumplir la política de complejidad de SQL Server |
    | `MSSQL_PORT` | Mantener en `1433` |
    | `MSSQL_DB_NAME` | Mantener en `LudikardDB` (coincide con el nombre del servicio y del script de creación) |
+   | `CORS_ORIGINS` | Orígenes del frontend permitidos por CORS, separados por comas. Por defecto `http://localhost:8080,http://127.0.0.1:8080` (los dos puertos del `python -m http.server 8080`) |
 
 3. Levantar la base de datos, aplicar las migraciones e iniciar la API:
 
@@ -113,6 +115,28 @@ python -m http.server 8080
 - Administración: <http://localhost:8080/admin/html/dashboard.html>
 
 Las convenciones están en [`frontend/AGENTS.md`](frontend/AGENTS.md) y el sistema de diseño en [`frontend/DESIGN.md`](frontend/DESIGN.md).
+
+### Capa común
+
+`frontend/shared/js/` tiene el código compartido por las 18 pantallas: son **scripts
+clásicos** (sin módulos ES, para no romper los `onclick=` en línea) que publican un
+único global `Ludikard` (`api`, `auth`, `format`, `paginacion`, `ui`). Se cargan
+con `<script src>` en este orden, justo antes del `</body>` y antes del JS propio de
+la pantalla:
+
+```html
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="../js/catalogo.js" defer></script>
+```
+
+La base de la API es `http://localhost:8000/api/v1` y se puede sobrescribir con
+`window.LUDIKARD_API_BASE` antes de cargar `config.js`. El detalle de la API
+(firmato de errores, paginación y CORS) está en [`frontend/shared/README.md`](frontend/shared/README.md).
 
 ## Base de datos
 

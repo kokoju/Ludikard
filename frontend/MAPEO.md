@@ -82,6 +82,13 @@ Authorization: Bearer <access_token>
 `GET /api/v1/promociones/{promocion_id}`, `GET /api/v1/promociones/cupones/listar`,
 `GET /api/v1/resenas/producto/{producto_id}`.
 
+> **Capa común del frontend.** Esta lista (y la de login/registro) está en **un solo
+> lugar**: `frontend/shared/js/config.js` (`ENDPOINTS_PUBLICOS`). El cliente HTTP de la
+> capa común (`Ludikard.api`) manda `Authorization: Bearer <token>` a todas las rutas
+> menos las de esta lista, y normaliza los errores del backend (404/409/…) y los 422 de
+> validación a un solo formato (`ApiError` con `status`, `code`, `mensaje`, `detalle`,
+> `errores` y `campos`). Ver [`frontend/shared/README.md`](shared/README.md).
+
 ### 1.4 Registro
 
 | | |

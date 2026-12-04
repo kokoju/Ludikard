@@ -1,0 +1,219 @@
+# Ludikard · Capa común del frontend
+
+Código compartido por las 18 pantallas (HTML estático + JavaScript vanilla).
+Son **scripts clásicos** (no módulos ES) que se cargan con `<script src>` y
+publican **un único global**:
+
+```js
+window.Ludikard = {
+  config,     // configuración (config.js)
+  api,        // cliente HTTP (api.js)
+  auth,       // sesión, token y guardas (auth.js)
+  format,     // dinero, fechas, porcentajes, códigos (format.js)
+  paginacion, // offset/limit con la técnica limit+1 (paginacion.js)
+  ui          // carga/vacío/error, toasts, errores de validación (ui.js)
+};
+```
+
+No se usa `import`/`export` a propósito: las pantallas llaman funciones
+globales desde atributos `onclick=` en línea y no pueden ser módulos.
+
+## Orden de carga
+
+El frontend se sirve con `python -m http.server 8080` **desde `frontend/`**,
+así que los scripts se referencian con rutas absolutas desde esa raíz
+(`/shared/js/…`). Se cargan **en este orden**, justo antes del `</body>` y
+**antes** del JS propio de la pantalla:
+
+```html
+  <!-- Capa común: scripts clásicos, sin módulos ES -->
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+
+  <!-- JS propio de la pantalla (defer) -->
+  <script src="../js/catalogo.js" defer></script>
+</body>
+```
+
+`config.js` va primero porque el resto lee `Ludikard.config`. Con `defer` el
+orden de ejecución es el del documento, así que `Ludikard` ya está listo
+cuando corre el JS de la pantalla.
+
+Para cambiar la base de la API **sin tocar** `config.js`, definí la variable
+antes de cargarlo:
+
+```html
+  <script>window.LUDIKARD_API_BASE = 'http://127.0.0.1:8000/api/v1';</script>
+  <script src="/shared/js/config.js" defer></script>
+```
+
+> Las pantallas quedan fuera del repositorio de este documento: este archivo
+> describe la capa común, no modifica ninguna pantalla.
+
+## `Ludikard.config`
+
+| clave | valor | nota |
+|-------|-------|------|
+| `API_BASE` | `http://localhost:8000/api/v1` | sobrescribible con `window.LUDIKARD_API_BASE` |
+| `API_RAIZ` | `http://localhost:8000` | raíz del servidor (rutas fuera de `/api/v1`) |
+| `RUTAS.LOGIN` | `/client/html/login.html` | login (admin y cliente) |
+| `RUTAS.INICIO_CLIENTE` | `/client/html/catalogo.html` | inicio del cliente |
+| `RUTAS.INICIO_ADMIN` | `/admin/html/dashboard.html` | inicio del admin |
+| `STORAGE_KEY` | `ludikard.sesion` | clave de `localStorage` |
+| `ENDPOINTS_PUBLICOS` | lista | **única** lista de rutas sin token |
+
+`ENDPOINTS_PUBLICOS` reproduce los endpoints sin `security` del OpenAPI
+(`frontend/MAPEO.md` §1.3): login, registro, catálogo, categorías, marcas,
+promociones, cupones y reseñas de producto. `api.js` nunca manda el token a
+esas rutas.
+
+## `Ludikard.api`
+
+```js
+const datos = await Ludikard.api.request('GET', '/productos', {
+  query: {categoria_id: 3, offset: 0, limit: 51}   // undefined/null se descartan
+});
+```
+
+| opción | tipo | qué hace |
+|--------|------|----------|
+| `query` | objeto | parámetros de consulta; se descartan `undefined`, `null` y `''` |
+| `body` | objeto | cuerpo JSON (`Content-Type: application/json`) |
+| `auth` | boolean | `false` = no mandar `Authorization` (por defecto `true`) |
+| `manejar401` | boolean | `false` = un 401 no cierra la sesión ni redirige (por defecto `true`) |
+
+Atajos: `api.get`, `api.post`, `api.put`, `api.delete`.
+
+- **Token:** se manda `Authorization: Bearer <token>` si hay sesión vigente,
+  salvo en las rutas públicas.
+- **204:** devuelve `null` (sin cuerpo). **201:** devuelve el cuerpo.
+- **401:** si la petición **era** autenticada (se mandó token) y no lleva
+  `manejar401: false`, se limpia la sesión y se redirige al login. El login y
+  `POST /usuarios/perfil/password` (clave actual incorrecta) usan
+  `manejar401: false` y devuelven el error al llamador.
+- **Red caída:** lanza `ApiError` con `status = 0` y un mensaje claro; no
+  redirige.
+
+### Formato del error normalizado (`ApiError`)
+
+```js
+try {
+  await Ludikard.api.request('POST', '/usuarios/login', {body: {...}});
+} catch (error) {
+  if (error instanceof Ludikard.ApiError) {
+    error.status;   // 422
+    error.code;     // 'validacion'
+    error.mensaje;  // 'Los datos enviados no son válidos.'
+    error.detalle;  // cuerpo crudo del backend
+    error.errores;  // [{campo: 'body.email', mensaje: '…', tipo: 'value_error'}]
+    error.campos;   // { 'body.email': '…' }  ← mapa campo → mensaje
+  }
+}
+```
+
+| propiedad | tipo | qué es |
+|-----------|------|--------|
+| `status` | number | HTTP (0 si falló la red) |
+| `code` | string | `code` del backend o el derivado del status |
+| `mensaje` | string | mensaje legible para mostrar |
+| `detalle` | object | cuerpo crudo del backend |
+| `errores` | array | `[{campo, mensaje, tipo}]` (vacío si no es 422) |
+| `campos` | object | mapa `campo → mensaje` de los campos inválidos (422) |
+
+Los 422 del backend llegan como
+`{"detail": "…", "code": "validacion", "errors": [{campo, mensaje, tipo}]}` y
+los errores de dominio (404/409/…) como `{"detail": "…", "code": "…"}`;
+`api.js` normaliza los dos a la misma forma.
+
+## `Ludikard.auth`
+
+```js
+await Ludikard.auth.login('admin@ludikard.cr', 'Ludikard2026!');
+Ludikard.auth.getUsuario();        // {id, username, …, role: 'admin'|'client'}
+Ludikard.auth.estaAutenticado();   // false si expiró (y limpia la sesión)
+Ludikard.auth.esAdmin();           // true / false
+```
+
+- **Expiración:** `expires_in` viene **en minutos** (60). La expiración real
+  se calcula con el claim `exp` del JWT (decodificado en el cliente solo para
+  eso) y `expires_in` queda como respaldo.
+- **`registro(datos)`** nunca manda `role`: el backend siempre crea clientes.
+- **`cambiarPassword(actual, nuevo)`** usa `manejar401: false`: una clave
+  actual incorrecta devuelve el error sin cerrar la sesión.
+- **Guardas:** `requerirAdmin()` / `requerirCliente()` se llaman al inicio de
+  cada pantalla protegida. Sin sesión válida o con rol incorrecto van a
+  `/client/html/login.html` (un admin sin sesión también). Antes de validar
+  ocultan el contenido de la pantalla (y lo vuelven a mostrar si la sesión
+  sirve), para que no se vea un parpadeo de contenido protegido.
+- **`redirigirSegunRol()`** es el paso después del login: admin → dashboard,
+  cliente → catálogo.
+
+## `Ludikard.format`
+
+```js
+Ludikard.format.dinero(23000);                 // '₡23 000'
+Ludikard.format.porcentajeAFraccion(15);        // '0.15'  (texto, como la API)
+Ludikard.format.fraccionAPorcentaje('0.15');    // 15
+Ludikard.format.fecha('2026-12-03T21:27:26');   // '03/12/2026'
+Ludikard.format.fechaHora('2026-12-03T21:27:26'); // '03/12/2026, 09:27 p. m.'
+Ludikard.format.codigo(1049);                   // 'LDK-1049' (solo para mostrar)
+```
+
+Los precios ya incluyen IVA (no se calcula nada aparte) y el dinero es en
+colones enteros, sin céntimos. Todos los helpers toleran `null`.
+
+## `Ludikard.paginacion`
+
+```js
+const pag = Ludikard.paginacion.crear({clave: 'categorias', tamano: 25});
+const filas = await Ludikard.api.request('GET', '/categorias', {query: pag.query()});
+const visibles = pag.aplicar(filas);   // recorta a `tamano` y actualiza el estado
+
+pag.hayAnterior;   // boolean
+pag.haySiguiente;  // boolean
+pag.siguiente();   // avanza de página (false si no hay)
+```
+
+Pide `limit + 1` filas: si llegó la fila extra hay página siguiente. Máximo
+por familia: 50 (por defecto), 100 (categorías, marcas, promociones,
+inventario y pedidos de admin) y 500 (techo de la API).
+
+## `Ludikard.ui`
+
+```js
+Ludikard.ui.cargando('#lista');                    // estado de carga
+Ludikard.ui.vacio('#lista', {mensaje: 'Sin productos'});
+Ludikard.ui.error('#lista', {mensaje: 'No se pudo cargar', reintentar: cargar});
+Ludikard.ui.exito('Guardado');                     // toast de éxito
+Ludikard.ui.fallo('No se pudo guardar');           // toast de error
+
+Ludikard.ui.pintarErroresValidacion(error, {
+  email: '#login-email',
+  'body.password': '#login-password'
+});
+```
+
+`pintarErroresValidacion` marca los inputs inválidos de un 422 (borde rojo,
+`aria-invalid` y un mensaje debajo del campo) usando el mapa `campos` del
+`ApiError`. Las clases de Tailwind son las mismas que ya usan las pantallas,
+así que no hay que tocar la configuración de Tailwind.
+
+## CORS
+
+El frontend se sirve en `http://localhost:8080` (o `http://127.0.0.1:8080`) y
+la API corre en `http://localhost:8000`: son orígenes distintos, así que el
+backend permite explícitamente los dos, con los métodos
+`GET/POST/PUT/DELETE/OPTIONS` y la cabecera `Authorization`.
+
+Los orígenes salen de la configuración del backend (`backend/app/core/config.py`):
+
+```env
+CORS_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
+```
+
+Si se sirve el frontend en otro puerto, hay que agregarlo ahí (o reiniciar el
+backend con la variable).

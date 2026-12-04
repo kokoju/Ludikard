@@ -32,8 +32,51 @@ frontend/
 │   └── js/
 │       ├── tailwind.config.js # config Tailwind del área admin (distinta a la del cliente)
 │       └── <slug>.js          # JS propio de la pantalla (solo si existe)
+├── shared/                    # capa común compartida por las 18 pantallas
+│   ├── README.md              # contrato de la capa común (orden de carga, API, errores)
+│   └── js/                    # config · api · auth · format · paginacion · ui
 └── docs/screens/{client,admin}/  # screen.png de cada pantalla, renombrados con su slug
 ```
+
+## Capa común (`frontend/shared/js/`)
+
+Código compartido por las 18 pantallas. Son **scripts clásicos** (no módulos ES, para
+no romper los `onclick=` en línea) que publican **un único global `Ludikard`**:
+
+| Namespace | Qué resuelve |
+|---|---|
+| `Ludikard.config` | `API_BASE`, rutas de redirección, clave de `localStorage`, lista de endpoints públicos |
+| `Ludikard.api` | `request(método, ruta, {query, body, auth, manejar401})` y `ApiError` |
+| `Ludikard.auth` | `login`, `registro`, `logout`, sesión, `requerirAdmin()` / `requerirCliente()` |
+| `Ludikard.format` | `dinero`, `porcentajeAFraccion`, `fraccionAPorcentaje`, `fecha`, `fechaHora`, `codigo` |
+| `Ludikard.paginacion` | `offset`/`limit` con la técnica `limit + 1` |
+| `Ludikard.ui` | estados de carga/vacío/error, toasts y errores de validación (422) |
+
+**Orden de carga** (justo antes del `</body>` y **antes** del JS propio de la
+pantalla; con `defer` el orden de ejecución es el del documento):
+
+```html
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="../js/<slug>.js" defer></script>
+```
+
+- Las rutas son **absolutas desde la raíz de `frontend/`** porque el sitio se sirve
+  con `python -m http.server 8080` desde `frontend/`.
+- `config.js` va primero: el resto lee `Ludikard.config`.
+- La base de la API se puede sobrescribir **sin tocar `config.js`**:
+  `<script>window.LUDIKARD_API_BASE = 'http://127.0.0.1:8000/api/v1';</script>`
+  antes de cargarlo.
+- El contrato completo (errores normalizados, paginación, CORS) está en
+  [`shared/README.md`](shared/README.md).
+
+Las clases que usa `ui.js` son las mismas del proyecto (`surface-container-*`,
+`on-surface-variant`, `error-container`, `outline-variant`, `material-symbols-outlined`,
+`animate-pulse`…), así que **no hay que tocar la configuración de Tailwind**.
 
 ## Convenciones
 
