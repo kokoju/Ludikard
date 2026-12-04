@@ -1,11 +1,11 @@
 """Excepciones propias del backend y traducción de errores de SQL Server.
 
 Los procedimientos almacenados reportan sus errores con `THROW`/`RAISERROR`
-usando los códigos del catálogo `dbo.error_catalog` (50001…50031). Este módulo
+usando los códigos del catálogo `dbo.error_catalog` (50001…50038). Este módulo
 es el **único lugar** del backend donde se decide qué excepción y qué status
 HTTP corresponden a cada código: `translate_sql_error` lee el número que
 reporta SQL Server y lo resuelve contra `CATALOGO_ERRORES`, una tabla única que
-cubre los 31 códigos del catálogo más las etiquetas heredadas.
+cubre los 38 códigos del catálogo más las etiquetas heredadas.
 
 Convención de mensajes de los SP: usar el código entre corchetes, por ejemplo
 `THROW 50001, '[STOCK_INSUFICIENTE] No hay existencias suficientes', 1;`.
@@ -155,6 +155,41 @@ class EnvioSinZonaError(BusinessRuleError):
     status_code = 409
 
 
+class ModeracionInvalidaError(BusinessRuleError):
+    """La acción de moderación ya se aplicó a la reseña."""
+
+    code = "moderacion_invalida"
+    status_code = 409
+
+
+class DevolucionInvalidaError(BusinessRuleError):
+    """La devolución no admite esa operación en su estado actual."""
+
+    code = "devolucion_invalida"
+    status_code = 409
+
+
+class DevolucionCantidadInvalidaError(BusinessRuleError):
+    """La cantidad a devolver supera lo comprado o lo ya devuelto."""
+
+    code = "devolucion_cantidad_invalida"
+    status_code = 409
+
+
+class DevolucionYaResueltaError(BusinessRuleError):
+    """La devolución ya fue resuelta por un administrador."""
+
+    code = "devolucion_ya_resuelta"
+    status_code = 409
+
+
+class DevolucionLineaInvalidaError(ValidacionNegocioError):
+    """Una línea de la devolución no corresponde al pedido."""
+
+    code = "devolucion_linea_invalida"
+    status_code = 422
+
+
 class DireccionInvalidaError(NotFoundError):
     """La dirección no existe o no pertenece al usuario."""
 
@@ -243,7 +278,7 @@ class ReglaError:
 
 # ---------------------------------------------------------------------------
 # Catálogo único de errores. Todos los códigos de `dbo.error_catalog` (50001 a
-# 50031) están aquí: si un procedimiento emite un código, el backend ya sabe
+# 50038) están aquí: si un procedimiento emite un código, el backend ya sabe
 # qué status HTTP corresponde. Al final se listan las etiquetas heredadas que
 # el backend reconocía pero que ningún procedimiento actual emite.
 # ---------------------------------------------------------------------------
@@ -276,6 +311,12 @@ CATALOGO_ERRORES: tuple[ReglaError, ...] = (
     ReglaError("CARRITO_CANTIDAD_INVALIDA", CarritoCantidadInvalidaError, 50025),
     ReglaError("STOCK_SIN_REGISTRO", StockInsuficienteError, 50026),
     ReglaError("PRODUCTO_NO_LANZADO", ProductoNoLanzadoError, 50029),
+    ReglaError("RESENA_YA_APROBADA", ModeracionInvalidaError, 50032),
+    ReglaError("RESENA_YA_DESCARTADA", ModeracionInvalidaError, 50033),
+    ReglaError("DEVOLUCION_PEDIDO_INVALIDO", DevolucionInvalidaError, 50034),
+    ReglaError("DEVOLUCION_CANTIDAD_EXCEDIDA", DevolucionCantidadInvalidaError, 50036),
+    ReglaError("DEVOLUCION_YA_RESUELTA", DevolucionYaResueltaError, 50037),
+    ReglaError("DEVOLUCION_ESTADO_INVALIDO", DevolucionInvalidaError, 50038),
     # --- 400 · el cupón no se puede aplicar --------------------------------
     ReglaError("CUPON_INVALIDO", CouponInvalidoError, 50013),
     ReglaError("CUPON_VENCIDO", CouponInvalidoError, 50014),
@@ -286,6 +327,7 @@ CATALOGO_ERRORES: tuple[ReglaError, ...] = (
     ReglaError("ORDEN_ESTADO_INVALIDO", ParametroInvalidoError, 50024),
     ReglaError("CONTACTO_INVALIDO", ParametroInvalidoError, 50030),
     ReglaError("CAMPOS_OBLIGATORIOS", ParametroInvalidoError, 50031),
+    ReglaError("DEVOLUCION_LINEA_INVALIDA", DevolucionLineaInvalidaError, 50035),
     # --- Etiquetas heredadas: ningún procedimiento actual las emite ---------
     ReglaError("SIN_EXISTENCIAS", StockInsuficienteError),
     ReglaError("ESTADO_INVALIDO", TransicionInvalidaError),

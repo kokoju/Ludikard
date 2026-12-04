@@ -73,11 +73,16 @@ Los parámetros `OUTPUT` se declaran así: `{"usuario_id": "BIGINT"}`.
 | `V6` | `database/sql/migrations/V6__reports.sql` | Reportes R1–R10 + concesión de `EXECUTE` al rol de aplicación. |
 | `V7` | `database/sql/migrations/V7__tests.sql` | 10 casos de prueba con veredicto `PASS/FAIL`; la migración falla si alguna prueba no pasa. |
 | `V7` | `database/sql/migrations/V7__tests.sql.conf` | `executeInTransaction=false`: obligatorio porque las fases negativas llaman a procedimientos con `XACT_ABORT ON`, cuyo error invalidaría la transacción de Flyway. |
+| `V8` | `database/sql/migrations/V8__devoluciones_y_moderacion_resenas.sql` | **Ampliación aditiva** (no edita `V1…V7`): 7 códigos de negocio (`50032…50038`), tablas `dbo.devolucion` y `dbo.devolucion_detalle` con FK/CHECK/índices, 7 procedimientos nuevos (`sp_resenas_listar_todas`, `sp_resenas_obtener_moderacion`, `sp_devoluciones_solicitar`, `_obtener_por_id`, `_listar_propias`, `_listar_todas`, `_resolver`) y `CREATE OR ALTER` de `sp_AprobarResena` / `sp_Resenas_DescartarSpam` para que avisen cuando la acción ya se aplicó y quede rastro en `dbo.audit_log`. |
 
 > **Numeración continua.** Las correcciones que antes vivían en
 > `V2__schema_extensions.sql` y `V9__fix_clientes_actualizar_y_devoluciones.sql`
 > se fusionaron dentro de los archivos que les correspondían (`V1` y `V3`) y
-> el resto se renumeró para no dejar huecos: la serie vigente es `V1…V7`.
+> el resto se renumeró para no dejar huecos: la serie vigente es `V1…V8`.
+>
+> **V8 es aditiva.** A partir de esa versión las correcciones del esquema se
+> aplican **en una migración nueva**; los archivos `V1…V7` ya están aplicados
+> en producción y no se editan.
 
 > **Por qué V7 va fuera de la transacción de Flyway.** Las fases negativas de
 > las pruebas provoke un error en procedimientos que usan `SET XACT_ABORT ON`;
@@ -114,6 +119,9 @@ adversos; el esquema de `V1` y la semilla de `V2` se crean una sola vez).
 | Transiciones de estado | `sp_pedidos_cambiar_estado` | Validadas contra `dbo.order_status_transitions`. Transición no permitida → `50003`. Estados: `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `completed`, `cancelled`, `refunded`. Al pasar a `refunded` **reintegra el stock una sola vez** (movimiento `add`/`return` en `audit_inventory`), marca el pago `refunded` y el envío `returned`. |
 | Descuentos | `sp_carrito_obtener`, `sp_pedidos_confirmar` | Por línea se aplica el **mayor** entre el descuento del producto y la promoción vigente de su categoría (no se acumulan). El cupón se aplica solo sobre las líneas **sin** promoción de categoría. El envío se suma al final. |
 | Reseñas | `sp_resenas_crear` | Solo quien compró el producto (pedido no cancelado/reembolsado) puede reseñar → `50020`. Un cliente no puede reseñar dos veces el mismo producto → `50019`. |
+| Moderación de reseñas | `sp_AprobarResena`, `sp_Resenas_DescartarSpam` (V8) | El estado se deriva de `reviews.is_active`: `1` → `aprobada`, `0` → `descartada`. Aplicar dos veces la misma acción → `50032` / `50033`. Cada moderación deja un renglón en `dbo.audit_log` (entidad `reviews`, campo `is_active`). |
+| Devoluciones | `sp_devoluciones_solicitar` (V8) | Solo el dueño del pedido puede solicitarla y solo si el pedido está `delivered` o `completed` → `50034`. Cada línea debe corresponder al pedido → `50035`; la cantidad no puede superar lo comprado ni lo ya devuelto → `50036`. |
+| Reintegro por devolución | `sp_devoluciones_resolver` (V8) | Resolver como `aprobada` o `completada` reintegral al inventario **solo las líneas devueltas**, **una sola vez** (patrón `NOT EXISTS` sobre `dbo.audit_inventory`, `action='add'`, `reason='return'`). `rechazada` no mueve existencias. Resolver dos veces → `50037`. La resolución **no** cambia el estado del pedido: el reembolso económico sigue en `PUT /pedidos/{id}/estado` con `refunded`. |
 | Preventas | `sp_preventas_*` | Solo productos con `estado_lanzamiento <> 'lanzado'` → `50029`. `UNIQUE(user_id, product_id)` → `50008`. Estados: `pendiente`, `notificado`, `cancelado`. Canal preferido: `correo`, `telefono`, `ambos` → `50030`. |
 | Auditoría | Triggers de V5 | Un renglón en `dbo.audit_log` por fila modificada (trigger multi-fila con `inserted JOIN deleted`). |
 | Borrado lógico | `trg_address_delete_logico` | `DELETE` sobre `dbo.address` se traduce en `is_active = 0`. |
@@ -156,6 +164,13 @@ adversos; el esquema de `V1` y la semilla de `V2` se crean una sola vez).
 | 50029 | `PRODUCTO_NO_LANZADO` | preventa | El producto ya está en el mercado o no admite preventas. |
 | 50030 | `CONTACTO_INVALIDO` | preventa | El medio de contacto seleccionado no es válido. |
 | 50031 | `CAMPOS_OBLIGATORIOS` | general | Faltan campos obligatorios para completar la operación. |
+| 50032 | `RESENA_YA_APROBADA` | reseñas | La reseña ya está aprobada. |
+| 50033 | `RESENA_YA_DESCARTADA` | reseñas | La reseña ya fue descartada. |
+| 50034 | `DEVOLUCION_PEDIDO_INVALIDO` | devoluciones | El pedido no admite devoluciones en su estado actual. |
+| 50035 | `DEVOLUCION_LINEA_INVALIDA` | devoluciones | Una línea de la devolución no corresponde al pedido. |
+| 50036 | `DEVOLUCION_CANTIDAD_EXCEDIDA` | devoluciones | La cantidad supera lo comprado o lo ya devuelto. |
+| 50037 | `DEVOLUCION_YA_RESUELTA` | devoluciones | La devolución ya fue resuelta. |
+| 50038 | `DEVOLUCION_ESTADO_INVALIDO` | devoluciones | El estado de la devolución no es válido. |
 
 ---
 
@@ -293,6 +308,13 @@ existencia **absoluta** nueva). `@motivo` ∈ `restock`, `sale`, `return`,
 | `sp_resenas_obtener_por_id` | `@resena_id`, `@usuario_id=NULL` | idem `sp_resenas_listar_por_producto` |
 | `sp_resenas_actualizar` | `@resena_id`, `@usuario_id`, `@puntaje=NULL`, `@comentario=NULL` | — |
 | `sp_resenas_eliminar` | `@resena_id`, `@usuario_id=NULL` | — (borrado lógico) |
+| `sp_resenas_listar_todas` *(V8)* | `@estado=NULL`, `@puntaje=NULL`, `@producto_id=NULL`, `@offset=0`, `@limit=50` | `id, product_id, product_name, user_id, user_name, score, content, status, is_active, created_at, updated_at` |
+| `sp_resenas_obtener_moderacion` *(V8)* | `@resena_id` | idem `sp_resenas_listar_todas` (incluye las descartadas) |
+| `sp_AprobarResena` *(redefinido en V8)* | `@resena_id`, `@usuario_id` | — (reactiva: `is_active = 1`) |
+| `sp_Resenas_DescartarSpam` *(redefinido en V8)* | `@resena_id`, `@usuario_id` | — (desactiva: `is_active = 0`) |
+
+`@estado` ∈ `aprobada`, `descartada`; `@puntaje` ∈ 1…5. Un valor fuera de rango
+→ `50006`. Moderar dos veces la misma acción → `50032` / `50033`.
 
 ### 5.10 Promociones y cupones (`promocion_repo.py`)
 
@@ -327,6 +349,34 @@ existencia **absoluta** nueva). `@motivo` ∈ `restock`, `sale`, `return`,
 | `sp_auditoria_registrar` | `@entidad`, `@entidad_id`, `@campo`, `@valor_anterior=NULL`, `@valor_nuevo=NULL`, `@usuario_id=NULL` | — |
 | `sp_auditoria_listar` | `@entidad=NULL`, `@entidad_id=NULL`, `@desde=NULL`, `@hasta=NULL`, `@offset=0`, `@limit=100` | `id, entity_name, entity_id, field_name, old_value, new_value, changed_by, changed_at` |
 
+### 5.13 Devoluciones *(V8)*
+
+Dos tablas nuevas: `dbo.devolucion` (`id`, `pedido_id`, `usuario_id`, `motivo`,
+`estado`, `fecha_solicitud`, `fecha_resolucion`, `resuelto_por`, `monto_total`)
+y `dbo.devolucion_detalle` (`devolucion_id`, `producto_id`, `cantidad`,
+`precio_unitario`, `monto`), con FK a `dbo.[order]`, `dbo.users` y
+`dbo.products`, `CHECK` de estado (`solicitada`, `aprobada`, `rechazada`,
+`completada`) y de cantidad positiva.
+
+| Procedimiento | Parámetros | Devuelve |
+|---|---|---|
+| `sp_devoluciones_solicitar` | `@pedido_id`, `@usuario_id`, `@motivo`, `@detalle`, `@devolucion_id OUTPUT` | — |
+| `sp_devoluciones_obtener_por_id` | `@devolucion_id`, `@usuario_id=NULL` | `id, order_id, user_id, user_name, reason, status, requested_at, resolved_at, resolved_by, total_amount, detail (JSON)` |
+| `sp_devoluciones_listar_propias` | `@usuario_id`, `@estado=NULL`, `@offset=0`, `@limit=50` | idem `sp_devoluciones_obtener_por_id` |
+| `sp_devoluciones_listar_todas` | `@estado=NULL`, `@pedido_id=NULL`, `@usuario_id=NULL`, `@desde=NULL`, `@hasta=NULL`, `@offset=0`, `@limit=50` | idem `sp_devoluciones_obtener_por_id` |
+| `sp_devoluciones_resolver` | `@devolucion_id`, `@estado`, `@usuario_id` | — |
+
+**Detalle de las líneas.** A la entrada `@detalle` es un CSV
+`producto_id:cantidad` (p. ej. `14:1,21:2`) que el SP parsea con
+`STRING_SPLIT(@detalle, ',', 1)`. A la salida la columna `detail` es un texto
+JSON (`FOR JSON PATH`) que el backend materializa con
+`materializar_devolucion` (`app/database/transformadores.py`) antes de
+validarlo contra el schema.
+
+`@estado` de las devoluciones: `solicitada`, `aprobada`, `rechazada`,
+`completada`. En la resolución solo se aceptan `aprobada`, `rechazada` y
+`completada` → `50038` si no.
+
 ---
 
 ## 6. Alias con el nombre del frontend
@@ -350,8 +400,8 @@ nombres citados por la interfaz existan en la base de datos.
 | `sp_RegistrarReservaPreventa` | `sp_preventas_suscribir` | |
 | `sp_Promociones_CrearOModificar` | `sp_promociones_crear` / `sp_promociones_actualizar` | `@resultado_promocion_id OUTPUT`. |
 | `sp_Inventario_RegistrarMovimiento` | `sp_inventario_registrar_movimiento` | |
-| `sp_AprobarResena` | reactivación de `dbo.reviews` | `is_active = 1`. |
-| `sp_Resenas_DescartarSpam` | `dbo.reviews` | `is_active = 0` (borrado lógico). |
+| `sp_AprobarResena` | moderación de reseñas | `is_active = 1`; redefinido en V8: avisa `50032` si ya estaba aprobada y registra el cambio en `dbo.audit_log`. **Tiene endpoint**: `PUT /api/v1/resenas/admin/{id}/aprobar`. |
+| `sp_Resenas_DescartarSpam` | moderación de reseñas | `is_active = 0` (borrado lógico); redefinido en V8: avisa `50033` si ya estaba descartada y registra el cambio en `dbo.audit_log`. **Tiene endpoint**: `PUT /api/v1/resenas/admin/{id}/descartar`. |
 | `sp_ValidarCredencialesUsuario` | autenticación | Ver 5.1. |
 
 > **No existe un alias `sp_Clientes_Actualizar`.** La base usa la collation
@@ -482,10 +532,11 @@ carritos de prueba, de modo que el inventario queda como estaba.
 Estos puntos no se pueden resolver desde la capa de datos (son cambios en
 `backend/`, fuera del alcance de este trabajo):
 
-1. **Listas como texto.** `items`, `details`, `shipping`, `payment` y
-   `status_history` llegan como JSON (`nvarchar(max)`) y `category_ids`,
-   `category_names`, `image_urls` como CSV. Pydantic v2 no valida `list[...]`
-   desde `str`: hace falta `json.loads` / `split(',')` antes de validar.
+1. ~~**Listas como texto.**~~ **Resuelto** en `app/database/transformadores.py`
+   (`materializar_producto`, `materializar_carrito`, `materializar_pedido` y
+   `materializar_devolucion`): el backend aplica `json.loads` / `split(',')`
+   antes de validar contra Pydantic v2. La columna `detail` de las
+   devoluciones (`FOR JSON PATH`) se materializa igual.
 2. **Estados de pedido.** La base reconoce `shipped` y `delivered`; el enum
    `PedidoEstado` del backend debe incluirlos para no perder esos pedidos.
 3. **Descuento del pedido.** `dbo.[order].discount` es el porcentaje del

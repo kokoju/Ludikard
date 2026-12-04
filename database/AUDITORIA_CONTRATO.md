@@ -2,17 +2,26 @@
 
 **Proyecto:** Ludikard (e-commerce de juegos de mesa)
 **Primera auditoría:** 2026-12-02 · **Estado tras las correcciones:** 2026-12-03
-**Alcance:** backend FastAPI (`backend/app/`) ↔ SQL Server 2022 (`database/sql/migrations/V1…V7`).
+**Alcance:** backend FastAPI (`backend/app/`) ↔ SQL Server 2022 (`database/sql/migrations/V1…V8`).
 
 > **Estado actual: contrato alineado.** La primera pasada (2026-12-02) detectó 49 diferencias en 82
 > llamadas a procedimientos almacenados: 9 de columnas, 39 de traducción de errores y 1 de firma.
-> Todas están corregidas y verificadas con la suite `backend/tests/` (**69 pruebas, todas en verde,
+> Todas están corregidas y verificadas con la suite `backend/tests/` (**106 pruebas, todas en verde,
 > 0 warnings**) ejecutada contra la base en ejecución dentro de Docker.
 
+> **Ampliación del contrato (2026-12-03, migración `V8`).** Se cerraron cuatro faltantes que
+> bloqueaban pantallas del frontend: **auditoría** (`GET /auditoria`), **moderación de reseñas**
+> (`GET /resenas/admin/listar`, `PUT /resenas/admin/{id}/aprobar`, `PUT /resenas/admin/{id}/descartar`),
+> **envíos** (`GET /envios/zonas`, `GET /envios/costo`, `PUT /envios/{id}/estado`) y **devoluciones**
+> (`POST /devoluciones`, `GET /devoluciones`, `GET /devoluciones/{id}`,
+> `GET /devoluciones/admin/listar`, `PUT /devoluciones/admin/{id}/resolver`). Son **12 rutas nuevas**
+> y **13 llamadas** a la base; el detalle está en §3.11, §3.15–§3.17 y §8.4.
+
 **Restricciones respetadas:** las correcciones de la base de datos se aplicaron **dentro de las
-migraciones existentes**, no como parches aparte. La serie de migraciones quedó consolidada y con
-numeración continua `V1…V7` (§8.1). La corrección principal se hizo en el backend, porque **la base de
-datos es la fuente de verdad**.
+migraciones existentes** (serie consolidada `V1…V7`, §8.1) y, las de esta ampliación, **en una
+migración nueva y aditiva** `V8__devoluciones_y_moderacion_resenas.sql`: no se editó ningún archivo
+`V1…V7`. La corrección principal se sigue haciendo en el backend, porque **la base de datos es la
+fuente de verdad**.
 
 ---
 
@@ -23,9 +32,9 @@ datos es la fuente de verdad**.
 | Motor | SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), contenedor `LudikardDB` |
 | Conexión de prueba | `127.0.0.1:1433` (en esta máquina `localhost` resuelve a IPv6 y falla) |
 | Base | `LudikardDB` |
-| Esquema | Flyway **V7 al día** (`Current version of schema [dbo]: 7`) |
+| Esquema | Flyway **V8 al día** (`Current version of schema [dbo]: 8`) |
 | Collation | `SQL_Latin1_General_CP1_CI_AS` (**no distingue mayúsculas/minúsculas**) |
-| Objetos | 110 procedimientos, 7 vistas, 4 triggers, 31 códigos en `dbo.error_catalog` |
+| Objetos | 117 procedimientos, 7 vistas, 4 triggers, 30 tablas de la aplicación, 38 códigos en `dbo.error_catalog` |
 | Backend | FastAPI 0.165 · Pydantic 2.14 · pyodbc 5.5 · Python 3.13 |
 
 Método empleado, en tres capas:
@@ -59,17 +68,17 @@ Método empleado, en tres capas:
 
 ### 1.2 Resumen numérico
 
-| Métrica | 1ª auditoría (V8) | Estado actual (V7 consolidado) |
+| Métrica | 1ª auditoría (V8) | Estado actual (V8 consolidado + ampliación V8) |
 |---|---|---|
-| Rutas HTTP de la API | 86 | **92** (91 bajo `/api/v1` + `GET /health_router/health`) |
-| Llamadas a BD (`call_procedure`) | 82 | **88** |
-| Procedimientos en la BD | 110 | 110 |
-| Objetos de la BD con endpoint | 82 SP | **88 SP** |
-| Objetos de la BD **sin** endpoint | 28 SP + 7 vistas + 4 triggers = **39** | **22 SP + 7 vistas + 4 triggers = 33** |
+| Rutas HTTP de la API | 86 | **104** (103 bajo `/api/v1` + `GET /health_router/health`) |
+| Llamadas a BD (`call_procedure`) | 82 | **101** (91 literales + 10 reportes por nombre) |
+| Procedimientos en la BD | 110 | **117** (+7 de la ampliación) |
+| Objetos de la BD con endpoint | 82 SP | **101 SP** |
+| Objetos de la BD **sin** endpoint | 28 SP + 7 vistas + 4 triggers = **39** | **16 SP + 7 vistas + 4 triggers = 27** |
 | Endpoints **sin** objeto de BD | 1 (`GET /health_router/health`, por diseño) | 1 (el mismo) |
 | Llamadas con diferencias de estructura (parámetros/columnas) | 10 (9 de columnas + 1 de parámetros) | **0** |
-| Códigos de negocio del catálogo sin traducción en el backend | 22 de 31 | **0 de 31** |
-| Pruebas automatizadas | 0 | **69** (`backend/tests/`, todas en verde) |
+| Códigos de negocio del catálogo sin traducción en el backend | 22 de 31 | **0 de 38** |
+| Pruebas automatizadas | 0 | **106** (`backend/tests/`, todas en verde) |
 
 ---
 
@@ -80,14 +89,15 @@ Método empleado, en tres capas:
 | **H1** | 🔴 Crítico | **Login y cambio de contraseña siempre fallaban (401).** El SP devuelve la columna `password_hash`; el servicio leía `usuario.get("password", "")`, así que `verify_password` recibía `""` y devolvía siempre `False`. | `usuario_service.py` | ✅ **CORREGIDO** — se lee `password_hash` (`:70`) y para el cambio de contraseña se resuelve el hash vía `sp_usuarios_obtener_por_email` (`:129-132`). El hash nunca sale de la API (se elimina de la respuesta en `:77`). Verificado en runtime: login con `Ludikard2026!` → **200**. |
 | **H2** | 🔴 Crítico | **`sp_clientes_actualizar` estaba roto por recursión infinita.** El alias `sp_Clientes_Actualizar` *reemplazaba* al procedimiento canónico porque la collation `CI_AS` los considera el mismo objeto; el alias llamaba a `dbo.sp_clientes_actualizar`, es decir, a sí mismo → error 217 y `PUT /clientes/{id}` en 500. | `V3__procedures.sql:464` (procedimiento canónico) | ✅ **CORREGIDO** — la consolidación de migraciones (§8.1) elimina el alias que colisiona y deja el cuerpo canónico como único `sp_clientes_actualizar`. Verificado en runtime: `PUT /clientes/3` → **200**. |
 | **H3** | 🔴 Crítico | **14 endpoints devolvían 500 por validación Pydantic (9 llamadas afectadas).** `category_ids`, `category_names`, `image_urls` (productos), `items` (carrito) y `details`, `shipping`, `payment`, `status_history` (pedidos) llegan como texto JSON y los esquemas esperan `list[...]` / modelos. | `producto_schema.py`, `carrito_schema.py`, `pedido_schema.py` | ✅ **CORREGIDO** — nuevo módulo `app/database/transformadores.py` con `lista_json`, `objeto_json` y materializadores por dominio, aplicados en `producto_repo` (5 métodos), `carrito_repo.obtener` y `pedido_repo.obtener_detalle`. Verificado en runtime: `GET /productos` → **200** con listas reales. |
-| **H4** | 🟠 Alto | **22 de los 31 códigos de error de negocio caían en HTTP 500 genérico.** | `core/exceptions.py` | ✅ **CORREGIDO** — `core/exceptions.py` es ahora el **único lugar** de traducción SP→HTTP: tabla `ReglaError(numero, etiqueta, excepcion)` con los **31 códigos** de `dbo.error_catalog`, resueltos primero por número ODBC y luego por etiqueta `[CODIGO]`. Verificado: los 31 códigos de la BD tienen regla (0 sin traducir). |
+| **H4** | 🟠 Alto | **22 de los 31 códigos de error de negocio caían en HTTP 500 genérico.** | `core/exceptions.py` | ✅ **CORREGIDO** — `core/exceptions.py` es ahora el **único lugar** de traducción SP→HTTP: tabla `ReglaError(numero, etiqueta, excepcion)` con los **31 códigos** de `dbo.error_catalog` de esa ronda (**38** tras `V8`), resueltos primero por número ODBC y luego por etiqueta `[CODIGO]`. Verificado: los 38 códigos de la BD tienen regla (0 sin traducir). |
 | **H5** | 🟠 Alto | **Dos estados de pedido inalcanzables por API** (`shipped`, `delivered`). | `pedido_schema.py:29` | ✅ **CORREGIDO** — `PedidoEstado` acepta los 8 estados de `dbo.order_status_transitions`. Verificado en runtime: `PUT /pedidos/4/estado {"status":"shipped"}` → **200**. |
 | **H6** | 🟠 Alto | **`sp_productos_actualizar` exige `@usuario_id` que el backend nunca enviaba** ⇒ `audit_log.changed_by` quedaba `NULL`. | `producto_repo.py` | ✅ **CORREGIDO** — el repositorio acepta `usuario_id`, el servicio lo propaga y el router lo obtiene del administrador autenticado (`routers/producto.py`). |
 | **H7** | 🟡 Medio | **La función completa de preventas no tenía endpoint** (6 SP canónicos huérfanos). | `sp_preventas_*` | ✅ **CORREGIDO** — nuevo módulo `preventa` (repositorio, servicio, schemas, router) con 6 endpoints que reutilizan los SP existentes. **No hizo falta ninguna migración adicional.** |
 | **H8** | 🟡 Medio | **No existía flujo de devoluciones post-entrega:** `refunded` no reintegraba el stock ni registraba movimiento de inventario. | `V3__procedures.sql:2452-2563` | ✅ **CORREGIDO** — `V3__procedures.sql` reescribe `sp_pedidos_cambiar_estado` para reintegrar existencias al pasar a `refunded`, con el patrón `@devoluciones` de `sp_pedidos_cancelar` y protección `NOT EXISTS` sobre `audit_inventory` (`action='add', reason='return'`). Verificado en runtime: el stock de Scrabble pasó de 58 a 61 y quedó el movimiento `add`/`return`; una segunda llamada **no** reintegra de nuevo. |
-| **H9** | 🟡 Medio | **39 objetos de BD sin endpoint** (28 SP alias/administrativos, 7 vistas, 4 triggers). | §4 | 🟡 **PARCIAL** — baja de 39 a **33**: los 6 SP de preventas tienen endpoint y `sp_Clientes_Actualizar` desapareció (colisión resuelta al consolidar las migraciones, §8.1). Quedan 22 SP alias/administrativos, 7 vistas y 4 triggers: son código muerto **por diseño** (el frontend real consume la API REST, no esos alias). |
+| **H9** | 🟡 Medio | **39 objetos de BD sin endpoint** (28 SP alias/administrativos, 7 vistas, 4 triggers). | §4 | 🟡 **PARCIAL** — baja de 39 a **27**: los 6 SP de preventas tienen endpoint (ronda anterior), `sp_Clientes_Actualizar` desapareció (colisión resuelta al consolidar las migraciones, §8.1) y con `V8` `sp_envios_zonas_listar`, `sp_envios_calcular_costo`, `sp_envios_actualizar_estado`, `sp_auditoria_listar`, `sp_AprobarResena` y `sp_Resenas_DescartarSpam` pasaron a tener endpoint (§8.4). Quedan 16 SP alias/administrativos, 7 vistas y 4 triggers: son código muerto **por diseño** (el frontend real consume la API REST, no esos alias). |
 | **H10** | 🟡 Medio | **Los 12 repositorios seguían con el comentario obsoleto** «procedimientos almacenados pendientes de crear… que AÚN NO EXISTEN en la base de datos». | `backend/app/repositories/*.py` | ✅ **CORREGIDO** — los 12 cabeceros se reemplazaron por el contrato real (firma de cada SP). |
 | **H11** | 🟡 Medio | **El frontend mostraba texto decorativo con nombres de SP inexistentes y con IVA**, en contradicción con la política de la BD. | `frontend/admin/html/*.html` | ✅ **CORREGIDO** — se retiraron `sp_CalcularImpuestos` y `sp_CalcularImpuestosCR` y todo el cálculo de IVA del simulador de promociones. |
+| **H12** | 🟠 Alto | **Cuatro dominios del frontend no tenían ninguna ruta**: bitácora de auditoría, moderación de reseñas, logística de envío y devoluciones post-entrega (motivo + líneas parciales). | `frontend/MAPEO.md` §6 | ✅ **CORREGIDO** — **12 rutas nuevas** (auditoría, moderación, envíos y devoluciones) sobre **13 llamadas** a la base. Los SP que ya existían (`sp_auditoria_listar`, `sp_AprobarResena`, `sp_Resenas_DescartarSpam`, `sp_envios_*`) **se reutilizan tal cual**; lo que faltaba de verdad (tablas, SP de devoluciones y el listado de reseñas para moderar) se creó en la migración **aditiva** `V8__devoluciones_y_moderacion_resenas.sql`, sin tocar `V1…V7`. Ver §3.11, §3.15–§3.17 y §8.4. |
 
 ---
 
@@ -233,7 +243,11 @@ Formato de cada fila:
 | R3 | `resena_repo.py:58` `listar_por_usuario` | `dbo.sp_resenas_listar_por_usuario` | `OK` | `@usuario_id` coincide; mismas columnas que R2; valida **OK**. | Sin `THROW`. |
 | R4 | `resena_repo.py:67` `obtener_por_id` | `dbo.sp_resenas_obtener_por_id` | `OK` | `@resena_id, @usuario_id` coinciden; mismas columnas que R2. En runtime con `(1, 2)` devolvió 0 filas (la reseña 1 pertenece a otro usuario) → el servicio responde 404. | Sin `THROW`. |
 | R5 | `resena_repo.py:78` `actualizar` | `dbo.sp_resenas_actualizar` | `CORREGIDO` | `@resena_id, @usuario_id, @puntaje, @comentario` coinciden; sin conjunto de resultados. | `50006 [PARAMETRO_INVALIDO]` → **422** (antes 500). `50007 [NO_ENCONTRADO]` → **404** (verificado). |
-| R6 | `resena_repo.py:99` `eliminar` | `dbo.sp_resenas_eliminar` | `CORREGIDO` | `@resena_id, @usuario_id` coinciden; sin conjunto de resultados. Borrado **lógico** (`is_active = 0`). | `50007 [NO_ENCONTRADO]` → **404**. `50027 [USUARIO_NO_AUTORIZADO]` → **403** (antes 500; verificado: «La reseña pertenece a otro cliente» ⇒ 403). |
+| R6 | `resena_repo.py:103` `eliminar` | `dbo.sp_resenas_eliminar` | `CORREGIDO` | `@resena_id, @usuario_id` coinciden; sin conjunto de resultados. Borrado **lógico** (`is_active = 0`). | `50007 [NO_ENCONTRADO]` → **404**. `50027 [USUARIO_NO_AUTORIZADO]` → **403** (antes 500; verificado: «La reseña pertenece a otro cliente» ⇒ 403). |
+| R7 | `resena_repo.py:113` `listar_todas` | `dbo.sp_resenas_listar_todas` | `NUEVO` | `@estado, @puntaje, @producto_id, @offset, @limit` coinciden. SP **nuevo en V8**. Columnas `id, product_id, product_name, user_id, user_name, score, content, status, is_active, created_at, updated_at` → `ResenaModeracionRespuesta` valida **OK**. El estado se deriva de `reviews.is_active` (`aprobada` / `descartada`). | `50006 [PARAMETRO_INVALIDO]` (límite, estado o puntuación inválidos) → **422**. |
+| R8 | `resena_repo.py:137` `obtener_moderacion` | `dbo.sp_resenas_obtener_moderacion` | `NUEVO` | `@resena_id` coincide. SP **nuevo en V8**: devuelve la reseña aunque esté descartada (a diferencia de `sp_resenas_obtener_por_id`, que filtra `is_active = 1`). Mismas columnas que R7. | Sin `THROW`; si no hay filas, el servicio responde **404**. |
+| R9 | `resena_repo.py:148` `aprobar` | `dbo.sp_AprobarResena` | `NUEVO` | `@resena_id, @usuario_id` coinciden. El SP **ya existía** (V3) y se redefinió en V8 (`CREATE OR ALTER`) para que avise cuando la reseña ya está aprobada; además registra la moderación en `dbo.audit_log` con `sp_auditoria_registrar`. | `50007 [NO_ENCONTRADO]` → **404**. `50032 [RESENA_YA_APROBADA]` → **409** `ModeracionInvalidaError`. |
+| R10 | `resena_repo.py:158` `descartar_spam` | `dbo.sp_Resenas_DescartarSpam` | `NUEVO` | `@resena_id, @usuario_id` coinciden. Igual que R9: el SP **ya existía** (V3), se redefinió en V8 para avisar cuando la reseña ya está descartada y para dejar rastro en `dbo.audit_log`. Borrado **lógico** (`is_active = 0`). | `50007 [NO_ENCONTRADO]` → **404**. `50033 [RESENA_YA_DESCARTADA]` → **409** `ModeracionInvalidaError`. |
 
 ### 3.12 Preventas — `backend/app/repositories/preventa_repo.py` *(nuevo)*
 
@@ -265,19 +279,47 @@ Los routers de reporte no declaran `response_model`, así que no hay validación
 | RE9 | `reporte_repo.py:137` `r9_comparacion_temporal` | `dbo.sp_reporte_r9_comparacion_temporal` | `CORREGIDO` | `@anio` coincide. Columnas `anio, mes, ventas, variacion_absoluta, variacion_porcentual`. | `50006` → **422** (antes 500). |
 | RE10 | `reporte_repo.py:147` `r10_resumen_pedidos` | `dbo.sp_reporte_r10_resumen_pedidos` | `OK` | `@desde, @hasta, @estado, @cliente_id` coinciden. Columnas `pedido_id, cliente_id, cliente_nombre, estado, numero_lineas, total, fecha`. | Sin `THROW`. |
 
-### 3.14 Resumen de estados por llamada
+### 3.14 Auditoría — `backend/app/repositories/auditoria_repo.py` *(nuevo)*
+
+| # | Backend | Objeto de BD | Estado | Detalle | Errores (SP → backend) |
+|---|---|---|---|---|---|
+| AU1 | `auditoria_repo.py:22` `listar` | `dbo.sp_auditoria_listar` | `NUEVO` | `@entidad, @entidad_id, @desde, @hasta, @offset, @limit` coinciden. El SP **ya existía** (V3) y se reutiliza tal cual: no se modificó. Columnas `id, entity_name, entity_id, field_name, old_value, new_value, changed_by, changed_at` → `AuditoriaRespuesta` valida **OK**. | `50006 [PARAMETRO_INVALIDO]` (`@limit` fuera de 1..500) → **422**. |
+
+### 3.15 Envíos — `backend/app/repositories/envio_repo.py` *(nuevo)*
+
+| # | Backend | Objeto de BD | Estado | Detalle | Errores (SP → backend) |
+|---|---|---|---|---|---|
+| E1 | `envio_repo.py:23` `listar_zonas` | `dbo.sp_envios_zonas_listar` | `NUEVO` | Sin parámetros. El SP **ya existía** (V3) y se reutiliza tal cual. Columnas `id, name, province, city, cost, is_active` → `ZonaEnvioRespuesta` valida **OK**. | Sin `THROW`. |
+| E2 | `envio_repo.py:28` `calcular_costo` | `dbo.sp_envios_calcular_costo` | `NUEVO` | `@provincia, @ciudad` + `@costo OUTPUT` coinciden. El SP **ya existía** (V3) y se reutiliza tal cual; el `OUTPUT` se lee con el patrón `DECLARE @__out_0 … ; SELECT @__out_0 AS costo`. La respuesta arma `provincia`, `ciudad` y `costo` (colones enteros). | `50023 [ENVIO_SIN_ZONA]` → **409** `EnvioSinZonaError`. |
+| E3 | `envio_repo.py:44` `actualizar_estado` | `dbo.sp_envios_actualizar_estado` | `NUEVO` | `@envio_id, @estado` coinciden. El SP **ya existía** (V3) y se reutiliza tal cual. Los seis estados (`pending`, `preparing`, `shipped`, `delivered`, `failed`, `returned`) son los del `CHECK` de `dbo.shipping`. | `50006 [PARAMETRO_INVALIDO]` → **422**. `50007 [NO_ENCONTRADO]` → **404**. |
+
+### 3.16 Devoluciones — `backend/app/repositories/devolucion_repo.py` *(nuevo)*
+
+Las cinco llamadas usan procedimientos **nuevos de V8** (`dbo.devolucion`, `dbo.devolucion_detalle`).
+El detalle de las líneas viaja como CSV `producto_id:cantidad` a la entrada y como JSON (`FOR JSON PATH`)
+a la salida; el backend lo materializa con `materializar_devolucion` (`app/database/transformadores.py`).
+
+| # | Backend | Objeto de BD | Estado | Detalle | Errores (SP → backend) |
+|---|---|---|---|---|---|
+| D1 | `devolucion_repo.py:32` `solicitar` | `dbo.sp_devoluciones_solicitar` | `NUEVO` | `@pedido_id, @usuario_id, @motivo, @detalle` + `@devolucion_id OUTPUT` coinciden. El SP valida que el pedido sea del cliente, que esté `delivered`/`completed`, que el motivo no esté vacío y que cada línea corresponda al pedido con cantidad ≤ comprado y ≤ ya devuelto. | `50007 [NO_ENCONTRADO]` → **404**; `50027 [USUARIO_NO_AUTORIZADO]` → **403**; `50034 [DEVOLUCION_PEDIDO_INVALIDO]` → **409**; `50035 [DEVOLUCION_LINEA_INVALIDA]` → **422**; `50036 [DEVOLUCION_CANTIDAD_EXCEDIDA]` → **409**; `50006 [PARAMETRO_INVALIDO]` → **422**. |
+| D2 | `devolucion_repo.py:58` `obtener_por_id` | `dbo.sp_devoluciones_obtener_por_id` | `NUEVO` | `@devolucion_id, @usuario_id=NULL` coinciden. Columnas `id, order_id, user_id, user_name, reason, status, requested_at, resolved_at, resolved_by, total_amount, detail (JSON)` → `DevolucionRespuesta` valida **OK** tras materializar `detail`. Con `@usuario_id` (cliente) solo devuelve las suyas: si no hay filas, el servicio responde **404**. | Sin `THROW`. |
+| D3 | `devolucion_repo.py:74` `listar_propias` | `dbo.sp_devoluciones_listar_propias` | `NUEVO` | `@usuario_id, @estado, @offset, @limit` coinciden; mismas columnas que D2. | `50006 [PARAMETRO_INVALIDO]` (`@limit`) → **422**; `50038 [DEVOLUCION_ESTADO_INVALIDO]` → **409**. |
+| D4 | `devolucion_repo.py:96` `listar_todas` | `dbo.sp_devoluciones_listar_todas` | `NUEVO` | `@estado, @pedido_id, @usuario_id, @desde, @hasta, @offset, @limit` coinciden; mismas columnas que D2. Es el listado administrativo con filtros y paginación. | `50006 [PARAMETRO_INVALIDO]` (`@limit`) → **422**; `50038 [DEVOLUCION_ESTADO_INVALIDO]` → **409**. |
+| D5 | `devolucion_repo.py:124` `resolver` | `dbo.sp_devoluciones_resolver` | `NUEVO` | `@devolucion_id, @estado, @usuario_id` coinciden. Al resolver `aprobada` o `completada` se reintegra al inventario **solo las líneas devueltas**, una sola vez, con el patrón `NOT EXISTS` sobre `dbo.audit_inventory` (`action='add'`, `reason='return'`, `order_id` del pedido). `rechazada` no mueve existencias. | `50007 [NO_ENCONTRADO]` → **404**; `50037 [DEVOLUCION_YA_RESUELTA]` → **409**; `50038 [DEVOLUCION_ESTADO_INVALIDO]` → **409**. |
+
+### 3.17 Resumen de estados por llamada
 
 | Estado | Nº de llamadas | Filas |
 |---|---|---|
 | `OK` | **33** | U3, U8, U10 · CL2, CL4 · M3, M5 · C3, C5 · P8, P9, P10 · D2, D3 · CA4, CA5, CA6, CA7 · PE2 · I3, I4, I6 · PR3, PR5, PR7 · R2, R3, R4 · RE1, RE2, RE6, RE8, RE10 |
 | `CORREGIDO` | **49** | U1, U2, U4, U5, U6, U7, U9 · CL1, CL3 · M1, M2, M4 · C1, C2, C4 · P1, P2, P3, P4, P5, P6, P7, P11 · D1, D4, D5 · CA1, CA2, CA3 · PE1, PE3, PE4, PE5, PE6 · I1, I2, I5 · PR1, PR2, PR4, PR6 · R1, R5, R6 · RE3, RE4, RE5, RE7, RE9 |
-| `NUEVO` | **6** | PV1, PV2, PV3, PV4, PV5, PV6 |
+| `NUEVO` | **19** | PV1…PV6 · R7, R8, R9, R10 · AU1 · E1, E2, E3 · D1…D5 |
 | `COLUMNAS DISTINTAS` | **0** | — |
 | `ERRORES DISTINTOS` | **0** | — |
 | `PARÁMETROS DISTINTOS` | **0** | — |
 | `NO EXISTE` | **0** | — |
 
-**Total: 33 + 49 + 6 = 88 llamadas.** Ningún procedimiento invocado por el backend falta en la base de datos:
+**Total: 33 + 49 + 19 = 101 llamadas.** Ningún procedimiento invocado por el backend falta en la base de datos:
 el inventario de objetos es completo. **No queda ninguna diferencia de firma, de columnas ni de
 traducción de errores.**
 
@@ -285,7 +327,7 @@ traducción de errores.**
 
 ## 4. Objetos de la base de datos sin endpoint
 
-### 4.1 Procedimientos de alias (nombres citados por el frontend) — 16 nombres
+### 4.1 Procedimientos de alias (nombres citados por el frontend) — 14 nombres
 
 Existe un objeto en la BD cuyo nombre **solo** aparece en texto decorativo del frontend (toasts y etiquetas HTML);
 el frontend real consume la API REST, por lo que estos alias son **código muerto desde el punto de vista del backend**.
@@ -293,6 +335,9 @@ el frontend real consume la API REST, por lo que estos alias son **código muert
 > `sp_Clientes_Actualizar` **ya no aparece en esta tabla**: la consolidación de las migraciones lo
 > eliminó (`V3__procedures.sql`). Bajo la collation `CI_AS` era *el mismo objeto* que
 > `sp_clientes_actualizar` (H2), así que no puede coexistir con él.
+
+> `sp_AprobarResena` y `sp_Resenas_DescartarSpam` **también ya no aparecen**: tienen endpoint
+> (`PUT /resenas/admin/{id}/aprobar` y `PUT /resenas/admin/{id}/descartar`, §3.11 R9–R10).
 
 | Objeto de BD | Parámetros | Qué delega | Estado |
 |---|---|---|---|
@@ -309,23 +354,21 @@ el frontend real consume la API REST, por lo que estos alias son **código muert
 | `sp_ConsultarCatalogoProductos` | `@busqueda, @marca_id, @categoria_id, @precio_min, @precio_max, @orden, @offset, @limit` | `sp_productos_catalogo` | Sin endpoint |
 | `sp_Promociones_CrearOModificar` | `@promocion_id, @categoria_id, @nombre, @descripcion, @descuento, @fecha_inicio, @fecha_fin, @resultado_promocion_id OUT` | `sp_promociones_crear` / `sp_promociones_actualizar` | Sin endpoint |
 | `sp_Inventario_RegistrarMovimiento` | `@producto_id, @bodega_id, @cantidad, @accion, @motivo, @usuario_id, @movimiento_id OUT` | `sp_inventario_registrar_movimiento` | Sin endpoint |
-| `sp_AprobarResena` | `@resena_id, @usuario_id` | reactiva `dbo.reviews` (`is_active = 1`) | Sin endpoint |
-| `sp_Resenas_DescartarSpam` | `@resena_id, @usuario_id` | `dbo.reviews` (`is_active = 0`) | Sin endpoint |
 | `sp_ValidarCredencialesUsuario` | `@email, @password_hash` | autenticación (devuelve `usuario_id, role, is_active, password_hash`) | Sin endpoint |
 
-### 4.2 Procedimientos de dominio sin endpoint — 6
+### 4.2 Procedimientos de dominio sin endpoint — 2
 
 | Objeto de BD | Parámetros | Función | Estado |
 |---|---|---|---|
 | `sp_RegistrarReservaPreventa` | `@usuario_id, @producto_id, @canal_preferido, @correo, @telefono, @suscripcion_id OUT` | Alias de `sp_preventas_suscribir` | Sin endpoint (alias) |
-| `sp_envios_calcular_costo` | `@provincia, @ciudad, @costo OUT` | Costo de envío por zona | Sin endpoint |
-| `sp_envios_zonas_listar` | — | Listar zonas de envío | Sin endpoint |
-| `sp_envios_actualizar_estado` | `@envio_id, @estado` | Cambiar estado del envío | Sin endpoint |
-| `sp_auditoria_listar` | `@entidad, @entidad_id, @desde, @hasta, @offset, @limit` | Consultar `dbo.audit_log` | Sin endpoint |
-| `sp_auditoria_registrar` | `@entidad, @entidad_id, @campo, @valor_anterior, @valor_nuevo, @usuario_id` | Registrar un cambio en la auditoría | Sin endpoint |
+| `sp_auditoria_registrar` | `@entidad, @entidad_id, @campo, @valor_anterior, @valor_nuevo, @usuario_id` | Registrar un cambio en la auditoría | Sin endpoint (lo usan internamente `sp_AprobarResena` y `sp_Resenas_DescartarSpam`) |
 
 > Los **6 SP de preventas** (`sp_preventas_suscribir`, `_listar_por_usuario`, `_listar_por_producto`,
 > `_pendientes`, `_notificar`, `_cancelar`) **ya tienen endpoint** (§3.12) y salieron de esta tabla.
+>
+> Los **3 SP de envíos** (`sp_envios_zonas_listar`, `sp_envios_calcular_costo`,
+> `sp_envios_actualizar_estado`) y **`sp_auditoria_listar`** también tienen endpoint desde la
+> ampliación `V8` (§3.14–§3.15).
 
 ### 4.3 Vistas — 7
 
@@ -361,7 +404,7 @@ Actúan de forma implícita sobre DML; no tienen endpoint por diseño, pero **s�
 |---|---|---|
 | `GET /health_router/health` | `backend/app/routers/health.py` | **Único endpoint sin acceso a la BD**, por diseño: devuelve `{"status": "ok", "service": "ludikard-backend"}` y es el health check que usa `deploy.sh`. |
 
-**No hay ningún otro endpoint sin objeto de BD.** Las 91 rutas restantes invocan uno de los 88 procedimientos
+**No hay ningún otro endpoint sin objeto de BD.** Las 103 rutas restantes invocan uno de los 101 procedimientos
 (listados en §3). Los procedimientos que **atacan más de una ruta** son:
 
 | SP | Rutas que lo invocan |
@@ -372,9 +415,14 @@ Actúan de forma implícita sobre DML; no tienen endpoint por diseño, pero **s�
 | `sp_usuarios_obtener_por_id` | `GET /usuarios/{usuario_id}` y `GET /usuarios/perfil` (y la relectura posterior a registrar / actualizar / cambiar rol / cambiar estado) |
 | `sp_usuarios_obtener_por_email` | `POST /usuarios/login` y `POST /usuarios/perfil/password` (el segundo lo usa para leer el hash) |
 | `sp_preventas_listar_por_usuario` | `GET /preventas/mias` y la relectura posterior a `POST /preventas` |
+| `sp_devoluciones_obtener_por_id` | `POST /devoluciones`, `GET /devoluciones/{id}` y `PUT /devoluciones/admin/{id}/resolver` (el servicio relee la devolución tras cada mutación) |
+| `sp_resenas_obtener_moderacion` | `PUT /resenas/admin/{id}/aprobar` y `PUT /resenas/admin/{id}/descartar` (el servicio relee la reseña moderada) |
 
-Los 88 procedimientos se consumen desde **14 repositorios**; el resto de las rutas llama a un SP
+Los 101 procedimientos se consumen desde **17 repositorios**; el resto de las rutas llama a un SP
 a través del servicio correspondiente sin reutilizar el procedimiento de otra ruta.
+
+> Nota: los 10 procedimientos de reportes (`sp_reporte_r1…r10`) se invocan **por nombre** (el helper
+> `_ejecutar` de `reporte_repo.py`), por eso el recuento de llamadas literales es 91 y no 101.
 
 ---
 
@@ -451,7 +499,7 @@ puede invocarlo porque el SP no valida el hash (solo lo compara por igualdad).
 
 **Veredicto:** contrato de IVA coherente entre backend, BD y frontend.
 
-### 6.4 Devoluciones — ✅ corregido (con una limitación conocida)
+### 6.4 Devoluciones — ✅ completas (V8)
 
 | Pieza | Existe | Observación |
 |---|---|---|
@@ -460,12 +508,14 @@ puede invocarlo porque el SP no valida el hash (solo lo compara por igualdad).
 | Transiciones `delivered→refunded` y `completed→refunded` | ✅ | `dbo.order_status_transitions` (filas 9 y 10). |
 | `sp_pedidos_cancelar` reintegra stock | ✅ | Usa la tabla temporal `@devoluciones`; **reintegra una sola vez** (2.ª vez ⇒ `50005 [CANCELACION_YA_APLICADA]`). |
 | `sp_pedidos_cambiar_estado` a `refunded` | ✅ | **Corregido en `V3__procedures.sql`**: ahora reintegra el stock y registra el movimiento `add`/`return` en `audit_inventory`, con la misma protección de una sola vez que usa la cancelación. |
-| Flujo de devolución post-entrega (motivo, notas, reingreso de producto, reembolso) | ❌ | **No existe ningún SP ni endpoint** de devolución: no hay registro de qué producto se devuelve ni en qué cantidad. La devolución devuelve **el pedido completo**, no líneas parciales. |
-| Endpoint de devolución | ✅ | `PUT /pedidos/{id}/estado` con `status = "refunded"` (el enum ya incluye los 8 estados). |
+| Tablas `dbo.devolucion` y `dbo.devolucion_detalle` | ✅ **(V8)** | Motivo, líneas, estado (`solicitada`/`aprobada`/`rechazada`/`completada`), fechas y responsable; FK, CHECK e índices. |
+| Flujo de devolución post-entrega (motivo, notas, reingreso de producto, reembolso) | ✅ **(V8)** | `sp_devoluciones_solicitar` valida el pedido, el estado (`delivered`/`completed`), las líneas y las cantidades; `sp_devoluciones_resolver` aprueba, rechaza o completa y **reintegra solo las líneas devueltas, una sola vez**. |
+| Endpoints de devolución | ✅ **(V8)** | Cliente: `POST /devoluciones`, `GET /devoluciones`, `GET /devoluciones/{id}`. Admin: `GET /devoluciones/admin/listar`, `PUT /devoluciones/admin/{id}/resolver`. |
+| Endpoint de reembolso del pedido | ✅ | `PUT /pedidos/{id}/estado` con `status = "refunded"` (el enum ya incluye los 8 estados). **Sigue siendo la vía del reembolso económico**: la resolución de la devolución no cambia el estado del pedido. |
 | `sp_RevertirReservaStock` | ⚠️ | Existe pero está sin endpoint y delega en `sp_pedidos_cancelar` (cancelación, no devolución). |
 
-**Veredicto:** la devolución ya es funcional (reintegra stock y deja rastro auditable). La limitación
-restante es que **no admite devoluciones parciales**: se reingresa el pedido completo.
+**Veredicto:** la devolución ya es funcional **y parcial**: admite motivo y líneas concretas, se
+modera en la administración y reintegra al inventario exactamente una vez.
 
 ### 6.5 Preventas — ✅ completas
 
@@ -483,9 +533,9 @@ restante es que **no admite devoluciones parciales**: se reingresa el pedido com
 
 ## 7. Errores: catálogo completo y traducción en el backend
 
-`dbo.error_catalog` tiene 31 códigos. `backend/app/core/exceptions.py` es el **único lugar** del backend
+`dbo.error_catalog` tiene **38** códigos. `backend/app/core/exceptions.py` es el **único lugar** del backend
 donde se decide la respuesta HTTP: una tabla `ReglaError(numero, etiqueta, excepcion)` —
-`CATALOGO_ERRORES` (`exceptions.py:250`) — cubre **los 31 códigos**, más 5 etiquetas heredadas que
+`CATALOGO_ERRORES` (`exceptions.py:250`) — cubre **los 38 códigos**, más 5 etiquetas heredadas que
 ningún procedimiento emite.
 
 La resolución (`translate_sql_error`, `exceptions.py:347`) sigue este orden:
@@ -528,9 +578,16 @@ La resolución (`translate_sql_error`, `exceptions.py:347`) sigue este orden:
 | 50029 | `PRODUCTO_NO_LANZADO` | `ProductoNoLanzadoError` | 409 |
 | 50030 | `CONTACTO_INVALIDO` | `ParametroInvalidoError` | **422** |
 | 50031 | `CAMPOS_OBLIGATORIOS` | `ParametroInvalidoError` | **422** |
+| 50032 | `RESENA_YA_APROBADA` | `ModeracionInvalidaError` | 409 |
+| 50033 | `RESENA_YA_DESCARTADA` | `ModeracionInvalidaError` | 409 |
+| 50034 | `DEVOLUCION_PEDIDO_INVALIDO` | `DevolucionInvalidaError` | 409 |
+| 50035 | `DEVOLUCION_LINEA_INVALIDA` | `DevolucionLineaInvalidaError` | **422** |
+| 50036 | `DEVOLUCION_CANTIDAD_EXCEDIDA` | `DevolucionCantidadInvalidaError` | 409 |
+| 50037 | `DEVOLUCION_YA_RESUELTA` | `DevolucionYaResueltaError` | 409 |
+| 50038 | `DEVOLUCION_ESTADO_INVALIDO` | `DevolucionInvalidaError` | 409 |
 
-**Códigos del catálogo sin traducción: 0 de 31.** Verificado por comparación directa entre
-`dbo.error_catalog` y `CATALOGO_ERRORES` (script `check_catalog.py`: 31 = 31, sin huecos ni sobrantes).
+**Códigos del catálogo sin traducción: 0 de 38.** Verificado por comparación directa entre
+`dbo.error_catalog` y `CATALOGO_ERRORES` (script `check_catalog.py`: 38 = 38, sin huecos ni sobrantes).
 
 **Etiquetas heredadas que el backend reconoce pero ningún SP emite (5):** `SIN_EXISTENCIAS`,
 `ESTADO_INVALIDO`, `PEDIDO_NO_CANCELABLE`, `YA_EXISTE`, `NO_ENCONTRADA`.
@@ -587,7 +644,7 @@ los 4 hashes de triggers) es **idéntico**.
 
 | Archivo | Cambio | Hallazgo |
 |---|---|---|
-| `app/core/exceptions.py` | Catálogo único `ReglaError` con los 31 códigos; `translate_sql_error` por número y por etiqueta; `BusinessRuleError` a 409; nuevas excepciones (`ParametroInvalidoError` 422, `CarritoVacioError`, `ProductoInactivoError`, `DireccionInvalidaError` 404, `ResenaSinCompraError`, `MovimientoInvalidoError`, `EnvioSinZonaError`, `PromocionInvalidaError`, `OperacionNoPermitidaError` 405, …). | H4 |
+| `app/core/exceptions.py` | Catálogo único `ReglaError` con los 31 códigos de esa ronda (**38** tras `V8`, §8.4); `translate_sql_error` por número y por etiqueta; `BusinessRuleError` a 409; nuevas excepciones (`ParametroInvalidoError` 422, `CarritoVacioError`, `ProductoInactivoError`, `DireccionInvalidaError` 404, `ResenaSinCompraError`, `MovimientoInvalidoError`, `EnvioSinZonaError`, `PromocionInvalidaError`, `OperacionNoPermitidaError` 405, …). | H4 |
 | `app/database/transformadores.py` *(nuevo)* | `lista_json`, `objeto_json` y materializadores `materializar_producto` / `materializar_carrito` / `materializar_pedido`. | H3 |
 | `app/repositories/producto_repo.py` | Materializa las 3 columnas JSON en los 5 métodos que las devuelven; envía `@usuario_id`. | H3, H6 |
 | `app/repositories/carrito_repo.py` | Materializa `items`. | H3 |
@@ -610,6 +667,68 @@ los 4 hashes de triggers) es **idéntico**.
 | `admin/html/productos.html` | «IVA 13%» / «sp_CalcularImpuestos» → «Con impuestos incluidos» / `dbo.products.price`. |
 | `admin/html/promociones-y-cupones.html` + `admin/js/promociones-y-cupones.js` | El simulador ya **no calcula IVA**: el total es `subtotal − descuento + envío`, igual que `sp_carrito_obtener`. |
 | `admin/html/clientes.html` | La etiqueta del botón dice `sp_clientes_actualizar` (el alias `sp_Clientes_Actualizar` ya no existe: colisionaba con el procedimiento canónico bajo la collation `CI_AS`). |
+
+### 8.4 Ampliación `V8` — auditoría, moderación, envíos y devoluciones (2026-12-03)
+
+Los cuatro dominios que el frontend tenía como **faltantes** (§6, H12) se cerraron con **12 rutas
+nuevas** sobre **13 llamadas** a la base. El principio se mantuvo: **la base es la fuente de verdad**
+y los cambios del esquema van en una **migración nueva y aditiva**, sin editar `V1…V7`.
+
+#### Migración `V8__devoluciones_y_moderacion_resenas.sql`
+
+| Objeto | Tipo | Qué aporta |
+|---|---|---|
+| `dbo.error_catalog` | 7 filas | `50032 RESENA_YA_APROBADA`, `50033 RESENA_YA_DESCARTADA`, `50034 DEVOLUCION_PEDIDO_INVALIDO`, `50035 DEVOLUCION_LINEA_INVALIDA`, `50036 DEVOLUCION_CANTIDAD_EXCEDIDA`, `50037 DEVOLUCION_YA_RESUELTA`, `50038 DEVOLUCION_ESTADO_INVALIDO` (el catálogo pasa de 31 a **38** códigos). |
+| `dbo.devolucion` | tabla | `id`, `pedido_id`, `usuario_id`, `motivo`, `estado` (`solicitada`/`aprobada`/`rechazada`/`completada`), `fecha_solicitud`, `fecha_resolucion`, `resuelto_por`, `monto_total`; FK a `dbo.[order]` y `dbo.users`, CHECK de estado y de monto no negativo, índices por pedido, usuario y estado. |
+| `dbo.devolucion_detalle` | tabla | `devolucion_id`, `producto_id`, `cantidad`, `precio_unitario`, `monto`; FK a `dbo.devolucion` y `dbo.products`, CHECK de cantidad positiva, UNIQUE `(devolucion_id, producto_id)`. |
+| `sp_resenas_listar_todas` | SP | Moderación: filtros `estado`, `puntaje`, `producto_id` + `offset`/`limit`; devuelve `status` derivado de `reviews.is_active`. |
+| `sp_resenas_obtener_moderacion` | SP | Una reseña para moderación, **incluidas las descartadas** (a diferencia de `sp_resenas_obtener_por_id`, que filtra `is_active = 1`). |
+| `sp_AprobarResena` | SP redefinido | Antes idempotente; ahora avisa `50032` si la reseña ya está aprobada y registra la moderación en `dbo.audit_log` (`sp_auditoria_registrar`, entidad `reviews`, campo `is_active`). |
+| `sp_Resenas_DescartarSpam` | SP redefinido | Igual que el anterior, con `50033` y el mismo rastro en la bitácora. |
+| `sp_devoluciones_solicitar` | SP | Valida que el pedido sea del cliente y esté `delivered`/`completed`; que el motivo no esté vacío; que cada línea corresponda al pedido y no repita producto; que la cantidad no supere lo comprado ni lo ya devuelto. Devuelve el `@devolucion_id`. |
+| `sp_devoluciones_obtener_por_id` | SP | Ficha con `detail` en JSON (`FOR JSON PATH`). Con `@usuario_id` (cliente) solo devuelve las suyas. |
+| `sp_devoluciones_listar_propias` | SP | Listado del cliente con filtro por estado y paginación. |
+| `sp_devoluciones_listar_todas` | SP | Listado administrativo con filtros `estado`, `pedido_id`, `usuario_id`, `desde`, `hasta` y paginación. |
+| `sp_devoluciones_resolver` | SP | Aprueba, rechaza o completa. Al resolver `aprobada`/`completada` reintegral al inventario **solo las líneas devueltas**, **una sola vez**, con el patrón `NOT EXISTS` sobre `dbo.audit_inventory` (`action='add'`, `reason='return'`, `order_id` del pedido) — el mismo patrón de `sp_pedidos_cambiar_estado`. |
+
+> **Por qué se redefinieron `sp_AprobarResena` y `sp_Resenas_DescartarSpam`.** Viven en `V3` y «no
+> editar `V1…V7`» impide tocarlos ahí; como el comportamiento nuevo (avisar cuando la acción ya se
+> aplicó) es **lógica de negocio**, no se puede replicar en Python. `CREATE OR ALTER` en `V8` es la
+> forma aditiva de redefinirlos.
+>
+> **Por qué el detalle entra como CSV.** El SP espera `@detalle` con el formato `producto_id:cantidad`
+> (p. ej. `14:1,21:2`) y lo parsea con `STRING_SPLIT(@detalle, ',', 1)`. A la salida la columna
+> `detail` es JSON y el backend lo materializa con `materializar_devolucion`
+> (`app/database/transformadores.py`), igual que los JSON de producto, carrito y pedido.
+
+#### Backend
+
+| Archivo | Cambio |
+|---|---|
+| `app/core/exceptions.py` | 7 reglas nuevas del catálogo (`50032…50038`) y 5 excepciones: `ModeracionInvalidaError` (409), `DevolucionInvalidaError` (409, para `50034` y `50038`), `DevolucionLineaInvalidaError` (422), `DevolucionCantidadInvalidaError` (409) y `DevolucionYaResueltaError` (409). |
+| `app/database/transformadores.py` | `materializar_devolucion`: convierte la columna `detail` (JSON en texto) en `list[dict]`. |
+| `app/routers/auditoria.py`, `app/repositories/auditoria_repo.py`, `app/services/auditoria_service.py`, `app/schemas/auditoria_schema.py` *(nuevos)* | `GET /api/v1/auditoria` (admin) sobre `sp_auditoria_listar`. |
+| `app/routers/envio.py`, `app/repositories/envio_repo.py`, `app/services/envio_service.py`, `app/schemas/envio_schema.py` *(nuevos)* | `GET /envios/zonas`, `GET /envios/costo` (cualquier autenticado) y `PUT /envios/{id}/estado` (admin) sobre los tres SP que ya existían. |
+| `app/routers/devolucion.py`, `app/repositories/devolucion_repo.py`, `app/services/devolucion_service.py`, `app/schemas/devolucion_schema.py` *(nuevos)* | Ciclo completo de devoluciones (5 rutas). |
+| `app/repositories/resena_repo.py`, `app/services/resena_service.py`, `app/schemas/resena_schema.py`, `app/routers/resena.py` | Moderación: `listar_todas`, `obtener_moderacion`, `aprobar`, `descartar_spam` + `ResenaModeracionRespuesta` y las 3 rutas de admin. |
+| `app/main.py` | Registra los routers `auditoria`, `envio` y `devolucion`. |
+
+#### Decisiones de diseño
+
+- **Nombres de API en inglés** (`order_id`, `user_id`, `reason`, `status`, `requested_at`,
+  `resolved_at`, `resolved_by`, `total_amount`, `detail[]`), siguiendo `ResenaRespuesta` y
+  `PedidoRespuesta`; las tablas y los SP nuevos usan columnas en español, como el resto del esquema.
+- **Estados de moderación derivados, no inventados**: la BD solo tiene `reviews.is_active`, así que
+  `status` es `aprobada` (1) o `descartada` (0). **No existe «pendiente»**: una reseña recién creada
+  aparece como `aprobada` en la moderación.
+- **La resolución de una devolución no cambia el estado del pedido**: el reintegro de existencias y
+  la aprobación son cosas distintas; el reembolso económico sigue en `PUT /pedidos/{id}/estado` con
+  `status="refunded"`, que se mantiene funcionando.
+- **Dinero en colones enteros** (`monto_total`, `precio_unitario`, `monto`), sin IVA (los precios ya lo
+  incluyen) y sin lógica de IVA en Python.
+- **Roles**: auditoría, moderación, listado administrativo y resolución de devoluciones →
+  `Administrador`; devoluciones del cliente → `Cliente`; consultas de zonas y costo de envío →
+  `UsuarioActual` (admin o cliente).
 
 ---
 
@@ -642,43 +761,54 @@ escrituras. `get_db` se sobrescribe con `app.dependency_overrides` para inyectar
 | `test_resena.py` | Reseñas | 6 (listar, crear, duplicada, sin compra, mis reseñas, puntaje inválido) |
 | `test_reporte.py` | Reportes | 6 (R1, R6, R3, sin rol admin, sin año, año fuera de rango) |
 | `test_preventa.py` | Preventas | 9 (mis preventas, suscribir, duplicada, producto lanzado, contacto inválido, listar por producto, listar pendientes, sin rol admin, notificar inexistente) |
+| `test_auditoria.py` *(nuevo)* | Auditoría | 5 (listar como admin, filtros, sin rol admin, sin token, límite inválido) |
+| `test_resena_admin.py` *(nuevo)* | Moderación de reseñas | 8 (listar, filtros, sin rol admin, descartar y aprobar, doble moderación 409, inexistente 404, rastro en la bitácora) |
+| `test_envio.py` *(nuevo)* | Envíos | 7 (zonas, sin token, costo, destino sin zona 409, cambiar estado, sin rol admin, inexistente 404, estado inválido 422) |
+| `test_devolucion.py` *(nuevo)* | Devoluciones | 17 (solicitar, varias líneas, listar, consultar, devolución ajena 404, listado admin, cantidad excedida 409, línea no comprada 422, pedido no entregado 409, pedido ajeno 403, **aprobación con reintegro único**, doble resolución 409, rechazo sin mover stock, resolución sin rol admin 403) |
 
-**Resultado de la última ejecución** (Docker con `LudikardDB` saludable y Flyway en V7):
+**Resultado de la última ejecución** (Docker con `LudikardDB` saludable y Flyway en V8):
 
 ```
-$ cd backend && MSSQL_HOST=127.0.0.1 python -m pytest -q
-.....................................................................    [100%]
-69 passed in 5.39s
+$ cd backend && python -m pytest -q
+........................................................................ [ 67%]
+..................................                                       [100%]
+106 passed in 17.82s
 ```
 
-Los **7 warnings** que emitía Starlette (`StarletteDeprecationWarning` por
-`status.HTTP_422_UNPROCESSABLE_ENTITY`, deprecado en Starlette 1.10.0 en favor de
-`status.HTTP_422_UNPROCESSABLE_CONTENT`) se corrigieron **en el código** (`backend/app/main.py`) y se
-quitó el filtro `ignore::DeprecationWarning` de `backend/pytest.ini`: el «0 warnings» es real, no
-silenciado.
+**0 warnings**: el filtro `ignore::DeprecationWarning` de `backend/pytest.ini` sigue eliminado, así que
+el «0 warnings» es real, no silenciado.
 
 Verificación posterior de que la base quedó intacta: 21 usuarios, 50 productos, 32 pedidos, 0 carritos,
 20 reseñas, 22 preventas, 206 movimientos — idénticos a los valores iniciales.
 
-**Smoke test HTTP** contra el backend en Docker (`:8000`):
+**Smoke test HTTP** contra el backend en Docker (`:8000`) — ampliación `V8`
+(`tools/smoke_v8.py`, que además restaura la base al terminar):
 
 | Comprobación | Resultado |
 |---|---|
 | `GET /health_router/health` | **200** `{"status":"ok","service":"ludikard-backend"}` |
 | `POST /api/v1/usuarios/login` (admin de la semilla) | **200** (token emitido) |
-| `GET /api/v1/productos` | **200**, `category_ids` ya es lista |
-| `GET /api/v1/preventas/productos/28` · `GET /api/v1/preventas/pendientes` | **200** (11 suscripciones · 5 pendientes) |
-| `PUT /api/v1/clientes/999999` | **404** `{"detail":"El cliente no existe.","code":"no_encontrado"}` |
-| `PUT /api/v1/pedidos/1/estado` con transición inválida | **409** `{"detail":"La transición de estado solicitada no está permitida.","code":"transicion_invalida"}` |
+| `GET /api/v1/auditoria` | **200** (admin) · **403** (cliente) · **401** (sin token) · **422** (`limit=0`) |
+| `GET /api/v1/resenas/admin/listar` | **200** (admin) · **403** (cliente) |
+| `PUT /api/v1/resenas/admin/{id}/descartar` | **200** · **409** la 2.ª vez (`50033`) · **403** (cliente) |
+| `PUT /api/v1/resenas/admin/{id}/aprobar` | **200** |
+| `GET /api/v1/envios/zonas` · `GET /api/v1/envios/costo` | **200** · **409** `50023` sin zona |
+| `PUT /api/v1/envios/{id}/estado` | **200** (admin) · **403** (cliente) · **404** (inexistente) |
+| `POST /api/v1/devoluciones` | **201** (cliente) · **409** `50036` cantidad excedida · **403** pedido ajeno · **403** admin |
+| `GET /api/v1/devoluciones` · `/{id}` · `/admin/listar` | **200** · **404** devolución de otro cliente · **403** (cliente en el listado admin) |
+| `PUT /api/v1/devoluciones/admin/{id}/resolver` | **200** · **409** la 2.ª vez (`50037`) · **403** (cliente) |
 
-**Reintegro único en `refunded`** (pedido 1, cliente 2, producto 11 «Scrabble» ×3, bodega 1):
+**Reintegro único al aprobar una devolución** (pedido 2, cliente 3, producto 14 «7 Wonders Duel» ×1):
 
-| Paso | Stock | `audit_inventory` |
+| Paso | Stock del producto 14 | `audit_inventory` (`add`/`return`, pedido 2) |
 |---|---|---|
-| Estado inicial | 58 | solo el `remove`/`sale` de la venta (66 → 63) |
-| 1.ª llamada `sp_pedidos_cambiar_estado(1, 'refunded', 1)` | **61** (+3) | se agrega `add`/`return` (58 → 61) |
-| 2.ª llamada (con el estado forzado de vuelta a `completed`) | **61** (sin cambio) | **ningún** movimiento nuevo |
-| Reversión de la prueba (`ROLLBACK`) | 58 | vuelve a haber 206 movimientos |
+| Estado inicial | 40 | 0 |
+| `PUT /devoluciones/admin/{id}/resolver` con `status="aprobada"` | **41** (+1) | **1** |
+| 2.ª llamada (misma devolución) | **41** (sin cambio) | **1** (ningún movimiento nuevo) |
+
+La comprobación se hizo por HTTP (`GET /api/v1/inventario/stock/14` y
+`GET /api/v1/inventario/movimientos`) **y** contra la tabla `dbo.audit_inventory`, que es la fuente de
+verdad.
 
 ---
 
@@ -686,18 +816,19 @@ Verificación posterior de que la base quedó intacta: 21 usuarios, 50 productos
 
 | Comprobación | Cómo se hizo |
 |---|---|
-| Inventario de llamadas | Parseo AST de `backend/app/{routers,services,repositories}` → 92 endpoints, 88 `call_procedure` (78 literales + 10 reportes por nombre). |
+| Inventario de llamadas | Parseo AST de `backend/app/{routers,services,repositories}` → **104 endpoints** (103 bajo `/api/v1` + `GET /health_router/health`), **101 `call_procedure`** (91 literales + 10 reportes por nombre); `tools/recuento_contrato.py`. |
 | Firma real de cada SP | `sys.procedures` + `sys.parameters` (nombre, tipo, `max_length`, `precision`, `scale`, `is_output`). |
 | Columnas reales | Ejecución real con `call_procedure` (mismo SQL estático que el backend) y captura de `cursor.description`; el DMV `sys.dm_exec_describe_first_result_set_for_object` se usó como contraste (falla con 11520/11530 en 5 SP con `SESSION_CONTEXT`, por lo que el runtime fue la fuente primaria). |
 | Validación de contrato | `model_validate` del esquema Pydantic de cada router sobre la primera fila real. |
 | Errores | Provocación deliberada (cupón inexistente, reseña de otro cliente, transición inválida, cantidad 0, duplicados, usuario inexistente) leyendo el número de error SQL y aplicando `translate_sql_error`. |
-| Cobertura del catálogo | Comparación directa `dbo.error_catalog` (31) ↔ `CATALOGO_ERRORES` (`check_catalog.py`): 31 reglas numeradas, 0 huecos, 0 sobrantes. |
+| Cobertura del catálogo | Comparación directa `dbo.error_catalog` (**38**) ↔ `CATALOGO_ERRORES` (`check_catalog.py`): 38 reglas numeradas, 0 huecos, 0 sobrantes. |
 | Aislamiento | Todo dentro de una transacción con `autocommit=False` y `ROLLBACK` final; conteos verificados idénticos a los iniciales. |
 | Colisión de nombres | `OBJECT_ID` con ambas grafías + `sys.sql_modules` + prueba de creación de un SP con y sin mayúsculas (`CI_AS` confirma que son el mismo objeto). Corregido y verificado en `V3__procedures.sql`. |
-| Regresión automatizada | `backend/tests/` con 69 pruebas que levantan la app con `TestClient` contra la BD real. |
+| Regresión automatizada | `backend/tests/` con **106 pruebas** que levantan la app con `TestClient` contra la BD real. |
 | Huella del esquema antes/después | `tools/huella_esquema.py` sobre la base antes de editar y sobre la base reconstruida desde cero; comparación línea por línea (el detalle está en §8.1). |
 
 ---
 
 *Auditoría inicial: 2026-12-02 contra la base `LudikardDB` en esquema V8. Estado tras las correcciones:
-2026-12-03, esquema V7 (migraciones consolidadas y con numeración continua `V1…V7`).*
+2026-12-03, esquema V8 (migraciones consolidadas `V1…V7` + ampliación aditiva
+`V8__devoluciones_y_moderacion_resenas.sql`).*

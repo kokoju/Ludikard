@@ -17,6 +17,10 @@ from app.database.session import call_procedure
 #   - sp_resenas_obtener_por_id: @resena_id, @usuario_id
 #   - sp_resenas_actualizar: @resena_id, @usuario_id, @puntaje, @comentario
 #   - sp_resenas_eliminar: @resena_id, @usuario_id
+#   - sp_resenas_listar_todas: @estado, @puntaje, @producto_id, @offset, @limit
+#   - sp_resenas_obtener_moderacion: @resena_id
+#   - sp_AprobarResena: @resena_id, @usuario_id
+#   - sp_Resenas_DescartarSpam: @resena_id, @usuario_id
 # ---------------------------------------------------------------------------
 
 
@@ -103,5 +107,60 @@ class ResenaRepository:
         call_procedure(
             connection,
             "sp_resenas_eliminar",
+            {"resena_id": resena_id, "usuario_id": usuario_id},
+        )
+
+    def listar_todas(
+        self,
+        connection: pyodbc.Connection,
+        *,
+        estado: str | None = None,
+        puntaje: int | None = None,
+        producto_id: int | None = None,
+        offset: int = 0,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """Todas las reseñas (moderación). Llama a `sp_resenas_listar_todas`."""
+        resultado = call_procedure(
+            connection,
+            "sp_resenas_listar_todas",
+            {
+                "estado": estado,
+                "puntaje": puntaje,
+                "producto_id": producto_id,
+                "offset": offset,
+                "limit": limit,
+            },
+        )
+        return resultado.filas
+
+    def obtener_moderacion(
+        self, connection: pyodbc.Connection, resena_id: int
+    ) -> dict[str, Any] | None:
+        """Reseña para moderación. Llama a `sp_resenas_obtener_moderacion`."""
+        resultado = call_procedure(
+            connection,
+            "sp_resenas_obtener_moderacion",
+            {"resena_id": resena_id},
+        )
+        return resultado.filas[0] if resultado.filas else None
+
+    def aprobar(
+        self, connection: pyodbc.Connection, resena_id: int, usuario_id: int
+    ) -> None:
+        """Aprueba (reactiva) una reseña. Llama a `sp_AprobarResena`."""
+        call_procedure(
+            connection,
+            "sp_AprobarResena",
+            {"resena_id": resena_id, "usuario_id": usuario_id},
+        )
+
+    def descartar_spam(
+        self, connection: pyodbc.Connection, resena_id: int, usuario_id: int
+    ) -> None:
+        """Descarta una reseña. Llama a `sp_Resenas_DescartarSpam`."""
+        call_procedure(
+            connection,
+            "sp_Resenas_DescartarSpam",
             {"resena_id": resena_id, "usuario_id": usuario_id},
         )

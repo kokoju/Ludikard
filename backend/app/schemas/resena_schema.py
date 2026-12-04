@@ -42,3 +42,15 @@ class ResenaRespuesta(BaseModel):
     content: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+
+class ResenaModeracionRespuesta(ResenaRespuesta):
+    """Reseña en la vista de moderación (administración).
+
+    El estado se deriva de `reviews.is_active`: `aprobada` (visible en la
+    tienda) o `descartada` (borrado lógico).
+    """
+
+    product_name: str | None = None
+    status: str
+    is_active: bool = True

@@ -73,3 +73,46 @@ class ResenaService:
         """Elimina una reseña propia."""
         with translating_sql_errors():
             self.repo.eliminar(connection, resena_id, usuario_id)
+
+    def listar_todas(
+        self,
+        connection: pyodbc.Connection,
+        *,
+        estado: str | None = None,
+        puntaje: int | None = None,
+        producto_id: int | None = None,
+        offset: int = 0,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """Todas las reseñas para moderar (administración)."""
+        with translating_sql_errors():
+            return self.repo.listar_todas(
+                connection,
+                estado=estado,
+                puntaje=puntaje,
+                producto_id=producto_id,
+                offset=offset,
+                limit=limit,
+            )
+
+    def aprobar(
+        self, connection: pyodbc.Connection, resena_id: int, usuario_id: int
+    ) -> dict[str, Any]:
+        """Aprueba (reactiva) una reseña."""
+        with translating_sql_errors():
+            self.repo.aprobar(connection, resena_id, usuario_id)
+            resena = self.repo.obtener_moderacion(connection, resena_id)
+        if resena is None:
+            raise NotFoundError("La reseña no existe.")
+        return resena
+
+    def descartar_spam(
+        self, connection: pyodbc.Connection, resena_id: int, usuario_id: int
+    ) -> dict[str, Any]:
+        """Descarta una reseña (borrado lógico)."""
+        with translating_sql_errors():
+            self.repo.descartar_spam(connection, resena_id, usuario_id)
+            resena = self.repo.obtener_moderacion(connection, resena_id)
+        if resena is None:
+            raise NotFoundError("La reseña no existe.")
+        return resena

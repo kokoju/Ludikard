@@ -29,10 +29,13 @@ from app.core.exceptions import (
     ValidacionNegocioError,
 )
 from app.routers import (
+    auditoria,
     carrito,
     categoria,
     cliente,
+    devolucion,
     direccion,
+    envio,
     health,
     inventario,
     marca,
@@ -80,6 +83,9 @@ app.include_router(resena.router, prefix="/api/v1")
 app.include_router(promocion.router, prefix="/api/v1")
 app.include_router(reporte.router, prefix="/api/v1")
 app.include_router(preventa.router, prefix="/api/v1")
+app.include_router(auditoria.router, prefix="/api/v1")
+app.include_router(envio.router, prefix="/api/v1")
+app.include_router(devolucion.router, prefix="/api/v1")
 
 # --- Salud (fuera del prefijo, usada por deploy.sh) -----------------------
 app.include_router(health.router)

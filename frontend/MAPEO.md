@@ -4,7 +4,7 @@ Mapeo por pantalla de los **datos quemados** y las **acciones** del frontend exp
 contra el **contrato real** del backend FastAPI.
 
 - **Fuente de verdad del contrato:** `http://localhost:8000/openapi.json` (Ludikard API v1.0.0,
-  **73 paths**, descargado el 2026-12-03) y el contrato BD↔backend en
+  **84 paths / 105 operaciones**, descargado el 2026-12-03) y el contrato BD↔backend en
   `database/AUDITORIA_CONTRATO.md` / `database/CONTRACT_PROCEDURES.md`.
 - **Fuente de verdad del frontend:** `frontend/client/html/*.html` (7 pantallas) y
   `frontend/admin/html/*.html` (11 pantallas), más su JS propio en `frontend/{client,admin}/js/`.
@@ -122,11 +122,12 @@ Todos los listados usan **offset/limit**, sin metadatos de página:
   máximo 500, salvo `sp_pedidos_listar_todos` con 100)».
 - **Listados paginados en la API:** `/categorias`, `/marcas`, `/clientes`, `/usuarios`, `/productos`,
   `/productos/admin/listar`, `/pedidos`, `/pedidos/admin/listar`, `/promociones`, `/inventario/stock`,
-  `/inventario/movimientos`, `/preventas/pendientes`.
+  `/inventario/movimientos`, `/preventas/pendientes`, `/resenas/admin/listar`, `/auditoria`,
+  `/devoluciones`, `/devoluciones/admin/listar`.
 - **Listados NO paginados (traen todo):** `/carrito`, `/direcciones`, `/resenas/mias`,
   `/resenas/producto/{id}`, `/preventas/mias`, `/preventas/productos/{id}`,
   `/promociones/cupones/listar`, `/inventario/bodegas`, `/inventario/bajo-minimo`, `/inventario/stock/{producto_id}`,
-  `/productos/destacados`, `/productos/ofertas`, y los 10 `/reportes/rN/...`.
+  `/productos/destacados`, `/productos/ofertas`, `/envios/zonas`, y los 10 `/reportes/rN/...`.
 
 > Nota: `GET /api/v1/pedidos/admin/listar` devuelve `PedidoRespuesta` (campos `id`, `user_id`, `status`,
 > `total_price`, `discount`, `created_at`, `updated_at`). El SP `sp_pedidos_listar_todos` sí calcula
@@ -171,6 +172,12 @@ Todos los listados usan **offset/limit**, sin metadatos de página:
 | Pedidos de admin | **admin** | `GET /pedidos/admin/listar`, `PUT /pedidos/{id}/estado` |
 | Pedido por id | **cualquier autenticado** | `GET /pedidos/{id}` (propio; admin puede ver cualquiera), `GET /pedidos/{id}/pdf` |
 | Reseñas | **cliente** (crear/editar/borrar la propia) · **público** (listar por producto) | `/resenas` |
+| Moderación de reseñas | **admin** | `GET /resenas/admin/listar`, `PUT /resenas/admin/{id}/aprobar`, `PUT /resenas/admin/{id}/descartar` |
+| Auditoría | **admin** | `GET /auditoria` |
+| Envíos (consulta) | **cualquier autenticado** | `GET /envios/zonas`, `GET /envios/costo` |
+| Envíos (estado) | **admin** | `PUT /envios/{id}/estado` |
+| Devoluciones del cliente | **cliente** | `POST /devoluciones`, `GET /devoluciones`, `GET /devoluciones/{id}` |
+| Devoluciones (admin) | **admin** | `GET /devoluciones/admin/listar`, `PUT /devoluciones/admin/{id}/resolver` |
 | Preventas | **cliente** (suscribir, listar mías, cancelar) · **admin** (pendientes, por producto, notificar) | `/preventas` |
 | Mantenimiento | **admin** | marcas, categorías, productos, clientes, inventario, promociones, cupones, reportes, usuarios |
 | Perfil | **cualquier autenticado** | `/usuarios/perfil`, `/usuarios/perfil/password` |
@@ -217,16 +224,17 @@ backend (`routers/usuario.py:202`), no como campo del body.
 
 ## 6. Faltantes transversales del contrato
 
-Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
+Puntos que afectan a varias pantallas. Los marcados ✅ **cubierto** quedaron
+resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 
 | Falta | Detalle | Rutas existentes más cercanas |
 |---|---|---|
-| **Auditoría / bitácora** | No existe ninguna ruta de auditoría. El SP `sp_auditoria_listar` (`@entidad`, `@entidad_id`, `@desde`, `@hasta`, `@offset`, `@limit` → `id, entity_name, entity_id, field_name, old_value, new_value, changed_by, changed_at`) **está sin endpoint**; igual que `sp_auditoria_registrar`. La tabla `audit_log` se llena por triggers (`trg_products_auditoria_precio`, `trg_order_auditoria_estado`). | ninguna |
-| **Devoluciones** | No hay endpoint de devolución, ni de motivo de devolución, ni de devolución parcial de líneas. Lo único existente es `PUT /api/v1/pedidos/{pedido_id}/estado` con `status = "refunded"` (transiciones válidas `delivered→refunded` y `completed→refunded`), que **reintegra el pedido completo al inventario una sola vez**. | `PUT /api/v1/pedidos/{id}/estado` |
-| **Moderación de reseñas** | No hay rutas de admin para reseñas: no existe listar todas, aprobar, descartar, marcar compra verificada, ocultar spoiler, destacar ni bloquear IP. `sp_AprobarResena` y `sp_Resenas_DescartarSpam` están **sin endpoint** (la BD solo tiene `reviews.is_active`, que los SP tocarían directamente). | `GET /api/v1/resenas/producto/{id}` (público), `GET /api/v1/resenas/mias`, `PUT/DELETE /api/v1/resenas/{id}` (solo propias) |
+| ~~**Auditoría / bitácora**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/auditoria` (admin) consulta `dbo.audit_log` con filtros `entidad`, `entidad_id`, `desde`, `hasta` y paginación `offset`/`limit`. Respuesta: `id`, `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at`. La tabla la siguen llenando los triggers y `sp_auditoria_registrar`. | `GET /api/v1/auditoria` |
+| ~~**Devoluciones**~~ ✅ **cubierto** | **Desde V8:** `POST /api/v1/devoluciones` (cliente) registra el motivo y las **líneas parciales** a devolver; `GET /api/v1/devoluciones` y `GET /api/v1/devoluciones/{id}` listan/consultan las propias; `GET /api/v1/devoluciones/admin/listar` y `PUT /api/v1/devoluciones/admin/{id}/resolver` son del admin. El reintegro al inventario ocurre al **aprobar** (solo las líneas devueltas, una sola vez). Sigue vigente `PUT /api/v1/pedidos/{id}/estado` con `status = "refunded"` para el reembolso económico del pedido. | `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `PUT /api/v1/pedidos/{id}/estado` |
+| ~~**Moderación de reseñas**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/resenas/admin/listar` (admin) lista **todas** las reseñas con filtros `estado` (`aprobada`/`descartada`), `puntuacion`, `producto_id` y paginación; `PUT /api/v1/resenas/admin/{id}/aprobar` y `PUT /api/v1/resenas/admin/{id}/descartar` moderan. El estado se deriva de `reviews.is_active`. | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar` |
+| ~~**Logística de envío**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/envios/zonas` lista zonas con su tarifa; `GET /api/v1/envios/costo?provincia=&ciudad=` devuelve el costo; `PUT /api/v1/envios/{id}/estado` (admin) cambia el estado del envío. **Sigue sin endpoint**: courier y número de guía. | `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `PUT /api/v1/envios/{id}/estado` |
 | **Cupones: edición, borrado y auditoría** | `POST /api/v1/promociones/cupones` crea y `GET /api/v1/promociones/cupones/listar` lista; **no hay** `PUT`/`DELETE` de cupón, ni historial de redenciones (`dbo.CuponesUsados`), ni contadores de usos, ni límite por cédula, ni compra mínima. | `POST /api/v1/promociones/cupones`, `GET /api/v1/promociones/cupones/listar` |
 | **Promociones: tipos de descuento** | `PromocionCrear` solo admite `discount` (fracción 0..1) + `category_id` + fechas. **No** hay monto fijo en CRC, ni 2x1, ni envío gratis, ni alcance por SKU, ni reglas de acumulación/VIP/exclusión TCG. | `POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar` |
-| **Logística de envío** | `sp_envios_calcular_costo`, `sp_envios_zonas_listar` y `sp_envios_actualizar_estado` están **sin endpoint**. No hay cálculo de costo por provincia, ni courier, ni número de guía. | `PedidoEnvio` sale como `shipping` dentro de `GET /api/v1/pedidos/{id}` (`shipping_cost` sí viene) |
 | **Cupos de campaña y zonas VIP** | No hay endpoints de redemption counters por cupón, ni de cupones VIP / Ludikard Club, ni de zonas de envío, ni del contador de «cupos» de las tarjetas KPI del admin de promociones. | — |
 | **Factura electrónica** | Los botones «Descargar Factura Electrónica» de `mis-pedidos.html` no tienen endpoint; lo más cercano es `GET /api/v1/pedidos/{pedido_id}/pdf`. | `GET /api/v1/pedidos/{id}/pdf` |
 | **Notificación por correo** | No hay ningún endpoint que envíe correo (ni de preventa, ni de pedido, ni de recuperación de contraseña). `POST /api/v1/preventas/{suscripcion_id}/notificar` **solo marca** la preventa como `notificado` (`fecha_notificacion`), sin enviar nada. | `POST /api/v1/preventas/{id}/notificar` |
@@ -311,7 +319,7 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | «Alta Pre-Compra en Tienda» (checkbox), «Jugadores 1-4», «45-60 min», «14+ años», «Costo Adquisición (CRC) 16500», «Punto Reorden Mínimo 3» | — | **sin endpoint**: no hay campos de ficha lúdica, de alerta pre-compra ni de punto de reorden en el producto (el `min_stock` vive en el inventario, `GET /api/v1/inventario/stock`) |
 | Asignación de categorías («Estrategia & Gestión de Recursos», «Eurogame Económico», «Familiar / Fiesta», «Deckbuilding / Cartas») | `GET /api/v1/categorias` (para el select) + `POST /api/v1/productos/{producto_id}/categorias/{categoria_id}` / `DELETE /api/v1/productos/{producto_id}/categorias/{categoria_id}` | `CategoriaRespuesta`: `id`, `name`, `is_active`, `created_at`, `updated_at` |
 | Preventas del producto (badge «Preventa», select «En Preventa Activa») | `GET /api/v1/preventas/productos/{producto_id}` (admin) · `GET /api/v1/preventas/pendientes` (admin, `producto_id`, `offset`=0, `limit`=50) | `PreventaRespuesta`: `id`, `user_id`, `product_id`, `producto_nombre`, `usuario_nombre`, `email`, `canal_preferido`, `correo`, `telefono`, `estado`, `estado_lanzamiento`, `fecha_registro`, `fecha_notificacion` |
-| «Auditoría de Cambios» | — | **sin endpoint** |
+| «Auditoría de Cambios» | `GET /api/v1/auditoria?entidad=products` (admin) | `AuditoriaRespuesta`: `id`, `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at` — el diff del precio sale de `old_value`/`new_value` |
 
 ### Acciones → endpoint
 
@@ -327,13 +335,13 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | Paginación «1 de 6», «Registros 1-5 de 58» | `GET /api/v1/productos/admin/listar?offset=&limit=` | la respuesta **no trae total** (§2) |
 | «Exportar (CSV / SQL)» | — | **sin endpoint**: solo hay exportación para R1–R10 (`GET /api/v1/reportes/{codigo}/csv`) |
 | Notificar lanzamiento de una preventa (no hay botón equivalente en la UI) | `POST /api/v1/preventas/{suscripcion_id}/notificar` | sin body → **204**; solo marca `estado="notificado"` (**no envía correo**: ver §6) |
-| «Auditoría de Cambios» | — | **sin endpoint** |
+| «Auditoría de Cambios» | `GET /api/v1/auditoria?entidad=products` (admin) | `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at` |
 
 ### Faltantes
 
 1. **«SKU»**: `ProductoRespuesta` solo tiene `gtin` (el «SKU» quemado `LDK-DUN-002` no existe como campo).
 2. **«Precio Neto» e «IVA Desglosado ₡3 095»**: no hay IVA en la BD; el «neto» se calcula en cliente (§3).
-3. **Exportación del catálogo (CSV/SQL)** y **auditoría de cambios**: sin endpoint.
+3. **Exportación del catálogo (CSV/SQL)**: sin endpoint (la auditoría de cambios sí está cubierta desde V8).
 4. **Ficha técnica lúdica** (jugadores, duración, edad) y **flag «Alerta Pre-Compra en Tienda»**: sin campos.
 5. **Existencias por fila** requieren composición de `productos/admin/listar` + `inventario/stock`.
 6. **«Punto Reorden»** en el alta del producto: `min_stock` se administra en inventario, no en el producto.
@@ -462,6 +470,8 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | «MOOV-CR-899182» (guía) / «Firma receptor OK» | — | **sin endpoint**: ni courier ni guía son campos de la API |
 | «Subtotal ₡49,823» | `GET /api/v1/pedidos/{pedido_id}` | `subtotal` |
 | «Tarifa Envío (GAM Express) ₡2,500» | idem | `shipping_cost` |
+| Tarifa por provincia/ciudad (para el select de envío del despacho) | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `cost`, `is_active` |
+| Costo de envío a un destino | `GET /api/v1/envios/costo?provincia=&ciudad=` (cualquier autenticado) | `CostoEnvioRespuesta`: `provincia`, `ciudad`, `costo` — destino sin zona ⇒ **409** `50023 [ENVIO_SIN_ZONA]` |
 | «Impuestos incluidos en el precio (sin IVA por separado) —» | — | **sin endpoint y sin campo**: la BD no tiene IVA (política de precios, §3) |
 | «Total Orden ₡52,323» | idem | `total_price` |
 | «1x ₡38,000» / «1x ₡20,800» | idem | `details[].price` (precio histórico congelado por línea) |
@@ -490,13 +500,15 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | Fila / botón `tune` (Ver y Gestionar Orden) | `GET /api/v1/pedidos/{pedido_id}` | — |
 | Botón `print` (Imprimir Guía Térmica) | `GET /api/v1/pedidos/{pedido_id}/pdf` | — (devuelve el PDF del **pedido**, no una guía courier) |
 | «Exportar Manifiesto (PDF/CSV)» | `GET /api/v1/pedidos/{pedido_id}/pdf` (solo por pedido) | **no hay endpoint de manifiesto ni de CSV de pedidos** |
-| «Auditoría (Trigger Log)» | — | **sin endpoint** (`sp_auditoria_listar` sin ruta) |
+| «Auditoría (Trigger Log)» | `GET /api/v1/auditoria` | query `entidad=`, `entidad_id=`, `desde=`, `hasta=`, `offset=`, `limit=` → `id`, `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at` |
 | «+ Registrar Pedido Manual / B2B» | — | **sin endpoint** (`POST /pedidos/confirmar` es del cliente autenticado) |
 | Select `#select-estado` (onchange `validateGuideRequirement`) | `PUT /api/v1/pedidos/{pedido_id}/estado` | `{ "status": "<pending\|confirmed\|processing\|shipped\|delivered\|completed\|cancelled\|refunded>" }` — el SP valida la transición contra `dbo.order_status_transitions`; una transición inválida → **409** |
 | Select `#select-courier` (`MOOVIN`/`CCR`/`LUDI`) | — | **sin endpoint**: `PedidoEstado` solo acepta `status` |
 | Input `#input-guia` (tracking) | — | **sin endpoint** |
 | «Guardar y Emitir Guía (COMMIT TRAN)» (`onsubmit`) | `PUT /api/v1/pedidos/{pedido_id}/estado` | `{ "status": "<estado del select>" }` |
+| Estado del envío de un pedido (columna «En Ruta» / «Entregado») | `PUT /api/v1/envios/{envio_id}/estado` (admin) | body `EnvioEstado`: `{ "status": "<pending\|preparing\|shipped\|delivered\|failed\|returned>" }` → **200** `{"id": <envio_id>, "status": "<estado>"}` — el `envio_id` sale de `GET /api/v1/pedidos/{id}` → `shipping.id` |
 | «Cancelar Pedido (sp_RevertirReservaStock)» (`confirmCancelOrder`) | `PUT /api/v1/pedidos/{pedido_id}/cancelar` **o** `PUT /api/v1/pedidos/{pedido_id}/estado` con `status="cancelled"` | `PedidoCancelar`: `{ "motivo": "..." }` — la cancelación reintegra stock **una sola vez**; la 2.ª ⇒ **409** `50005 [CANCELACION_YA_APLICADA]` |
+| Devoluciones del pedido (motivo, líneas y resolución) | `GET /api/v1/devoluciones/admin/listar?pedido_id=` (admin) · `PUT /api/v1/devoluciones/admin/{devolucion_id}/resolver` (admin) | `DevolucionRespuesta`: `id`, `order_id`, `user_id`, `user_name`, `reason`, `status`, `requested_at`, `resolved_at`, `resolved_by`, `total_amount`, `detail[]` (`product_id`, `product_name`, `quantity`, `unit_price`, `amount`). Resolver: `{ "status": "<aprobada\|rechazada\|completada>" }` |
 
 ### Faltantes
 
@@ -507,8 +519,12 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 5. **Pin Waze**: la BD solo guarda `latitude`/`longitude` decimales.
 6. **Filtro por provincia y por método de pago** en el listado de pedidos.
 7. **KPIs de despacho**: tiempo promedio, SLA, bultos, incidencias, rutas y ETAs.
-8. **Manifiesto (PDF/CSV)**, **auditoría** y **alta manual de pedido**.
-9. **Devoluciones**: la fila #5 muestra «REEMBOLSADO» con `status = cancelled`. La API no distingue *reembolsado* de *cancelado*; el estado `refunded` existe y se alcanza con `PUT /pedidos/{id}/estado` (`status="refunded"`), pero **no hay forma de registrar el motivo de la devolución ni de devolver líneas parciales** (se reingresa el pedido completo).
+8. **Manifiesto (PDF/CSV)** y **alta manual de pedido**.
+9. ~~**Devoluciones**~~ ✅ **cubierto desde V8**: la fila #5 muestra «REEMBOLSADO» con `status = cancelled`. Ahora hay motivo y **líneas parciales**:
+   `POST /api/v1/devoluciones` (cliente) → `GET /api/v1/devoluciones/admin/listar` (admin) →
+   `PUT /api/v1/devoluciones/admin/{id}/resolver` (admin). **Ojo**: el estado del pedido sigue siendo
+   `cancelled`/`refunded` según `PUT /api/v1/pedidos/{id}/estado`; la devolución **no** cambia el estado
+   del pedido (el reembolso económico se marca aparte).
 
 ---
 
@@ -644,11 +660,13 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 **Archivos:** `frontend/admin/html/resenas.html` · `frontend/admin/js/resenas.js`
 **Rol:** admin
 
-> **Veredicto: esta pantalla no tiene ninguna ruta de admin en el contrato.** El tag `Reseñas` del
-> OpenAPI expone 5 rutas y **ninguna** es de administración: la única de lectura pública es
-> `GET /api/v1/resenas/producto/{producto_id}`; `GET /api/v1/resenas/mias`, `POST /api/v1/resenas`,
-> `PUT /api/v1/resenas/{resena_id}` y `DELETE /api/v1/resenas/{resena_id}` son **del cliente y sobre
-> sus propias reseñas** (`backend/app/routers/resena.py`: `require_cliente` en las 4).
+> **Veredicto: la pantalla tiene contrato de moderación desde V8 (2026-12-03).** Antes el tag
+> `Reseñas` del OpenAPI exponía 5 rutas y **ninguna** era de administración. Ahora hay **3 rutas de
+> admin** (`GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{resena_id}/aprobar`,
+> `PUT /api/v1/resenas/admin/{resena_id}/descartar`) sobre `sp_resenas_listar_todas`,
+> `sp_resenas_obtener_moderacion`, `sp_AprobarResena` y `sp_Resenas_DescartarSpam`.
+> El estado de moderación se **deriva** de `reviews.is_active`: `1` → `aprobada`, `0` → `descartada`;
+> la BD **no** tiene estado «pendiente».
 
 ### Datos quemados → endpoint
 
@@ -667,14 +685,14 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | «Cédula 1-1920-0112», «a.monge@gamingcr.com», «ID: #USR-7721» | `GET /api/v1/clientes/{cliente_id}` (admin) | `username`, `email`, `first_name`, `last_name` — la **cédula no existe** |
 | «3 Pedidos Entregados (Historial Impecable)» | `GET /api/v1/clientes/{cliente_id}` | `total_pedidos`, `total_comprado` |
 | «Ticket Transacción: LDK-2024-8889-CR» | — | **sin endpoint**: el identificador de ticket del pedido es `payment.reference` de `GET /pedidos/{id}`, no un campo de la reseña |
-| «Pendiente de Aprobación», «Alerta Spoiler IA», «Flagged: Spam / Enlace externo», «Publicada en Tienda» | — | **sin endpoint**: la BD tiene `reviews.is_active`, pero **no se expone**; no hay estado de moderación, ni etiqueta de spoiler, ni marca de destacado |
-| KPI «Total Reseñas 482», «+12 esta semana», «94% aprobadas históricamente» | `GET /api/v1/resenas/producto/{producto_id}` por producto (agregado en cliente) | `id`, `created_at` — **no hay endpoint de conteo global** |
-| KPI «Pendientes 7», «Tiempo resp: ~18 min» | — | **sin endpoint** |
-| KPI «Rating Global 4.82 / 5.0», «455 opiniones activas en tienda» | `GET /api/v1/productos/{id}` | `calificacion_promedio` (por producto), `resenas_count` — el global hay que calcularlo |
+| «Pendiente de Aprobación», «Alerta Spoiler IA», «Flagged: Spam / Enlace externo», «Publicada en Tienda» | `GET /api/v1/resenas/admin/listar` (admin) | `ResenaModeracionRespuesta`: `id`, `product_id`, `product_name`, `user_id`, `user_name`, `score`, `content`, `status` (`aprobada`\|`descartada`), `is_active`, `created_at`, `updated_at` — **«Pendiente» y «Spoiler» no existen** en el modelo: solo `aprobada`/`descartada` |
+| KPI «Total Reseñas 482», «+12 esta semana», «94% aprobadas históricamente» | `GET /api/v1/resenas/admin/listar` (admin, con `limit`) | `id`, `created_at`, `status` — **no hay endpoint de conteo global**: el conteo es en cliente |
+| KPI «Pendientes 7», «Tiempo resp: ~18 min» | — | **sin endpoint**: no existe el estado «pendiente» ni el tiempo de respuesta |
+| KPI «Rating Global 4.82 / 5.0», «455 opiniones activas en tienda» | `GET /api/v1/resenas/admin/listar?estado=aprobada` (admin) · `GET /api/v1/productos/{id}` | `score`, `status` (agregado en cliente); por producto, `calificacion_promedio`, `resenas_count` |
 | KPI «Compra Verificada 88.5%», «FK Pedido válido: 398 / 455» | — | **sin endpoint** |
 | KPI «Alertas & Spoilers 3 reportes», «2 spoilers / 1 link spam» | — | **sin endpoint** |
-| Tabs «Pendientes 7 / Aprobadas 448 / Rechazadas / Spam 27 / Reportadas 3 / Todas 482» | — | **sin endpoint**: no hay filtro por estado de moderación |
-| Filtros «Calificación: ★1..★5», «Compra: Solo Verificada / Sin Verificar», «Editorial: Devir / Dire Wolf / Feuerland Spiele / Asmodee / KOSMOS» | — | **sin endpoint**: los filtros de moderación no existen (el `busqueda` de productos sí: `GET /productos?busqueda=`) |
+| Tabs «Pendientes 7 / Aprobadas 448 / Rechazadas / Spam 27 / Reportadas 3 / Todas 482» | `GET /api/v1/resenas/admin/listar?estado=aprobada` / `?estado=descartada` / sin `estado` | `status` — **solo hay dos estados**: «Rechazadas», «Spam», «Reportadas» y «Pendientes» colapsan en `descartada` |
+| Filtros «Calificación: ★1..★5», «Compra: Solo Verificada / Sin Verificar», «Editorial: Devir / Dire Wolf / Feuerland Spiele / Asmodee / KOSMOS» | `GET /api/v1/resenas/admin/listar?puntuacion=&producto_id=` | `score`, `product_id` — **«Compra verificada» y el filtro por editorial no existen** (la editorial se cruza con `GET /api/v1/productos/{id}` → `brand_name`) |
 | «Distribución de Calificaciones» 5★72% 4★18% 3★6% 2★2% 1★2%, «AVG: 4.82 ★» | `GET /api/v1/resenas/producto/{producto_id}` | `score` — el histograma hay que calcularlo en cliente |
 | «[POSIBLE SPOILER DETECTADO POR IA: …]», «Regla Regex 'Caja 3 / Revela que / Jefe final'», «Motivo Trigger: Detección de URL & Repetitive Bot pattern» | — | **sin endpoint**: no hay moderación automática ni NLP |
 | Botones de las tarjetas | — | ver tabla de acciones |
@@ -683,29 +701,32 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 
 | Acción (UI) | Endpoint | Body esperado |
 |---|---|---|
-| «Aprobar (COMMIT)» / «Confirmar Aprobación (EXEC sp_AprobarResena)» | — | **sin endpoint**: `sp_AprobarResena` existe en la BD (reactiva `dbo.reviews.is_active = 1`) pero **no tiene ruta**. Lo más próximo sería `DELETE /api/v1/resenas/{resena_id}`… **no**: ese solo borra la reseña propia del cliente y exige rol `client`. **Falta la ruta de moderación.** |
-| «Aprobar con etiqueta Spoiler» | — | **sin endpoint** (ni aprobar ni etiquetar) |
-| «Rechazar» / «Rechazar y Notificar por Correo al Cliente» / «Rechazar y Bloquear IP» | — | **sin endpoint**: no hay rechazo, ni motivo de rechazo persistido, ni envío de correo, ni bloqueo de IP |
-| «Descartar» (spam, «Purgar con EXEC sp_Resenas_DescartarSpam») | — | **sin endpoint**: `sp_Resenas_DescartarSpam` (desactiva `dbo.reviews`) no tiene ruta |
+| «Aprobar (COMMIT)» / «Confirmar Aprobación (EXEC sp_AprobarResena)» | `PUT /api/v1/resenas/admin/{resena_id}/aprobar` (admin) | sin body → **200** `ResenaModeracionRespuesta` con `status = "aprobada"` e `is_active = true`. Si ya estaba aprobada ⇒ **409** `50032 [RESENA_YA_APROBADA]` |
+| «Aprobar con etiqueta Spoiler» | — | **sin endpoint** (la moderación no guarda etiquetas) |
+| «Rechazar» / «Rechazar y Notificar por Correo al Cliente» / «Rechazar y Bloquear IP» | `PUT /api/v1/resenas/admin/{resena_id}/descartar` (admin) — **descartar** es el «rechazar» disponible | sin body → **200** `ResenaModeracionRespuesta` con `status = "descartada"` e `is_active = false`. Si ya estaba descartada ⇒ **409** `50033 [RESENA_YA_DESCARTADA]`. **Sin motivo persistido, sin correo y sin bloqueo de IP** |
+| «Descartar» (spam, «Purgar con EXEC sp_Resenas_DescartarSpam») | `PUT /api/v1/resenas/admin/{resena_id}/descartar` (admin) | sin body → **200** `ResenaModeracionRespuesta` |
 | «Editar / Ocultar Spoiler» | — | **sin endpoint** |
-| «Ver detalle» | `GET /api/v1/resenas/producto/{producto_id}` | — |
+| «Ver detalle» | `GET /api/v1/resenas/admin/listar?producto_id=` (admin) · `GET /api/v1/resenas/producto/{producto_id}` (público) | — |
 | «Destacar en Página de Producto (Showcase)» (checkbox) | `PUT /api/v1/productos/{producto_id}` (`is_featured` no es campo del body) | — **sin endpoint**: `ProductoActualizar` acepta `gtin`, `name`, `price`, `discount`, `description`, `brand`, `is_expansion`, `base_game_id`, `is_preorder`, `release_date` — **`is_featured` no es actualizable** (solo se lee en `ProductoDetalle`) |
 | «Marcar como Compra Verificada» (checkbox) | — | **sin endpoint**: no se puede escribir la FK a `dbo.DetallePedidos` |
 | «Advertencia de Spoiler visible en Storefront» (checkbox) | — | **sin endpoint** |
 | Selector «Motivo de Rechazo / Descarte» (5 opciones) | — | **sin endpoint**: no hay campo de motivo en el modelo de reseña |
 | «+ Configurar Reglas de Filtro» | — | **sin endpoint** |
 
-### Faltantes (todas las de esta pantalla)
+### Faltantes (los que siguen abiertos)
 
-1. **Listar reseñas para moderación** (todas, con paginación y filtros por estado/compra verificada/puntuación/editorial).
-2. **Aprobar** y **descartar/rechazar** una reseña (`sp_AprobarResena`, `sp_Resenas_DescartarSpam` sin endpoint).
-3. **Motivo de rechazo** persistido.
-4. **Compra verificada**: vincular la reseña con el pedido (`dbo.DetallePedidos`).
-5. **Spoiler**: etiqueta/ocultamiento y detección automática.
-6. **Destacar en la ficha** (`is_featured` no es escribible).
-7. **Reportes de reseñas y bloqueo de IP**.
-8. **Estadísticas de moderación**: contadores por estado, tiempos de respuesta, distribución de estrellas, % de compra verificada, alertas.
-9. **Notificación por correo** al cliente.
+> ~~**Faltantes de esta pantalla: todos**~~ → **resueltos parcialmente desde V8** (listar, aprobar y
+> descartar reseñas). Lo que sigue sin endpoint:
+
+1. **Filtro por compra verificada** y **vinculación de la reseña con el pedido** (`dbo.DetallePedidos`).
+2. **Motivo de rechazo** persistido (la moderación no guarda por qué se descartó).
+3. **Spoiler**: etiqueta/ocultamiento y detección automática.
+4. **Destacar en la ficha** (`is_featured` no es escribible).
+5. **Reportes de reseñas y bloqueo de IP**.
+6. **Estadísticas de moderación**: contadores por estado, tiempos de respuesta, distribución de estrellas, % de compra verificada, alertas.
+7. **Notificación por correo** al cliente.
+8. **Estado «pendiente»**: la BD solo tiene `is_active`, así que una reseña recién creada aparece
+   como `aprobada` en la moderación; el conteo de «Pendientes 7» no tiene backing.
 
 ---
 
@@ -775,23 +796,22 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 **Archivos:** `frontend/admin/html/auditoria.html` · **sin JS propio** (no existe `admin/js/auditoria.js`; el HTML no tiene **ni un solo `id`**, ni `onclick`, ni `onsubmit`)
 **Rol:** admin (y por naturaleza sería un rol DBA/SRE)
 
-> **Veredicto: esta pantalla no tiene ninguna ruta en el contrato.** El OpenAPI expone 73 rutas y
-> **ninguna** es de auditoría: no hay bitácora DML, ni triggers, ni estados ACID, ni hash, ni diff.
-> La BD sí tiene triggers (`trg_order_auditoria_estado`, `trg_address_delete_logico`, …) y las
-> tablas `dbo.audit_inventory`, `dbo.order_status_history`, `dbo.price_history`, pero **ninguna
-> se expone por API**.
+> **Veredicto: la pantalla tiene bitácora desde V8 (2026-12-03).** Antes el OpenAPI exponía 73 rutas y
+> **ninguna** era de auditoría. Ahora `GET /api/v1/auditoria` (admin) consulta `dbo.audit_log`
+> —la bitácora que escriben los triggers y `sp_auditoria_registrar`— con filtros y paginación.
+> **Lo que sigue sin endpoint**: estados ACID, hash, diff, SPID y árbol de triggers.
 
 ### Datos quemados → endpoint
 
 | Dato en pantalla (valor literal) | Endpoint | Campos exactos de la respuesta |
 |---|---|---|
-| Tabla de **5 filas**: `#TXN-90241` (16:13:02) `dbo.MovimientosInventario` **INSERT** «SKU: LDK-DUN-002» · «Dune Imperium Levantamiento (+8 un. B2B)» · `superuser@ludikard.cr` · «Admin Master • 190.113.88.24» · «COMMIT (0.6ms)» · `TRG_Kardex_ActualizarExistencias`; `#TXN-90240` `dbo.Pedidos` **UPDATE** «Pedido: #LDK-2024-8905» · «'Confirmado' → 'Enviado'» · `checkout.daemon` · «Worker Daemon • 10.0.4.12»; `#TXN-90239` `dbo.CuponesUsados` **ROLLBACK** «Cupón: DUNE20» · «Cliente ID: 1-1920-0112» · `storefront.api` · «ROLLBACK: Err 2627» · `UQ_Cliente_Cupon_Violation`; `#TXN-90238` `dbo.Productos` **UPDATE** «SKU: LDK-CAT-001» · «Catan: Precio ₡24,500 → ₡22,900»; `#TXN-90237` `dbo.Resenas` **INSERT** «Reseña: #REV-2024-1049» · «5★ Calificación Dune • Compra Verif.» | — | **sin endpoint**: no existe API de auditoría. Fragmentos reconstruibles: `GET /api/v1/inventario/movimientos` (movimientos), `GET /api/v1/pedidos/admin/listar` + `GET /api/v1/pedidos/{id}` (`status_history[]`: `id`, `status`, `date`, `changed_by`), `GET /api/v1/productos/{id}` (`price` actual), `GET /api/v1/promociones/cupones/listar` (`CuponRespuesta`: `id`, `code`, `discount`, `valid_until`, `created_at`, `updated_at`), `GET /api/v1/resenas/producto/{id}` (`ResenaRespuesta`: `id`, `product_id`, `user_id`, `user_name`, `score`, `content`, `created_at`, `updated_at`) |
-| KPIs «EVENTOS DML HOY 2,845», «TRIGGERS DISPARADOS 6,120», «ROLLBACKS CAPTURADOS 3», «SESIONES & USUARIOS 12 Activos», «PESO BITÁCORA CDC 142.8 MB» | — | **sin endpoint** |
-| Pestañas «Todos los Eventos 2,845» / «Inventario y Kardex 1,240» / «Pedidos y Pagos 820» / «Precios y Catálogo 415» / «Seguridad y Errores 14» | — | **sin endpoint** (conteos de auditoría) |
-| Filtros «Operación» (INSERT/UPDATE/DELETE/EXEC), «Tabla» (`dbo.MovimientosInventario`, `dbo.Pedidos`, `dbo.CuponesUsados`, `dbo.Productos`, `dbo.Resenas`), «Resultado ACID» (COMMIT/ROLLBACK/DEADLOCK 1205), «Últimas 24h», «LIVE STREAM: ON» | — | **sin endpoint**: no hay filtros ni streaming de auditoría |
+| Tabla de **5 filas**: `#TXN-90241` (16:13:02) `dbo.MovimientosInventario` **INSERT** «SKU: LDK-DUN-002» · «Dune Imperium Levantamiento (+8 un. B2B)» · `superuser@ludikard.cr` · «Admin Master • 190.113.88.24» · «COMMIT (0.6ms)» · `TRG_Kardex_ActualizarExistencias`; `#TXN-90240` `dbo.Pedidos` **UPDATE** «Pedido: #LDK-2024-8905» · «'Confirmado' → 'Enviado'» · `checkout.daemon` · «Worker Daemon • 10.0.4.12»; `#TXN-90239` `dbo.CuponesUsados` **ROLLBACK** «Cupón: DUNE20» · «Cliente ID: 1-1920-0112» · `storefront.api` · «ROLLBACK: Err 2627» · `UQ_Cliente_Cupon_Violation`; `#TXN-90238` `dbo.Productos` **UPDATE** «SKU: LDK-CAT-001» · «Catan: Precio ₡24,500 → ₡22,900»; `#TXN-90237` `dbo.Resenas` **INSERT** «Reseña: #REV-2024-1049» · «5★ Calificación Dune • Compra Verif.» | `GET /api/v1/auditoria` (admin) | `AuditoriaRespuesta`: `id`, `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at` — **cubre el diff de valor** (`old_value` → `new_value`) y la entidad; **no** cubre el id de transacción, la IP, el resultado ACID ni el trigger |
+| KPIs «EVENTOS DML HOY 2,845», «TRIGGERS DISPARADOS 6,120», «ROLLBACKS CAPTURADOS 3», «SESIONES & USUARIOS 12 Activos», «PESO BITÁCORA CDC 142.8 MB» | `GET /api/v1/auditoria?desde=&hasta=` (conteo en cliente) | `changed_at`, `changed_by` — **no hay endpoint de KPIs ni de conteos agregados** |
+| Pestañas «Todos los Eventos 2,845» / «Inventario y Kardex 1,240» / «Pedidos y Pagos 820» / «Precios y Catálogo 415» / «Seguridad y Errores 14» | `GET /api/v1/auditoria?entidad=` | `entity_name` — el nombre real de la entidad es el de la tabla (`products`, `order`, `reviews`, …), no el alias decorativo de la UI (`dbo.Productos`, `dbo.Pedidos`) |
+| Filtros «Operación» (INSERT/UPDATE/DELETE/EXEC), «Tabla» (`dbo.MovimientosInventario`, `dbo.Pedidos`, `dbo.CuponesUsados`, `dbo.Productos`, `dbo.Resenas`), «Resultado ACID» (COMMIT/ROLLBACK/DEADLOCK 1205), «Últimas 24h», «LIVE STREAM: ON» | `GET /api/v1/auditoria?entidad=&desde=&hasta=` | `entity_name`, `changed_at` — **no hay filtro por tipo de operación ni por resultado ACID**, y no hay streaming |
 | Inspector: «TRANSACCIÓN #TXN-90241», «SP Origen dbo.sp_Inventario_RegistrarMovimiento», «SPID 74 • Pool Activo #18», «XACT_STATE(): 1 (COMMITTED & CLOSED)», «Bloqueo Clustered: Keylock Exclusivo (0.4ms)», «Hash SHA-256: 0x7F8B2E…44C19A», árbol de triggers (`TRG_Kardex_ActualizarExistencias`, `TRG_Auditoria_RegistrarDML`, `TRG_Alertas_PuntoReorden») | — | **sin endpoint**: es diagnóstico del motor |
-| Marca de tiempo relativa de cada fila («Hace 2 min (16:13:02)», «Hace 6 min (16:09:15)», «Hace 14 min (16:01:40)», «Hace 28 min (15:47:11)», «Hace 45 min (15:30:05)») | — | **sin endpoint**: no hay bitácora; en los fragmentos recuperables el tiempo es `created_at` (`GET /api/v1/inventario/movimientos`) o `date` (`status_history[]`) |
-| «Paginación: Página 1 de 570 • Total 2,845 registros» | — | **sin endpoint** |
+| Marca de tiempo relativa de cada fila («Hace 2 min (16:13:02)», …) | `GET /api/v1/auditoria` | `changed_at` (el «Hace X min» se calcula en cliente) |
+| «Paginación: Página 1 de 570 • Total 2,845 registros» | `GET /api/v1/auditoria?offset=&limit=` | la respuesta **no trae total** (§2): hay que pedir `limit+1` |
 
 ### Acciones → endpoint
 
@@ -800,22 +820,25 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | «Descargar Log (CSV / SQL)» | — | **sin endpoint**: la exportación solo existe para R1–R10 (`GET /api/v1/reportes/{codigo}/csv`), no para la bitácora |
 | «Verificar Hash SHA-256» | — | **sin endpoint** |
 | «+ Configurar Evento» | — | **sin endpoint**: no hay gestión de triggers ni suscripciones |
-| Input de búsqueda («Transacción ID, GUID, Tabla, Usuario o IP») | — | **sin endpoint** |
-| 3 selects (Operación / Tabla / Resultado ACID) | — | **sin endpoint** |
+| Input de búsqueda («Transacción ID, GUID, Tabla, Usuario o IP») | `GET /api/v1/auditoria?entidad=&entidad_id=` | — (la IP y el GUID no existen) |
+| 3 selects (Operación / Tabla / Resultado ACID) | `GET /api/v1/auditoria?entidad=&desde=&hasta=` | — (solo «Tabla» y el rango de fechas tienen backing) |
 | «Últimas 24h» | — | **sin endpoint** |
 | «Inspeccionar Diff» (×3), «Inspeccionar Error», «Inspeccionando» | — | **sin endpoint**: no hay diff JSON ni detalle de error |
 | «Exportar Evidencia Forense (JSON Firmado)» | — | **sin endpoint** |
 | «Simular Replay Transaccional (Sandbox)» | — | **sin endpoint** |
 | Paginación «Anterior / 1 / 2 / 3 / Siguiente» | — | **sin endpoint** |
 
-### Faltantes (toda la pantalla)
+### Faltantes (los que siguen abiertos)
 
-1. **Bitácora DML** (id de transacción, GUID, tabla, operación, entidad, usuario, IP, estado ACID, latencia, trigger, diff).
-2. **KPIs y conteos** de auditoría (eventos, triggers, rollbacks, sesiones, peso de la bitácora/CDC, retención).
+> ~~**Faltantes de esta pantalla: todos**~~ → **resueltos parcialmente desde V8** (la bitácora DML con
+> diff de valor). Lo que sigue sin endpoint:
+
+1. **Bitácora enriquecida**: id de transacción, GUID, IP, estado ACID, latencia y trigger que disparó.
+2. **KPIs y conteos agregados** de auditoría (eventos, triggers, rollbacks, sesiones, peso de la bitácora/CDC, retención).
 3. **Inspección del motor**: SPID, pool de conexiones, `XACT_STATE()`, tipo de bloqueo, hash SHA-256, árbol de triggers, replay/sandbox.
 4. **Descarga de log, verificación de hash, configuración de eventos, exportación forense JSON**.
-5. **Streaming** («LIVE STREAM: ON») y **filtro temporal** de auditoría.
-6. **Historial de cambios de precio**: `GET /api/v1/productos/{id}` solo da el precio actual; no hay diff.
+5. **Streaming** («LIVE STREAM: ON») y **filtro por tipo de operación** o por resultado ACID.
+6. **Historial de cambios de precio**: `GET /api/v1/productos/{id}` solo da el precio actual; el diff está en `GET /api/v1/auditoria?entidad=products`.
 7. **Redención de cupones** (`dbo.CuponesUsados`): no hay endpoint (solo el catálogo de cupones).
 8. **Cédula del cliente en la bitácora** (`1-1920-0112`): no existe ese campo.
 9. La pantalla **es 100 % estática**: sin ids ni handlers, hoy no hay nada que pueda invocarse.
@@ -1124,9 +1147,9 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 |---|---|---|
 | 2 direcciones: «Casa - San José, San Pedro (Predeterminada)» (`Condominio Los Sauces, Casa 14B`), «Oficina - Heredia, San Francisco» (`Torre Empresarial Sigma, Piso 4, Oficina 402`) | `GET /api/v1/direcciones` | `DireccionRespuesta`: `id`, `user_id`, `province`, `city`, `zip_code`, `line_1`, `line_2`, `latitude`, `longitude`, `created_at`, `updated_at` — **«predeterminada» no es un campo**: hay que deducirla (p. ej. la primera) |
 | «Postal: 11501», «San José, Montes de Oca, San Pedro» | idem | `zip_code`, `province`, `city`, `line_1` |
-| «Cobertura GAM Inmediata (Correos de CR)», «24 a 48 hrs» | — | **sin endpoint**: no hay zonas ni tiempos de entrega |
+| «Cobertura GAM Inmediata (Correos de CR)», «24 a 48 hrs» | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `cost`, `is_active` — **el tiempo de entrega («24 a 48 hrs») no existe** |
 | 3 artículos (`Ark Nova: Edición Fauna` `Stock: 8 disp.` `₡45 900`; `Isla de Monstruos` `Stock: 4 disp.` `₡20 800`; `Duelo de Tabernas` `¡Solo 1 unidad!` `₡18 500`) | `GET /api/v1/carrito` + `GET /api/v1/productos/{product_id}` | `items[].product_name`, `items[].quantity`, `items[].current_price`; `stock_total` |
-| «Subtotal Artículos (3) ₡85 200», «Descuentos Aplicados −₡11 640», «Envío GAM (Correos de CR) ₡0 (Gratis)», «Total Final a Pagar ₡78 760» | `GET /api/v1/carrito` | `subtotal`, `discount_amount`, `shipping_cost`, `total` |
+| «Subtotal Artículos (3) ₡85 200», «Descuentos Aplicados −₡11 640», «Envío GAM (Correos de CR) ₡0 (Gratis)», «Total Final a Pagar ₡78 760» | `GET /api/v1/carrito` | `subtotal`, `discount_amount`, `shipping_cost`, `total` — la tarifa de la zona sale de `GET /api/v1/envios/costo?provincia=&ciudad=` → `costo` |
 | «IVA Incluido (13% DGT-CR) ₡9 060» | — | **sin endpoint y sin campo** (política de la BD: sin IVA) |
 | «Visa •••• 4242», «Número Simulado Enmascarado •••• •••• •••• 4242», «Referencia de Sandbox #TX-SIM-89301-CR», «AUTH_TOKEN: OK», «MOCK_GATEWAY_V2» | — | **sin endpoint**: no hay pasarela ni tarjetas. `POST /api/v1/pedidos/confirmar` solo recibe `method` y `reference` |
 | Stepper: Paso 1 «Guardado», Paso 2 «Aprobado», Paso 3 «Activo» (`sp_ConfirmarPedido`) | idem | `method`, `reference`, `status` del `PedidoPago` (`id`, `method`, `amount`, `reference`, `status`, `created_at`) |
@@ -1140,6 +1163,7 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | Control | Endpoint | Body esperado |
 |---|---|---|
 | `#toggle-address-selector` («Cambiar dirección») | `GET /api/v1/direcciones` | — |
+| Select de envío (provincia/ciudad) | `GET /api/v1/envios/zonas` + `GET /api/v1/envios/costo?provincia=&ciudad=` | — (cualquier autenticado; sin zona ⇒ **409** `50023 [ENVIO_SIN_ZONA]`) |
 | Radios `name="delivery_address"` (2) | `POST /api/v1/pedidos/confirmar` | `{ "address_id": <id del radio>, "method": <valor del enum>, "reference": <string>, "coupon_code": <string\|null> }` |
 | «+ Agregar nueva dirección de entrega» | `POST /api/v1/direcciones` | `{ "province": …, "city": …, "zip_code": …, "line_1": …, "line_2": …, "latitude": …, "longitude": … }` — **`latitude` y `longitude` son obligatorios y la UI no los captura** |
 | `#btn-primary-checkout` («Confirmar Pedido y Procesar Transacción») | `POST /api/v1/pedidos/confirmar` | idem cuerpo de arriba; **201** `PedidoDetalle` |
@@ -1156,7 +1180,8 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
    ni mapea el método de pago al enum.
 3. `POST /api/v1/direcciones` exige `latitude*` y `longitude*`: la UI **no captura coordenadas**.
 4. **Pasarela de pago**: `MOCK_GATEWAY_V2`, `AUTH_TOKEN: OK`, tarjeta `4242`, referencia de sandbox → sin endpoint.
-5. **Tiempo estimado de entrega** y **cobertura «GAM Inmediata»** → sin endpoint.
+5. **Tiempo estimado de entrega** («24 a 48 hrs») → sin endpoint; las **zonas y su tarifa** sí están
+   cubiertas desde V8 (`GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`).
 6. **La aritmética no cuadra**: `85 200 − 11 640 + 9 060 = 82 620 ≠ 78 760`.
 7. **Conflictos de stock entre pantallas**: «Stock: 4 disp.» (checkout) vs «En Stock: 14 unidades» (detalle) vs «STOCK: 8 UNID.» (cross-sell); «¡Solo 1 unidad!» vs «¡Solo 2 disponibles!».
 8. **Formato de id de pedido incompatible**: el modal muestra `#LK-2024-9102` y mis-pedidos `#LDK-2024-XXXX`, pero el API devuelve un `id` numérico.
@@ -1179,6 +1204,8 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | «Subtotal Neto ₡44 070,80», «IVA 13% (Ley 9635) ₡5 729,20», «Envío Especial GAM GRATIS», «Total Facturado ₡49 800», «2 renglones registrados» | idem | `subtotal`, `discount_amount`, `shipping_cost`, `total_price` — **el IVA no existe** en el contrato y los valores **tienen decimales**, lo que contradice la política de colones sin céntimos (§3) |
 | «Carlos Mora Valverde», «ID: #40219», «RUT / Céd: 1-1492-0382», «Consumidor Frecuente», «Facturación: DGT Electrónica Activa» | `GET /api/v1/usuarios/perfil` | `id`, `username`, `first_name`, `last_name`, `email`, `phone_number`, `role`, `is_active`, `joined_at`, `last_login` — **cédula/RUT, segmentación y facturación no existen** |
 | «Regla de Negocio de Cancelación (RN-LDK-08)»: cancelable en Pendiente/Confirmado/En preparación | `PUT /api/v1/pedidos/{pedido_id}/cancelar` | el SP valida la transición; una cancelación no permitida ⇒ **409** `50005 [CANCELACION_YA_APLICADA]` / `50003 [TRANSICION_INVALIDA]` |
+| Botón «Solicitar devolución» de un pedido `delivered`/`completed` | `POST /api/v1/devoluciones` (cliente) | body `DevolucionSolicitar`: `{ "order_id": <id>, "reason": "<motivo, 3-500 caracteres>", "detail": [ { "product_id": <id>, "quantity": <n> } ] }` → **201** `DevolucionRespuesta`: `id`, `order_id`, `user_id`, `user_name`, `reason`, `status` (`solicitada`), `requested_at`, `resolved_at` (`null`), `resolved_by` (`null`), `total_amount`, `detail[]` (`product_id`, `product_name`, `quantity`, `unit_price`, `amount`) |
+| Estado de la devolución en la fila del pedido | `GET /api/v1/devoluciones?estado=` · `GET /api/v1/devoluciones/{devolucion_id}` (cliente) | `status` (`solicitada`\|`aprobada`\|`rechazada`\|`completada`), `requested_at`, `resolved_at`, `resolved_by` |
 | Modal «EXEC sp_CancelarPedidoCliente @PedidoID='LDK-2024-8902'» | idem | `PedidoCancelar`: `{ "motivo": … }` → `PedidoDetalle` — **`motivo` es opcional en el schema, pero la UI no lo pide** |
 | «Registrado mediante Transacción ACID en Servidor de San José», «Moneda Oficial Costa Rica (CRC)» | — | decorativo |
 
@@ -1194,6 +1221,8 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | 3 × botón `receipt_long` («Descargar Factura Electrónica» / «Descargar Factura») | `GET /api/v1/pedidos/{pedido_id}/pdf` | — (devuelve el PDF del pedido) |
 | `#btnOpenCancelModal` → `openCancellationModal()` | `PUT /api/v1/pedidos/{pedido_id}/cancelar` | `{ "motivo": … }` |
 | «Confirmar Anulación» → `confirmOrderCancellation()` | idem | `{ "motivo": … }` — reintegra el stock **una sola vez** |
+| «Solicitar Devolución» (pedido `delivered`/`completed`) | `POST /api/v1/devoluciones` | `{ "order_id": …, "reason": …, "detail": [ { "product_id": …, "quantity": … } ] }` — el motivo es obligatorio y las líneas deben corresponder al pedido |
+| «Ver mi devolución» | `GET /api/v1/devoluciones` · `GET /api/v1/devoluciones/{devolucion_id}` | — |
 | «Mantener Pedido», `X` del toast | — | UI |
 
 ### Faltantes
@@ -1206,9 +1235,11 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 4. El JS **no lee** `#fechaInicio`/`#fechaFin` → el filtro por fecha no aplica.
 5. `confirmOrderCancellation()` **no refresca** la fila ni los contadores: la UI queda inconsistente.
 6. **No hay estado vacío** («no tenés pedidos», «sin resultados para este filtro»).
-7. **Devoluciones**: esta pantalla es donde el cliente pediría una devolución (un pedido `delivered`/`completed`),
-   pero **no existe ninguna acción ni endpoint de devolución**; lo único disponible es que el admin ejecute
-   `PUT /api/v1/pedidos/{id}/estado` con `status="refunded"` (devolución del pedido completo, sin motivo ni líneas).
+7. ~~**Devoluciones**~~ ✅ **cubierto desde V8**: el cliente ya puede pedir una devolución con motivo y
+   líneas parciales (`POST /api/v1/devoluciones`) y consultar las suyas (`GET /api/v1/devoluciones`,
+   `GET /api/v1/devoluciones/{id}`). **La pantalla no tiene el botón**: falta cablear la UI.
+   El admin resuelve con `PUT /api/v1/devoluciones/admin/{id}/resolver` y el reembolso económico del
+   pedido se marca aparte con `PUT /api/v1/pedidos/{id}/estado` (`status="refunded"`).
 
 ---
 
@@ -1269,31 +1300,41 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 | A2 | Productos | buena | `GET/POST /api/v1/productos…`, `PUT /api/v1/productos/{id}`, `PUT /api/v1/productos/{id}/estado`, `POST/DELETE /api/v1/productos/{id}/categorias/{categoria_id}`, `POST /api/v1/productos/{id}/imagenes`, `GET /api/v1/inventario/stock` | SKU, ficha lúdica, precio neto/IVA, flag de alerta y exportación |
 | A3 | Marcas | media | `GET/POST /api/v1/marcas`, `PUT /api/v1/marcas/{id}`, `PUT /api/v1/marcas/{id}/estado` | País/sede, contacto B2B, títulos por marca, exportación y auditoría |
 | A4 | Categorías | baja | `GET/POST /api/v1/categorias`, `PUT /api/v1/categorias/{id}`, `PUT /api/v1/categorias/{id}/estado` | Código, slug, tipo, jerarquía, descripción, flags de storefront y `DELETE` |
-| A5 | Pedidos | alta | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf` | Alta manual/B2B, devoluciones y motivos de estado |
+| A5 | Pedidos | alta | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf`, `PUT /api/v1/envios/{id}/estado`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `GET /api/v1/auditoria` | Alta manual/B2B, courier y número de guía, KPIs de despacho |
 | A6 | Promociones y cupones | media | `GET/POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar`, `GET/POST /api/v1/promociones/cupones…` | Editar/desactivar cupón, redenciones, cupos, tipos de descuento y auditoría |
 | A7 | Inventario | media-alta | `GET /api/v1/inventario/stock`, `/stock/{producto_id}`, `/bodegas`, `/bajo-minimo`, `GET/POST /api/v1/inventario/movimientos` | SKU, reservado, ubicación, valuación FIFO, capacidad y exportación |
-| A8 | Reseñas | **ninguna (admin)** | — | Aprobar/descartar/listar/moderar reseñas: no existe ninguna ruta de admin |
+| A8 | Reseñas | media (API) / **nula (UI)** | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar`, `GET /api/v1/resenas/producto/{id}` | Compra verificada, motivo de rechazo, spoiler, estado «pendiente», estadísticas y bloqueo de IP |
 | A9 | Clientes | media | `GET /api/v1/clientes`, `GET/PUT /api/v1/clientes/{id}`, `PUT /api/v1/clientes/{id}/estado`, `GET/POST /api/v1/usuarios…`, `GET /api/v1/reportes/r1/top-clientes` | Cédula, loyalty/puntos, reputación, direcciones de otro cliente, exportación y auditoría |
-| A10 | Auditoría | **ninguna** | — | Toda la pantalla: no hay API de bitácora, triggers, hashes ni diffs |
+| A10 | Auditoría | baja (API) / **nula (UI)** | `GET /api/v1/auditoria` | KPIs, ACID, hash, diff avanzado, streaming, exportación forense y el HTML sin ids |
 | A11 | Reportes | parcial | `GET /api/v1/reportes/r1/top-clientes` … `GET /api/v1/reportes/r10/resumen-pedidos` (los 10), `GET /api/v1/reportes/{codigo}/csv`, `GET /api/v1/reportes/{codigo}/excel` | 4 de 10 informes sin endpoint, sin metadatos, sin PDF/XML/JSON/OData |
 | C1 | Login / Registro | alta | `POST /api/v1/usuarios/login`, `POST /api/v1/usuarios/registro` | Recuperación de contraseña, «olvidé mi contraseña» y banner de commit (bug de ids) |
 | C2 | Catálogo | media-alta | `GET /api/v1/productos`, `/destacados`, `/ofertas`, `GET /api/v1/categorias`, `/marcas`, `GET /api/v1/carrito`, `POST /api/v1/carrito/items`, `POST /api/v1/preventas` | Filtros de jugadores/tiempo/stock, conteos por faceta, logout y `data-sku`→`product_id` |
 | C3 | Detalle de producto | media-alta | `GET /api/v1/productos/{id}`, `GET /api/v1/resenas/producto/{id}`, `POST /api/v1/resenas`, `POST/PUT /api/v1/carrito/items` | Combos, specs lúdicas, histograma de estrellas, compra verificada y garantía |
 | C4 | Carrito | alta (API) / **nula (UI)** | `GET /api/v1/carrito`, `POST/PUT/DELETE /api/v1/carrito/items/{id}`, `POST/DELETE /api/v1/carrito/cupon`, `DELETE /api/v1/carrito` | La pantalla **no tiene JS**: todas las acciones son inertes; falta estado vacío |
-| C5 | Checkout | media | `GET /api/v1/carrito`, `GET/POST /api/v1/direcciones`, `POST /api/v1/pedidos/confirmar` | Pasarela de pago, `address_id`/`method`/`reference`, `latitude`/`longitude`, modal ROLLBACK inaccesible |
-| C6 | Mis pedidos | alta | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/cancelar`, `GET /api/v1/pedidos/{id}/pdf` | IVA y decimales que contradicen la BD, `motivo` de cancelación, filtros sin leer, devoluciones |
+| C5 | Checkout | media | `GET /api/v1/carrito`, `GET/POST /api/v1/direcciones`, `POST /api/v1/pedidos/confirmar`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo` | Pasarela de pago, `address_id`/`method`/`reference`, `latitude`/`longitude`, modal ROLLBACK inaccesible, tiempo de entrega |
+| C6 | Mis pedidos | alta | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/cancelar`, `GET /api/v1/pedidos/{id}/pdf`, `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`, `GET /api/v1/devoluciones/{id}` | IVA y decimales que contradicen la BD, `motivo` de cancelación, filtros sin leer, botón de devolución en la UI |
 | C7 | Mi perfil | media-alta | `GET/PUT /api/v1/usuarios/perfil`, `POST /api/v1/usuarios/perfil/password`, `GET/POST/PUT/DELETE /api/v1/direcciones` | UI de contraseña y de direcciones inerte, `latitude`/`longitude`, dirección «predeterminada» |
 
 ## 9.1 Los 5 bloqueos que más pesan
 
+> **Actualizado tras la ampliación `V8` (2026-12-03).** Los bloqueos 2, 3 y 4 ya tienen contrato;
+> lo que queda por delante es **cablear la UI**, que sigue siendo 100 % estática.
+
 1. **Las 4 pantallas admin sin JS propio** (`dashboard.html`, `productos.html`, `auditoria.html`, `reportes.html`)
    y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy 0 de las 18 pantallas hablan con el backend.
-2. **Reseñas**: la pantalla A8 entera no tiene contrato (ni listar, ni aprobar, ni descartar).
-3. **Auditoría**: la pantalla A10 entera no tiene contrato.
-4. **Devoluciones**: ningún cliente ni admin puede pedir/registrar una devolución; solo existe
-   `status="refunded"` para el pedido completo.
+   → Ahora la API **sí** ofrece bitácora (`GET /api/v1/auditoria`) para A10, pero el HTML no tiene ni un `id`.
+2. ~~**Reseñas**~~ ✅ **resuelto**: listar, aprobar y descartar reseñas ya tienen endpoint
+   (`GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar|descartar`).
+   Falta el botón y el motivo de rechazo.
+3. ~~**Auditoría**~~ ✅ **resuelto**: `GET /api/v1/auditoria` devuelve la bitácora con diff de valor.
+   Falta el render (la pantalla es estática) y las métricas ACID/hash.
+4. ~~**Devoluciones**~~ ✅ **resuelto**: cliente (`POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`,
+   `GET /api/v1/devoluciones/{id}`) y admin (`GET /api/v1/devoluciones/admin/listar`,
+   `PUT /api/v1/devoluciones/admin/{id}/resolver`). Falta el botón en «Mis pedidos».
 5. **Identificadores**: el frontend usa `data-sku`/`#LDK-2024-XXXX`/`#CLI-XXXX`/SKU `LDK-…` donde la API
    exige `product_id`, `id` y `gtin` numéricos — hay que resolver un mapa antes de conectar cualquier botón.
+6. **Envíos**: zonas, tarifa y estado ya tienen endpoint; faltan **courier y número de guía**
+   (ni el modelo ni la BD los tienen).
 
 ## 9.2 Cómo usar este documento
 
@@ -1302,4 +1343,6 @@ Estos puntos **no** tienen endpoint y se repiten en varias pantallas:
 - Si un dato no tiene fila o dice «sin endpoint», está en **Faltantes**: no existe forma de obtenerlo con la API actual.
 - Los cuerpos son los de `openapi.json`; los errores citados (`409 50021`, `50006`, etc.) son los que lanzan
   los procedimientos almacenados y están documentados en `database/AUDITORIA_CONTRATO.md`.
+- Las **12 rutas nuevas** de la ampliación `V8` (2026-12-03) y sus cuerpos exactos están en
+  `database/AUDITORIA_CONTRATO.md` §3.11, §3.14–§3.16 y §8.4.
 

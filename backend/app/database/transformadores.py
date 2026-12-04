@@ -72,3 +72,9 @@ def materializar_pedido(fila: dict[str, Any]) -> dict[str, Any]:
     fila["payment"] = objeto_json(fila.get("payment"))
     fila["status_history"] = lista_json(fila.get("status_history"))
     return fila
+
+
+def materializar_devolucion(fila: dict[str, Any]) -> dict[str, Any]:
+    """Convierte la columna `detail` (JSON) de una devolución a una lista real."""
+    fila["detail"] = lista_json(fila.get("detail"))
+    return fila

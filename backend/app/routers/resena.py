@@ -6,11 +6,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 
-from app.core.dependencies import Cliente, Conexion
+from app.core.dependencies import Administrador, Cliente, Conexion
 from app.repositories.resena_repo import ResenaRepository
 from app.schemas.resena_schema import (
     ResenaActualizar,
     ResenaCrear,
+    ResenaModeracionRespuesta,
     ResenaRespuesta,
 )
 from app.services.resena_service import ResenaService
@@ -52,6 +53,62 @@ def listar_mias(
 ) -> list[ResenaRespuesta]:
     """Devuelve las reseñas escritas por el cliente autenticado."""
     return servicio.listar_mias(connection, int(cliente["id"]))
+
+
+@router.get(
+    "/admin/listar",
+    response_model=list[ResenaModeracionRespuesta],
+    summary="Lista todas las reseñas (moderación, administración)",
+)
+def listar_resenas_admin(
+    _administrador: Administrador,
+    servicio: ServicioResena,
+    connection: Conexion,
+    estado: str | None = None,
+    puntuacion: int | None = None,
+    producto_id: int | None = None,
+    offset: int = 0,
+    limit: int = 50,
+) -> list[ResenaModeracionRespuesta]:
+    """Lista todas las reseñas con filtros de estado, puntuación y producto."""
+    return servicio.listar_todas(
+        connection,
+        estado=estado,
+        puntaje=puntuacion,
+        producto_id=producto_id,
+        offset=offset,
+        limit=limit,
+    )
+
+
+@router.put(
+    "/admin/{resena_id}/aprobar",
+    response_model=ResenaModeracionRespuesta,
+    summary="Aprueba una reseña (administración)",
+)
+def aprobar_resena(
+    resena_id: int,
+    administrador: Administrador,
+    servicio: ServicioResena,
+    connection: Conexion,
+) -> ResenaModeracionRespuesta:
+    """Aprueba (reactiva) una reseña; el SP avisa si ya estaba aprobada."""
+    return servicio.aprobar(connection, resena_id, int(administrador["id"]))
+
+
+@router.put(
+    "/admin/{resena_id}/descartar",
+    response_model=ResenaModeracionRespuesta,
+    summary="Descarta una reseña por spam (administración)",
+)
+def descartar_resena(
+    resena_id: int,
+    administrador: Administrador,
+    servicio: ServicioResena,
+    connection: Conexion,
+) -> ResenaModeracionRespuesta:
+    """Descarta (desactiva) una reseña; el SP avisa si ya estaba descartada."""
+    return servicio.descartar_spam(connection, resena_id, int(administrador["id"]))
 
 
 @router.post(

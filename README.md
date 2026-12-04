@@ -123,8 +123,10 @@ Las convenciones están en [`frontend/AGENTS.md`](frontend/AGENTS.md) y el siste
 | Inventario | `warehouses`, `stock`, `audit_inventory` |
 | Compras | `shopping_cart`, `shopping_cart_details`, `coupons`, `promotions` |
 | Pedidos | `order`, `order_details`, `order_status_history`, `shipping`, `payment` |
+| Devoluciones | `devolucion`, `devolucion_detalle` |
+| Auditoría y soporte | `audit_log`, `audit_inventory`, `shipping_zones`, `order_status_transitions`, `preventa_suscripcion`, `error_catalog` |
 
-Los cambios al esquema se agregan como archivos nuevos en `database/sql/migrations/` (`V8__descripcion.sql`, `V9__...`). No se deben editar las migraciones ya aplicadas. La serie vigente es `V1…V7`; su consolidación se hizo antes de desplegar el esquema (ver `database/AUDITORIA_CONTRATO.md` §8.1).
+Los cambios al esquema se agregan como archivos nuevos en `database/sql/migrations/` (`V9__descripcion.sql`, `V10__...`). No se deben editar las migraciones ya aplicadas. La serie vigente es `V1…V8`; su consolidación se hizo antes de desplegar el esquema (ver `database/AUDITORIA_CONTRATO.md` §8.1) y `V8__devoluciones_y_moderacion_resenas.sql` es la ampliación aditiva que agrega las devoluciones y la moderación de reseñas.
 
 ## Despliegue
 
