@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.config import get_settings
 from app.core.exceptions import (
     BusinessRuleError,
     CredencialesInvalidasError,
@@ -61,12 +62,18 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# --- CORS -------------------------------------------------------------------
+# El frontend es HTML estático servido con `python -m http.server 8080` desde
+# `frontend/`, así que el navegador lo abre en otro origen que la API. Los
+# orígenes permitidos se leen de la configuración (`CORS_ORIGINS`), con los
+# dos puertos de desarrollo local como valor por defecto.
+configuracion = get_settings()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=configuracion.cors_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
 # --- Routers del dominio bajo /api/v1 -------------------------------------

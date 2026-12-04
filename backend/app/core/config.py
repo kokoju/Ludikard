@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -48,6 +48,23 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(..., description="Clave secreta para firmar los JWT.")
     jwt_algorithm: str = Field(default="HS256", description="Algoritmo de firma JWT.")
     access_token_expire_minutes: int = Field(default=60, description="Duración del token en minutos.")
+
+    # --- CORS (frontend estático servido por `python -m http.server 8080`) ---
+    cors_origins: list[str] = Field(
+        default=["http://localhost:8080", "http://127.0.0.1:8080"],
+        description=(
+            "Orígenes permitidos por CORS. En el entorno se puede sobrescribir con "
+            "CORS_ORIGINS separados por comas."
+        ),
+    )
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _separar_cors_origins(cls, valor: object) -> object:
+        """Acepta `CORS_ORIGINS` como lista JSON o como texto separado por comas."""
+        if isinstance(valor, str):
+            return [parte.strip() for parte in valor.split(",") if parte.strip()]
+        return valor
 
     @property
     def connection_string(self) -> str:
