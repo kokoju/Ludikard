@@ -53,41 +53,11 @@
    */
   var STORAGE_KEY = 'ludikard.sesion';
 
-  /**
-   * Única lista de endpoints públicos (sin token).
-   *
-   * Contrato verificado contra `openapi.json`: son los que no declaran
-   * `security` en OpenAPI (ver `frontend/MAPEO.md` §1.3). El login y el
-   * registro están aquí, así que `api.js` nunca les manda el token.
-   *
-   * Se escriben relativos a `API_BASE`; las dos rutas fuera del prefijo
-   * (`/` y `/health_router/health`) se piden contra la raíz del servidor.
-   */
-  var ENDPOINTS_PUBLICOS = [
-    '/usuarios/login',
-    '/usuarios/registro',
-    '/productos',
-    '/productos/destacados',
-    '/productos/ofertas',
-    '/productos/{producto_id}',
-    '/categorias',
-    '/categorias/{categoria_id}',
-    '/marcas',
-    '/marcas/{marca_id}',
-    '/promociones',
-    '/promociones/{promocion_id}',
-    '/promociones/cupones/listar',
-    '/resenas/producto/{producto_id}',
-    '/',
-    '/health_router/health'
-  ];
-
   Raiz.config = {
     API_BASE: API_BASE,
     /** Raíz del servidor (sin el prefijo `/api/v1`), para las rutas públicas sueltas. */
     API_RAIZ: API_BASE.replace(/\/api\/v1$/, ''),
     RUTAS: RUTAS,
-    STORAGE_KEY: STORAGE_KEY,
-    ENDPOINTS_PUBLICOS: ENDPOINTS_PUBLICOS
+    STORAGE_KEY: STORAGE_KEY
   };
 })();

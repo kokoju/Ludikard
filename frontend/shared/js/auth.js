@@ -24,6 +24,11 @@
    token se decodifica en el cliente solo para eso); `expires_in` queda como
    respaldo.
 
+   **Token.** El login y el registro se llaman con `auth: false`: son las dos
+   peticiones que **no** deben llevar la cabecera `Authorization` (aunque
+   haya una sesión guardada). Cualquier otra petición lleva el token si
+   hay sesión vigente.
+
    **Guardas.** `requerir*()` oculta el contenido de la pantalla antes de
    validar (y lo vuelve a mostrar si la sesión sirve), así una pantalla
    protegida no se ve un instante antes de saltar al login.
@@ -213,6 +218,7 @@
   async function login(email, password) {
     var datos = await Raiz.api.request('POST', '/usuarios/login', {
       body: {email: email, password: password},
+      auth: false,
       manejar401: false
     });
 
@@ -238,6 +244,7 @@
     delete cuerpo.role;
     return Raiz.api.request('POST', '/usuarios/registro', {
       body: cuerpo,
+      auth: false,
       manejar401: false
     });
   }

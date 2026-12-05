@@ -45,12 +45,12 @@ no romper los `onclick=` en línea) que publican **un único global `Ludikard`**
 
 | Namespace | Qué resuelve |
 |---|---|
-| `Ludikard.config` | `API_BASE`, rutas de redirección, clave de `localStorage`, lista de endpoints públicos |
+| `Ludikard.config` | `API_BASE`, rutas de redirección, clave de `localStorage` |
 | `Ludikard.api` | `request(método, ruta, {query, body, auth, manejar401})` y `ApiError` |
 | `Ludikard.auth` | `login`, `registro`, `logout`, sesión, `requerirAdmin()` / `requerirCliente()` |
 | `Ludikard.format` | `dinero`, `porcentajeAFraccion`, `fraccionAPorcentaje`, `fecha`, `fechaHora`, `codigo` |
 | `Ludikard.paginacion` | `offset`/`limit` con la técnica `limit + 1` |
-| `Ludikard.ui` | estados de carga/vacío/error, toasts y errores de validación (422) |
+| `Ludikard.ui` | estados de carga/vacío/error, toasts, `escapar` y errores de validación (422) |
 
 **Orden de carga** (justo antes del `</body>` y **antes** del JS propio de la
 pantalla; con `defer` el orden de ejecución es el del documento):

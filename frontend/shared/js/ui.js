@@ -13,6 +13,7 @@
    | `error(contenedor, opciones)` | estado de error (con botón de reintento) |
    | `toast(mensaje, tipo)` | toast de `exito`, `error` o `info` |
    | `exito(mensaje)` / `fallo(mensaje)` | atajos de `toast` |
+    | `escapar(texto)` | escapa `& < > " '` para insertar texto en `innerHTML` |
    | `pintarErroresValidacion(error, campos)` | marca los inputs inválidos de un 422 |
    | `limpiarErroresValidacion(campos)` | quita las marcas de error |
 
@@ -31,7 +32,7 @@
   var Raiz = window.Ludikard || (window.Ludikard = {});
 
   var CLASES_ENTRADA_INVALIDA = ['border-error', 'ring-2', 'ring-error/40'];
-  var CLASES_MENSAJE_ERROR = ['text-body-sm', 'text-body-sm', 'text-error', 'mt-1'];
+  var CLASES_MENSAJE_ERROR = ['text-body-sm', 'text-error', 'mt-1'];
 
   /* ------------------------------------------------------------------ */
   /* Utilidades                                                           */
@@ -309,6 +310,7 @@
   }
 
   Raiz.ui = {
+    escapar: escapar,
     cargando: cargando,
     vacio: vacio,
     error: error,

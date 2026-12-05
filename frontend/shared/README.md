@@ -51,8 +51,11 @@ antes de cargarlo:
   <script src="/shared/js/config.js" defer></script>
 ```
 
-> Las pantallas quedan fuera del repositorio de este documento: este archivo
-> describe la capa común, no modifica ninguna pantalla.
+> Este archivo describe la capa común. Las pantallas que ya la usan son
+> `client/html/login.html`, `client/html/catalogo.html` y
+> `client/html/detalle-producto.html` (las tres cargan los seis scripts en el
+> orden de arriba y usan `Ludikard.api`, `Ludikard.auth`, `Ludikard.format`,
+> `Ludikard.paginacion` y `Ludikard.ui`).
 
 ## `Ludikard.config`
 
@@ -64,12 +67,9 @@ antes de cargarlo:
 | `RUTAS.INICIO_CLIENTE` | `/client/html/catalogo.html` | inicio del cliente |
 | `RUTAS.INICIO_ADMIN` | `/admin/html/dashboard.html` | inicio del admin |
 | `STORAGE_KEY` | `ludikard.sesion` | clave de `localStorage` |
-| `ENDPOINTS_PUBLICOS` | lista | **única** lista de rutas sin token |
 
-`ENDPOINTS_PUBLICOS` reproduce los endpoints sin `security` del OpenAPI
-(`frontend/MAPEO.md` §1.3): login, registro, catálogo, categorías, marcas,
-promociones, cupones y reseñas de producto. `api.js` nunca manda el token a
-esas rutas.
+No hay lista de endpoints públicos: `api.js` manda el token en **toda**
+petición que tenga sesión vigente (ver abajo).
 
 ## `Ludikard.api`
 
@@ -88,8 +88,13 @@ const datos = await Ludikard.api.request('GET', '/productos', {
 
 Atajos: `api.get`, `api.post`, `api.put`, `api.delete`.
 
-- **Token:** se manda `Authorization: Bearer <token>` si hay sesión vigente,
-  salvo en las rutas públicas.
+- **Token:** se manda `Authorization: Bearer <token>` **siempre** que haya
+  sesión vigente. No hay lista de rutas "públicas": el backend ignora la
+  cabecera en las rutas públicas (`frontend/MAPEO.md` §1.3) y, en las que
+  exigen token, la cabecera es justo lo que hace falta. La única excepción
+  es explícita: `auth: false`, que usan `POST /usuarios/login` y
+  `POST /usuarios/registro`. (`manejar401: false` no tiene que ver con el
+  token: solo evita que un 401 cierre la sesión y redirija.)
 - **204:** devuelve `null` (sin cuerpo). **201:** devuelve el cuerpo.
 - **401:** si la petición **era** autenticada (se mandó token) y no lleva
   `manejar401: false`, se limpia la sesión y se redirige al login. El login y
@@ -159,12 +164,25 @@ Ludikard.format.dinero(23000);                 // '₡23 000'
 Ludikard.format.porcentajeAFraccion(15);        // '0.15'  (texto, como la API)
 Ludikard.format.fraccionAPorcentaje('0.15');    // 15
 Ludikard.format.fecha('2026-12-03T21:27:26');   // '03/12/2026'
-Ludikard.format.fechaHora('2026-12-03T21:27:26'); // '03/12/2026, 09:27 p. m.'
+Ludikard.format.fechaHora('2026-12-03T21:27:26'); // '03/12/2026, 03:27 p. m.'
+Ludikard.format.fechaCalendario('2026-12-03T00:00:00'); // '03/12/2026'
 Ludikard.format.codigo(1049);                   // 'LDK-1049' (solo para mostrar)
 ```
 
-Los precios ya incluyen IVA (no se calcula nada aparte) y el dinero es en
-colones enteros, sin céntimos. Todos los helpers toleran `null`.
+El dinero es en colones enteros, sin céntimos, y es el que devuelve la API
+(el backend no calcula IVA ni otros impuestos aparte). Todos los helpers
+toleran `null`.
+
+**Precios de la API.** `price` es el precio **regular** del producto y
+`discount` es una **fracción** (0.20 = 20 %): el precio final es
+`price * (1 - discount)`. Para convertir la fracción a porcentaje usa
+`fraccionAPorcentaje`.
+
+**Zona horaria.** El backend devuelve las fechas en **UTC sin sufijo**
+(`2026-12-03T21:27:26`): `fecha()` y `fechaHora()` las interpretan como UTC
+y las muestran en Costa Rica (`America/Costa_Rica`, UTC-6).
+`fechaCalendario()` es para fechas que no son un instante del día
+(`release_date`): usa solo la parte `YYYY-MM-DD`, sin mover de día.
 
 ## `Ludikard.paginacion`
 
@@ -190,6 +208,7 @@ Ludikard.ui.vacio('#lista', {mensaje: 'Sin productos'});
 Ludikard.ui.error('#lista', {mensaje: 'No se pudo cargar', reintentar: cargar});
 Ludikard.ui.exito('Guardado');                     // toast de éxito
 Ludikard.ui.fallo('No se pudo guardar');           // toast de error
+Ludikard.ui.escapar('<b>');                       // '<b>'
 
 Ludikard.ui.pintarErroresValidacion(error, {
   email: '#login-email',
@@ -201,6 +220,11 @@ Ludikard.ui.pintarErroresValidacion(error, {
 `aria-invalid` y un mensaje debajo del campo) usando el mapa `campos` del
 `ApiError`. Las clases de Tailwind son las mismas que ya usan las pantallas,
 así que no hay que tocar la configuración de Tailwind.
+
+`escapar(texto)` devuelve el texto con `& < > " '` escapados: es lo que hay
+que usar para meter en `innerHTML` cualquier texto que venga de la API (los
+estados de carga/vacío/error ya lo usan por dentro). Para los nodos de texto
+normal basta con `textContent`.
 
 ## CORS
 

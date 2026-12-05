@@ -82,12 +82,14 @@ Authorization: Bearer <access_token>
 `GET /api/v1/promociones/{promocion_id}`, `GET /api/v1/promociones/cupones/listar`,
 `GET /api/v1/resenas/producto/{producto_id}`.
 
-> **Capa común del frontend.** Esta lista (y la de login/registro) está en **un solo
-> lugar**: `frontend/shared/js/config.js` (`ENDPOINTS_PUBLICOS`). El cliente HTTP de la
-> capa común (`Ludikard.api`) manda `Authorization: Bearer <token>` a todas las rutas
-> menos las de esta lista, y normaliza los errores del backend (404/409/…) y los 422 de
-> validación a un solo formato (`ApiError` con `status`, `code`, `mensaje`, `detalle`,
-> `errores` y `campos`). Ver [`frontend/shared/README.md`](shared/README.md).
+> **Capa común del frontend.** No hay lista de rutas "públicas" en el
+> cliente HTTP: `Ludikard.api` manda `Authorization: Bearer <token>` en **toda**
+> petición que tenga sesión vigente (el backend ignora la cabecera en estas rutas
+> públicas) y solo se exceptúa el login y el registro, que se llaman con
+> `auth: false`. El cliente HTTP normaliza los errores del backend (404/409/…) y
+> los 422 de validación a un solo formato (`ApiError` con `status`, `code`,
+> `mensaje`, `detalle`, `errores` y `campos`). Ver
+> [`frontend/shared/README.md`](shared/README.md).
 
 ### 1.4 Registro
 
@@ -981,6 +983,38 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 4. El input es `type="text"` con la etiqueta «USUARIO O CORREO», pero el API exige **`email`** (formato email).
 5. Sin estado vacío ni estado de error: el login nunca muestra «credenciales inválidas» (el API responde **401**).
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Login con `Ludikard.auth.login` (`POST /api/v1/usuarios/login`): guarda
+  `access_token` + `usuario` y llama a `redirigirSegunRol()` (`client` →
+  `catalogo.html`, `admin` → `admin/html/dashboard.html`). Si al abrir la pantalla
+  ya hay sesión vigente, redirige de inmediato.
+- Registro con `Ludikard.auth.registro` (`POST /api/v1/usuarios/registro`): la UI
+  pide «NOMBRE COMPLETO» y el JS deriva `first_name`/`last_name` (partiendo el
+  nombre) y `username` (sanitizando el local-part del correo); `role` no se manda
+  (el API lo fija en `client`).
+- Errores **422 por campo** con `Ludikard.ui.pintarErroresValidacion` (el API manda
+  `campo` = `body.email`, `body.password`… y se normaliza quitando `body.`) y
+  toasts de éxito/error.
+- KPIs del pie y los dos títulos destacados: `GET /api/v1/productos?limit=500`
+  (`id`, `name`, `is_expansion`, `is_preorder`, `release_date`). El total es el
+  número de filas recibidas porque el API no devuelve un `count`.
+- Banner de sesión con el `usuario.email` y el `usuario.role` reales.
+- Buscador del header → `catalogo.html?busqueda=…`.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- «¿Olvidó su contraseña?», «Mantener sesión en este equipo», «SSL/TLS 256-bit»,
+  «San José, Heredia, Alajuela, Cartago», «Validación VARCHAR(120)» y los textos
+  `EXEC dbo…`, `@Email = '…'`, `COMMIT TRAN…`.
+- Los botones de demo (`#btn-demo-client` / `#btn-demo-admin`) ya no existen: eran
+  la causa del `TypeError` al cargar.
+
+**Pendiente:** nada de esta pantalla; el cierre de sesión vive en las pantallas con
+control de sesión (catálogo y detalle).
+
 ---
 
 ## C2. Catálogo (home de facto)
@@ -1043,12 +1077,48 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 7. **Inconsistencias de datos quemados**: `₡58 800` (header) vs `₡78 760` (carrito/checkout); «Mostrando 1-8» vs «de 56 juegos» vs «Aplicar filtros (8 productos)».
 8. **No hay estado vacío** («sin resultados de búsqueda» / «sin productos en esta categoría»).
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Grid: `GET /api/v1/productos` con `busqueda`, `marca_id`, `categoria_id`,
+  `precio_min`, `precio_max`, `orden` (`precio_asc`, `precio_desc`, `nombre_asc`,
+  `nombre_desc`), `offset` y `limit`; paginación con `Ludikard.paginacion` (limit+1).
+- Chips de categoría: `GET /api/v1/categorias`; checkboxes de marca:
+  `GET /api/v1/marcas` (se renderizan con `<template>`).
+- Banner de ofertas: `GET /api/v1/productos/ofertas?cantidad=8` — el precio final es
+  `price * (1 - discount)`, con `price` = precio **regular** y `discount` = fracción.
+  Promoción: `GET /api/v1/promociones`; preventa: `GET /api/v1/preventas/mias`.
+- Carrito: `GET /api/v1/carrito` (badge y total) y `POST /api/v1/carrito/items`
+  (`product_id` numérico + `quantity`), con toasts y el aviso «Inicia sesión…».
+- Sesión en el header: `GET /api/v1/usuarios/perfil` (nombre y rol) + logout local
+  (`Ludikard.auth.logout`, no hay endpoint de logout).
+- Estados de carga / vacío / error por lista (`data-ludikard-estado`).
+
+**Ocultado / eliminado:**
+
+- Filtros sin equivalente en el contrato: nº de jugadores, tiempo de juego,
+  «solo en stock», «solo promociones vigentes», «Tipo de Producto» y
+  «Categoría Temática» (y sus conteos por faceta).
+- Opciones de orden sin valor válido: «Novedades», «Mejor Calificados», «Más Vendidos».
+- El `data-sku` (`ARK-FAUNA`…) y los `LDK-…` como código de producto: ahora se usa
+  el `product_id` real; el código visible sale de `Ludikard.format.codigo`.
+- «Mostrando 1-8 de 56 juegos» → «Mostrando 1-8» (el API no devuelve total).
+
+**Pendiente:** «Reservar Ya» (`POST /api/v1/preventas`) y «Mis pedidos»
+(`GET /api/v1/pedidos`) no están en esta pantalla.
+
 ---
 
 ## C3. Detalle de producto
 
 **Archivos:** `frontend/client/html/detalle-producto.html` · `frontend/client/js/detalle-producto.js`
 **Rol:** público para ver / cliente para comprar y reseñar
+
+**Cómo se abre la pantalla:** `detalle-producto.html?id=<product_id>` (el `id`
+es el `id` real del producto, el mismo que devuelve `GET /api/v1/productos`).
+Si el parámetro falta o no es numérico, la pantalla muestra su estado de
+error; el catálogo enlaza a la tarjeta con ese mismo parámetro.
 
 ### Datos quemados → endpoint
 
@@ -1093,6 +1163,34 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 7. `POST /api/v1/carrito/items` exige `product_id` numérico: el JS no lo tiene.
 8. `submitReview()` **no lee `#reviewText`** → la reseña se publicaría sin `content`.
 9. **Sin estado vacío**: «todavía no hay reseñas», «sin imágenes», «sin stock».
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Detalle: `GET /api/v1/productos/{id}` con el `id` de la query (`?id=`), con estados
+  de carga / vacío / error (si falta el parámetro o no es numérico, pantalla de error).
+- Galería con `image_urls[]` y miniaturas; stock con `stock_total`; GTIN con
+  `Ludikard.format.codigo`; precio final = `price * (1 - discount)`, con el precio
+  regular tachado y el ahorro en colones y porcentaje.
+- Reseñas: `GET /api/v1/resenas/producto/{id}`; el histograma por estrellas se
+  calcula en cliente a partir del `score` de cada reseña.
+- Cross-sell: `GET /api/v1/productos?categoria_id=…` (categorías del propio producto).
+- «Agregar al carrito»: `POST /api/v1/carrito/items`; publicar reseña:
+  `POST /api/v1/resenas` (`score`, `content`, `product_id`) — ambos solo con sesión
+  de cliente; sin sesión se invita a iniciar sesión. El **409**
+  (`RESENA_SIN_COMPRA` / `RESENA_DUPLICADA`) se muestra como toast.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- «Comprar Ahora» (no hay checkout en esta pantalla), specs de jugadores / tiempo /
+  edad / complejidad, envío y GAM, garantía de componentes (`DEV-2024-QC`), badge
+  «Compra verificada» con ubicación, combo/bundle y prompts de la galería.
+- Las 2 reseñas y los 3 cross-sell de ejemplo: ahora los pintan las plantillas
+  (`<template>`) con los datos de la API.
+
+**Pendiente:** el resumen de la compra verificada (`GET /api/v1/pedidos`) no se
+implementó; su card quedó oculta.
 
 ---
 

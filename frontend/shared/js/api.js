@@ -21,6 +21,14 @@
    | `auth`       | boolean | `false` = no mandar la cabecera `Authorization` (por defecto `true`) |
    | `manejar401` | boolean | `false` = un 401 no cierra la sesión ni redirige (por defecto `true`) |
 
+   **Token.** Se manda `Authorization: Bearer <token>` en **toda** petición
+   que tenga sesión vigente. No hay lista de rutas "públicas": el backend
+   ignora la cabecera en las rutas públicas y, si la ruta exige token, la
+   cabecera es justo lo que hace falta. La única excepción es explícita:
+   `auth: false`, que usan `POST /usuarios/login` y `POST /usuarios/registro`.
+   (`manejar401: false` es otra cosa: no cierra la sesión ni redirige cuando
+   la API responde 401.)
+
    Formato normalizado del error (`ApiError`):
 
    | propiedad | tipo | qué es |
@@ -124,42 +132,6 @@
       partes.push(encodeURIComponent(clave) + '=' + encodeURIComponent(valor));
     });
     return partes.length ? '?' + partes.join('&') : '';
-  }
-
-  /**
-   * Normaliza la ruta para compararla con la lista de endpoints públicos
-   * (quita el prefijo `/api/v1`, el query y la barra final).
-   */
-  function normalizarRuta(ruta) {
-    var camino = typeof ruta === 'string' ? ruta.split('?')[0].split('#')[0] : '/';
-    if (camino.indexOf('/api/v1') === 0) {
-      camino = camino.slice('/api/v1'.length) || '/';
-    }
-    if (camino.length > 1 && camino.charAt(camino.length - 1) === '/') {
-      camino = camino.slice(0, -1);
-    }
-    return camino || '/';
-  }
-
-  /** ¿La ruta es pública (no necesita token)? La lista vive en `config.js`. */
-  function esPublico(ruta) {
-    var camino = normalizarRuta(ruta);
-    var publicos = Config.ENDPOINTS_PUBLICOS || [];
-    for (var i = 0; i < publicos.length; i += 1) {
-      var patron = publicos[i];
-      if (patron === camino) {
-        return true;
-      }
-      if (patron.indexOf('{') !== -1) {
-        var expresion = new RegExp(
-          '^' + patron.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{[^}]+\\\}/g, '[^/]+') + '$'
-        );
-        if (expresion.test(camino)) {
-          return true;
-        }
-      }
-    }
-    return false;
   }
 
   /* ------------------------------------------------------------------ */
@@ -308,7 +280,9 @@
     var url = construirUrl(ruta) + construirQuery(query);
 
     var cabeceras = {Accept: 'application/json'};
-    var token = usarAuth && !esPublico(ruta) ? tokenVigente() : null;
+    // Token: se manda **siempre** que haya sesión vigente. La única
+    // excepción es `auth: false` (lo usan el login y el registro).
+    var token = usarAuth ? tokenVigente() : null;
     if (token) {
       cabeceras.Authorization = 'Bearer ' + token;
     }
@@ -371,7 +345,6 @@
       return request('PUT', ruta, ajustes);
     },
     delete: function (ruta, opciones) { return request('DELETE', ruta, opciones); },
-    esPublico: esPublico,
     construirUrl: construirUrl,
     construirQuery: construirQuery,
     ApiError: ApiError

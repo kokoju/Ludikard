@@ -68,7 +68,6 @@
       tamano: Math.min(tamano, maximo),
       hayAnterior: pagina > 1,
       haySiguiente: false,
-      total: null,
 
       /** Filas a pedir: una más de las que se muestran (para saber si hay página siguiente). */
       limitePeticion: function () {
@@ -92,7 +91,6 @@
         var lista = Array.isArray(filas) ? filas : [];
         estado.haySiguiente = lista.length > estado.tamano;
         estado.hayAnterior = estado.pagina > 1;
-        estado.total = estado.total === null ? null : estado.total;
         return lista.slice(0, estado.tamano);
       },
 
