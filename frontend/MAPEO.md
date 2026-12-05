@@ -615,6 +615,42 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
    `cancelled`/`refunded` según `PUT /api/v1/pedidos/{id}/estado`; la devolución **no** cambia el estado
    del pedido (el reembolso económico se marca aparte).
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/pedidos/admin/listar` con `estado`, `cliente_id`, `desde`,
+  `hasta`, `offset` y `limit` (máximo 100, paginación con `limit + 1`).
+- Detalle: `GET /api/v1/pedidos/{id}` → líneas (`details[]`), envío (`shipping`), pago
+  (`payment`), historial (`status_history[]`), `subtotal`, `discount_amount` y
+  `shipping_cost`.
+- Estado del pedido: `PUT /api/v1/pedidos/{id}/estado` con `{ "status": … }`. El
+  selector de destino ofrece **solo** los estados válidos según
+  `dbo.order_status_transitions` (el mismo catálogo que valida
+  `sp_pedidos_cambiar_estado`): una transición no permitida responde **409** y se
+  muestra el mensaje del backend.
+- Comprobante: `GET /api/v1/pedidos/{id}/pdf` con `Ludikard.api.descargar` (manda el
+  token; un `<a href>` no serviría porque el PDF exige la cabecera `Authorization`).
+- Estado del envío: `PUT /api/v1/envios/{id}/estado` con
+  `{ "status": "pending|preparing|shipped|delivered|failed|returned" }`.
+- Devoluciones: `GET /api/v1/devoluciones/admin/listar` y
+  `PUT /api/v1/devoluciones/admin/{id}/resolver` con
+  `{ "status": "aprobada|rechazada|completada" }`.
+- Nombre del cliente: `GET /api/v1/clientes/{id}` (el listado de pedidos solo trae
+  `user_id`).
+- Búsqueda: `GET /api/v1/clientes?busqueda=` → `cliente_id`; un texto numérico se
+  filtra sobre la página cargada (el listado de pedidos **no** admite `busqueda`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Alta manual/B2B de pedidos, courier y número de guía, KPIs de despacho (tiempo
+  promedio, SLA, bultos, incidencias), rutas y ETAs, peso en kg, cédula del
+  cliente, «KARDEX DEDUCIDO», pasillo de bodega, pin Waze y manifiesto de pedidos.
+- El número de pedido que se ve en la tabla se deriva del id real con
+  `Ludikard.format.codigo()` (`LDK-0032`); no existe `#LDK-…` en la base.
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A6. Gestión de Promociones y Cupones
