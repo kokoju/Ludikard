@@ -207,3 +207,15 @@ acceso con su fecha real y los pedidos del cliente están en la pestaña «Pedid
 descartó porque sería una llamada extra **por fila** para un dato que ya sale de la pestaña de
 pedidos.
 
+### D18. A1, A10 y A11 · El guard va en un JS propio mínimo de cada pantalla
+
+`dashboard.js`, `auditoria.js` y `reportes.js` se crearon **solo** con el
+`Ludikard.auth.requerirAdmin()` (las tres pantallas ya cargaban `header-admin.js` desde la ronda
+3a). Las tres siguen siendo **maqueta** hasta la ronda 3c: el guard solo evita que un cliente
+entre al área de admin.
+
+**Alternativa descartada.** Poner el guard dentro de `header-admin.js`. Se descartó porque la
+cabecera es común a las once pantallas de admin y siete de ellas todavía son maqueta: con el
+guard en la cabecera, esas siete empezarían a redirigir al login antes de tiempo (la ronda 3c
+las conecta).
+
