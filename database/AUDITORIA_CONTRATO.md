@@ -78,7 +78,7 @@ Método empleado, en tres capas:
 | Endpoints **sin** objeto de BD | 1 (`GET /health_router/health`, por diseño) | 1 (el mismo) |
 | Llamadas con diferencias de estructura (parámetros/columnas) | 10 (9 de columnas + 1 de parámetros) | **0** |
 | Códigos de negocio del catálogo sin traducción en el backend | 22 de 31 | **0 de 38** |
-| Pruebas automatizadas | 0 | **106** (`backend/tests/`, todas en verde) |
+| Pruebas automatizadas | 0 | **229** (`backend/tests/`, todas en verde) |
 
 ---
 
@@ -98,6 +98,8 @@ Método empleado, en tres capas:
 | **H10** | 🟡 Medio | **Los 12 repositorios seguían con el comentario obsoleto** «procedimientos almacenados pendientes de crear… que AÚN NO EXISTEN en la base de datos». | `backend/app/repositories/*.py` | ✅ **CORREGIDO** — los 12 cabeceros se reemplazaron por el contrato real (firma de cada SP). |
 | **H11** | 🟡 Medio | **El frontend mostraba texto decorativo con nombres de SP inexistentes y con IVA**, en contradicción con la política de la BD. | `frontend/admin/html/*.html` | ✅ **CORREGIDO** — se retiraron `sp_CalcularImpuestos` y `sp_CalcularImpuestosCR` y todo el cálculo de IVA del simulador de promociones. |
 | **H12** | 🟠 Alto | **Cuatro dominios del frontend no tenían ninguna ruta**: bitácora de auditoría, moderación de reseñas, logística de envío y devoluciones post-entrega (motivo + líneas parciales). | `frontend/MAPEO.md` §6 | ✅ **CORREGIDO** — **12 rutas nuevas** (auditoría, moderación, envíos y devoluciones) sobre **13 llamadas** a la base. Los SP que ya existían (`sp_auditoria_listar`, `sp_AprobarResena`, `sp_Resenas_DescartarSpam`, `sp_envios_*`) **se reutilizan tal cual**; lo que faltaba de verdad (tablas, SP de devoluciones y el listado de reseñas para moderar) se creó en la migración **aditiva** `V8__devoluciones_y_moderacion_resenas.sql`, sin tocar `V1…V7`. Ver §3.11, §3.15–§3.17 y §8.4. |
+| **H13** | 🔴 Crítico | **El registro público aceptaba el campo `role`:** `UsuarioCrear` declaraba `role: "client" \| "admin"` y el servicio lo mandaba tal cual a `sp_usuarios_registrar`, así que cualquiera podía autoascenderse a administrador con `POST /api/v1/usuarios/registro {"role": "admin", …}`. | `schemas/usuario_schema.py`, `services/usuario_service.py` | ✅ **CORREGIDO** (ronda 3b) — `UsuarioCrear` **ya no tiene campo `role`** y usa `extra="forbid"`: mandar `role` en el cuerpo es un **422** (`code: "validacion"`, campo `body.role`) y la cuenta **no** se crea. El servicio fija el rol `client` al llamar al SP. El registro público **siempre crea clientes**; para crear un administrador, un admin registra al usuario y luego llama a `PUT /usuarios/{id}/rol` con el cuerpo JSON plano `"admin"`. Verificado: registro con `role="admin"` → **422**; login de ese correo → **401**. |
+| **H14** | 🟠 Alto | **`GET /api/v1/promociones/cupones/listar` era público:** listaba el catálogo completo de cupones (códigos y descuentos de todas las campañas) sin exigir rol. | `routers/promocion.py` | ✅ **CORREGIDO** (ronda 3b) — la ruta exige la dependencia `Administrador`: sin token → **401**, con token de cliente → **403** `permisos_insuficientes`. El checkout del cliente **no** la usa: valida el cupón con `POST /api/v1/carrito/cupon`. |
 
 ---
 
@@ -122,12 +124,12 @@ Formato de cada fila:
 
 | # | Backend | Objeto de BD | Estado | Detalle | Errores (SP → backend) |
 |---|---|---|---|---|---|
-| U1 | `usuario_repo.py:30` `registrar` | `dbo.sp_usuarios_registrar` | `CORREGIDO` | `@username, @first_name, @last_name, @email, @phone_number, @password_hash, @role` + `@usuario_id OUTPUT` coinciden. El SP no devuelve filas; el repo lee el `OUTPUT` y luego llama a `obtener_por_id`. Sin diferencias de columnas. | `50006 [PARAMETRO_INVALIDO]` → **422** `ParametroInvalidoError` (antes 500). `50008 [DUPLICADO]` → **409**. Captura: `UsuarioService.registrar` envuelve la llamada en `translating_sql_errors()`. |
+| U1 | `usuario_repo.py:30` `registrar` | `dbo.sp_usuarios_registrar` | `CORREGIDO` | `@username, @first_name, @last_name, @email, @phone_number, @password_hash, @role` + `@usuario_id OUTPUT` coinciden. El SP no devuelve filas; el repo lee el `OUTPUT` y luego llama a `obtener_por_id`. Sin diferencias de columnas. **H13 corregido (ronda 3b):** el `@role` que se manda es **siempre `client`**, porque el registro público no admite `role` (el schema lo rechaza con 422). | `50006 [PARAMETRO_INVALIDO]` → **422** `ParametroInvalidoError` (antes 500). `50008 [DUPLICADO]` → **409**. Captura: `UsuarioService.registrar` envuelve la llamada en `translating_sql_errors()`. |
 | U2 | `usuario_repo.py:59` `obtener_por_email` | `dbo.sp_usuarios_obtener_por_email` | `CORREGIDO` | `@email` coincide. Devuelve `id, username, first_name, last_name, email, phone_number, **password_hash**, avatar_url, role, is_active, joined_at, last_login, last_password_change`. **H1 corregido**: el servicio lee `usuario.get("password_hash", "")` (`usuario_service.py:70`) y elimina el hash de la respuesta antes de devolverla (`:77`). | El SP no emite `THROW`; con correo inexistente devuelve 0 filas y el servicio lanza `CredencialesInvalidasError` **401**. |
 | U3 | `usuario_repo.py:66` `obtener_por_id` | `dbo.sp_usuarios_obtener_por_id` | `OK` | `@usuario_id` coincide. Columnas `id, username, first_name, last_name, email, phone_number, avatar_url, role, is_active, joined_at, last_login, last_password_change` → validan contra `UsuarioRespuesta` (**OK**). Contrasta con U2: **este SP no expone `password_hash`**. | Sin `THROW`. El servicio lo convierte en `NotFoundError` **404** si no hay fila. |
 | U4 | `usuario_repo.py:98` `cambiar_password` | `dbo.sp_usuarios_cambiar_password` | `CORREGIDO` | `@usuario_id, @password_hash` coinciden; el SP no devuelve filas. **H1 corregido**: como `sp_usuarios_obtener_por_id` no expone el hash, el servicio obtiene primero la ficha del usuario, lee su correo y pide la fila con `sp_usuarios_obtener_por_email` (`usuario_service.py:120-132`) para verificar la contraseña actual. | `50006 [PARAMETRO_INVALIDO]` → **422**; `50017 [USUARIO_NO_ENCONTRADO]` → **404** (antes 500). Verificado: `POST /usuarios/perfil/password` con la clave correcta → **204**; con clave incorrecta → **401**. |
 | U5 | `usuario_repo.py:73` `actualizar` | `dbo.sp_usuarios_actualizar` | `CORREGIDO` | `@usuario_id, @first_name, @last_name, @email, @phone_number, @avatar_url` coinciden; sin conjunto de resultados. | `50017 [USUARIO_NO_ENCONTRADO]` → **404** (antes 500). `50008 [DUPLICADO]` → **409**. |
-| U6 | `usuario_repo.py:108` `cambiar_rol` | `dbo.sp_usuarios_cambiar_rol` | `CORREGIDO` | `@usuario_id, @role` coinciden; sin conjunto de resultados. El `role` se valida en Pydantic (`client|admin`) y también en el SP. | `50006` → **422**; `50017` → **404** (antes 500). |
+| U6 | `usuario_repo.py:108` `cambiar_rol` | `dbo.sp_usuarios_cambiar_rol` | `CORREGIDO` | `@usuario_id, @role` coinciden; sin conjunto de resultados. El `role` se valida en Pydantic (`client\|admin`) y también en el SP. **El cuerpo HTTP es un JSON plano** (`"admin"`), no un objeto `{"role": …}` (§8.5). | `50006` → **422**; `50017` → **404** (antes 500). |
 | U7 | `usuario_repo.py:116` `activar_desactivar` | `dbo.sp_usuarios_activar_desactivar` | `CORREGIDO` | `@usuario_id, @is_active, @motivo` coinciden; sin conjunto de resultados. | `50017 [USUARIO_NO_ENCONTRADO]` → **404** (antes 500). |
 | U8 | `usuario_repo.py:130` `registrar_ultimo_acceso` | `dbo.sp_usuarios_registrar_ultimo_acceso` | `OK` | `@usuario_id` coincide; sin conjunto de resultados. Llamada interna del login. | Sin `THROW`. |
 | U9 | `usuario_repo.py:136` `listar` | `dbo.sp_usuarios_listar` | `CORREGIDO` | `@busqueda, @role, @is_active, @offset, @limit` coinciden. Columnas `id, username, first_name, last_name, email, phone_number, avatar_url, role, is_active, joined_at, last_login` → validan contra `UsuarioRespuesta` (**OK**). | `50006 [PARAMETRO_INVALIDO]` (`@limit` fuera de rango) → **422** (antes 500). |
@@ -232,7 +234,7 @@ Formato de cada fila:
 | PR4 | `promocion_repo.py:87` `actualizar` | `dbo.sp_promociones_actualizar` | `CORREGIDO` | Los 7 parámetros coinciden; sin conjunto de resultados. | `50007 [NO_ENCONTRADO]` (×2) → **404**. `50015 [PROMOCION_INVALIDA]` (×2) → **409** (antes 500). |
 | PR5 | `promocion_repo.py:114` `desactivar` | `dbo.sp_promociones_desactivar` | `OK` | `@promocion_id` coincide; sin conjunto de resultados. | `50007 [NO_ENCONTRADO]` → **404**. |
 | PR6 | `promocion_repo.py:120` `crear_cupon` | `dbo.sp_cupones_crear` | `CORREGIDO` | `@codigo, @descuento, @vigente_hasta` coinciden. `@cupon_id OUTPUT` leído correctamente (runtime: `cupon_id = 10003`). | `50006 [PARAMETRO_INVALIDO]` → **422** (antes 500). `50031 [CAMPOS_OBLIGATORIOS]` → **422** (antes 500). `50008 [DUPLICADO]` → **409**. |
-| PR7 | `promocion_repo.py:137` `listar_cupones` | `dbo.sp_cupones_listar` | `OK` | `@solo_vigentes` coincide. Columnas `id, code, discount, valid_until, created_at, updated_at` → `CuponRespuesta` valida **OK**. | Sin `THROW`. |
+| PR7 | `promocion_repo.py:137` `listar_cupones` | `dbo.sp_cupones_listar` | `OK` | `@solo_vigentes` coincide. Columnas `id, code, discount, valid_until, created_at, updated_at` → `CuponRespuesta` valida **OK**. **H14 corregido (ronda 3b):** la ruta HTTP que lo expone es **solo de administración** (`Administrador`). | Sin `THROW`. |
 
 ### 3.11 Reseñas — `backend/app/repositories/resena_repo.py`
 
@@ -732,6 +734,63 @@ y los cambios del esquema van en una **migración nueva y aditiva**, sin editar 
 
 ---
 
+### 8.5 Ronda 3b · PARTE A — registro, catálogo de cupones y cambio de rol (2026-12-05)
+
+Tres puntos del contrato que el frontend de la ronda 3b (A5 pedidos, A6 promociones, A8 reseñas y
+A9 clientes) tenía que usar y que no estaban como los decía el mapeo. **No hubo migración de base
+de datos**: todo es capa de API.
+
+#### 8.5.1 `POST /api/v1/usuarios/registro` solo crea clientes (H13)
+
+| Antes | Ahora |
+|---|---|
+| `UsuarioCrear` declaraba `role: "client" \| "admin"` (default `client`) y el servicio lo mandaba a `sp_usuarios_registrar`. | `UsuarioCrear` **no declara `role`** y usa `model_config = ConfigDict(extra="forbid")`. |
+
+- Mandar `role` en el cuerpo → **422** `{"code": "validacion", "errors": [{"campo": "body.role", …}]}`
+  y **la cuenta no se crea** (el correo sigue libre).
+- El servicio llama al SP con `role = "client"` siempre (`ROLE_CLIENTE_REGISTRO`).
+- **Cómo se crea un administrador** (única vía): `POST /usuarios/registro` (nace cliente) y luego
+  `PUT /usuarios/{id}/rol` con el cuerpo JSON plano `"admin"`.
+
+> **Por qué *rechazar* y no *ignorar*.** La alternativa conservadora era aceptar `role` y descartarlo
+> en silencio. Se eligió rechazarlo porque «ignorar» haría que el panel de clientes (A9) creyera que
+> había creado un administrador cuando en realidad creó un cliente, sin ningún aviso. El único
+> consumidor interno (`Ludikard.auth.registro` del frontend) ya eliminaba `role` del cuerpo, así que
+> ningún cliente legítimo se rompe. Decisión anotada en `NOTAS_RONDA_3B.md`.
+
+#### 8.5.2 `GET /api/v1/promociones/cupones/listar` es solo de administración (H14)
+
+| Situación | Respuesta |
+|---|---|
+| Sin token | **401** `credenciales_invalidas` |
+| Token de **cliente** | **403** `permisos_insuficientes` («Se requiere rol de administrador.») |
+| Token de **admin** | **200** con la lista de cupones |
+
+El checkout del cliente **no** depende de esta ruta: valida el cupón con `POST /api/v1/carrito/cupon`
+(cuerpo JSON plano, p. ej. `"BIENVENIDA10"`), que sigue siendo de cliente. El catálogo de
+promociones (`GET /api/v1/promociones`) sigue siendo **público**.
+
+#### 8.5.3 `PUT /api/v1/usuarios/{id}/rol`: el cuerpo es un JSON plano
+
+El mapeo decía «sin body», pero el `openapi.json` es explícito:
+
+```json
+"requestBody": {
+  "required": true,
+  "content": {"application/json": {"schema": {"type": "string", "pattern": "^(client|admin)$"}}}
+}
+```
+
+| Body enviado | Resultado |
+|---|---|
+| `"admin"` (JSON plano) | **200** `UsuarioRespuesta` con `role: "admin"` |
+| `{"role": "admin"}` | **422** `validacion` |
+
+La ruta es de **administración** (`Administrador`): un cliente recibe **403**. Se añadió la
+descripción al `openapi.json` para que el uso correcto se vea en `/docs` sin consultar el código.
+
+---
+
 ## 9. Pruebas
 
 Suite nueva en `backend/tests/` (`backend/requirements-dev.txt`, `backend/pytest.ini`).
@@ -748,7 +807,7 @@ escrituras. `get_db` se sobrescribe con `app.dependency_overrides` para inyectar
 | Módulo | Router | Casos |
 |---|---|---|
 | `test_health.py` | Salud | 2 (health + ruta inexistente) |
-| `test_usuario.py` | Usuarios | 6 (login, login con clave incorrecta, correo inexistente, cambio de contraseña, clave actual incorrecta, sin token) |
+| `test_usuario.py` | Usuarios | 10 (login, login con clave incorrecta, correo inexistente, cambio de contraseña, clave actual incorrecta, sin token, registro, **registro con `role` rechazado 422**, **cambio de rol con cuerpo JSON plano**, **cambio de rol con cuerpo objeto 422**, **cambio de rol exige admin 403**) |
 | `test_cliente.py` | Clientes | 4 (actualizar, actualizar inexistente, listar, sin rol admin) |
 | `test_marca.py` | Marcas | 2 (listar, inexistente) |
 | `test_categoria.py` | Categorías | 2 (listar, inexistente) |
@@ -757,7 +816,7 @@ escrituras. `get_db` se sobrescribe con `app.dependency_overrides` para inyectar
 | `test_carrito.py` | Carrito | 4 (agregar, consultar, cupón inexistente, cantidad 0) |
 | `test_pedido.py` | Pedidos | 7 (detalle, historial, PDF, inexistente, transición inválida, `shipped`, devolución reintegra stock) |
 | `test_inventario.py` | Inventario | 6 (listar stock, bodegas, registrar movimiento, producto inexistente, stock insuficiente, sin rol admin) |
-| `test_promocion.py` | Promociones | 6 (listar, crear, período inválido, categoría inexistente, obtener inexistente, listar cupones) |
+| `test_promocion.py` | Promociones | 9 (listar, crear, período inválido, categoría inexistente, obtener inexistente, listar cupones, cupones sin token, cupones con cliente 403, crear cupón con cliente 403) |
 | `test_resena.py` | Reseñas | 6 (listar, crear, duplicada, sin compra, mis reseñas, puntaje inválido) |
 | `test_reporte.py` | Reportes | 6 (R1, R6, R3, sin rol admin, sin año, año fuera de rango) |
 | `test_preventa.py` | Preventas | 9 (mis preventas, suscribir, duplicada, producto lanzado, contacto inválido, listar por producto, listar pendientes, sin rol admin, notificar inexistente) |
@@ -766,13 +825,15 @@ escrituras. `get_db` se sobrescribe con `app.dependency_overrides` para inyectar
 | `test_envio.py` *(nuevo)* | Envíos | 7 (zonas, sin token, costo, destino sin zona 409, cambiar estado, sin rol admin, inexistente 404, estado inválido 422) |
 | `test_devolucion.py` *(nuevo)* | Devoluciones | 17 (solicitar, varias líneas, listar, consultar, devolución ajena 404, listado admin, cantidad excedida 409, línea no comprada 422, pedido no entregado 409, pedido ajeno 403, **aprobación con reintegro único**, doble resolución 409, rechazo sin mover stock, resolución sin rol admin 403) |
 
-**Resultado de la última ejecución** (Docker con `LudikardDB` saludable y Flyway en V8):
+**Resultado de la última ejecución** (Docker con `LudikardDB` saludable y Flyway en V9):
 
 ```
-$ cd backend && python -m pytest -q
-........................................................................ [ 67%]
-..................................                                       [100%]
-106 passed in 17.82s
+$ cd backend && python -m pytest -q -W error
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 94%]
+.............                                                            [100%]
+229 passed in 35.74s
 ```
 
 **0 warnings**: el filtro `ignore::DeprecationWarning` de `backend/pytest.ini` sigue eliminado, así que
@@ -830,5 +891,6 @@ verdad.
 ---
 
 *Auditoría inicial: 2026-12-02 contra la base `LudikardDB` en esquema V8. Estado tras las correcciones:
-2026-12-03, esquema V8 (migraciones consolidadas `V1…V7` + ampliación aditiva
-`V8__devoluciones_y_moderacion_resenas.sql`).*
+2026-12-05, esquema V9 (migraciones consolidadas `V1…V7` + ampliaciones aditivas `V8` y `V9`; ronda 3b:
+§8.5 — registro siempre cliente, catálogo de cupones solo de administración y cuerpo JSON plano del
+cambio de rol).*

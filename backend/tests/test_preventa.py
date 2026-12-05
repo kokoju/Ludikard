@@ -146,3 +146,62 @@ def test_notificar_preventa_inexistente(http: TestClient, token_admin: str) -> N
 
     assert respuesta.status_code == 404
     assert respuesta.json()["code"] == "no_encontrado"
+
+
+def test_notificar_preventa_marca_el_estado(
+    http: TestClient, token_admin: str, token_cliente_sin_preventa: str
+) -> None:
+    """Camino feliz: notificar deja la suscripción en estado `notificado`.
+
+    La API solo **registra** la notificación: no envía correos ni SMS.
+    """
+    creada = http.post(
+        f"{API}/preventas",
+        json={
+            "product_id": PRODUCTO_EN_PREVENTA,
+            "canal_preferido": "correo",
+            "correo": "cliente02@correo.cr",
+        },
+        headers=cabecera(token_cliente_sin_preventa),
+    )
+    assert creada.status_code == 201, creada.text
+    suscripcion_id = creada.json()["id"]
+
+    respuesta = http.post(
+        f"{API}/preventas/{suscripcion_id}/notificar", headers=cabecera(token_admin)
+    )
+
+    assert respuesta.status_code == 204, respuesta.text
+    listado = http.get(
+        f"{API}/preventas/productos/{PRODUCTO_EN_PREVENTA}", headers=cabecera(token_admin)
+    )
+    assert listado.status_code == 200, listado.text
+    suscripcion = next(
+        item for item in listado.json() if item["id"] == suscripcion_id
+    )
+    assert suscripcion["estado"] == "notificado"
+    assert suscripcion["fecha_notificacion"] is not None
+
+
+def test_notificar_preventa_requiere_admin(
+    http: TestClient, token_cliente_sin_preventa: str
+) -> None:
+    """Error: un cliente no puede marcar una preventa como notificada (403)."""
+    creada = http.post(
+        f"{API}/preventas",
+        json={
+            "product_id": PRODUCTO_EN_PREVENTA,
+            "canal_preferido": "correo",
+            "correo": "cliente02@correo.cr",
+        },
+        headers=cabecera(token_cliente_sin_preventa),
+    )
+    assert creada.status_code == 201, creada.text
+
+    respuesta = http.post(
+        f"{API}/preventas/{creada.json()['id']}/notificar",
+        headers=cabecera(token_cliente_sin_preventa),
+    )
+
+    assert respuesta.status_code == 403
+

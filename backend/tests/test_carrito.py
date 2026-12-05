@@ -45,6 +45,47 @@ def test_aplicar_cupon_inexistente(http: TestClient, token_cliente: str) -> None
     assert respuesta.json()["code"] == "cupon_invalido"
 
 
+def test_aplicar_cupon_vigente(http: TestClient, token_cliente: str) -> None:
+    """Camino feliz: aplicar un cupón vigente deja el código en el carrito."""
+    http.post(
+        f"{API}/carrito/items",
+        json={"product_id": 1, "quantity": 1},
+        headers=cabecera(token_cliente),
+    )
+
+    respuesta = http.post(
+        f"{API}/carrito/cupon",
+        json="BIENVENIDA10",
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 200, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["coupon_code"] == "BIENVENIDA10"
+    assert cuerpo["discount_amount"] > 0
+
+
+def test_quitar_cupon(http: TestClient, token_cliente: str) -> None:
+    """Camino feliz: quitar el cupón devuelve el carrito sin descuento."""
+    http.post(
+        f"{API}/carrito/items",
+        json={"product_id": 1, "quantity": 1},
+        headers=cabecera(token_cliente),
+    )
+    http.post(
+        f"{API}/carrito/cupon",
+        json="BIENVENIDA10",
+        headers=cabecera(token_cliente),
+    )
+
+    respuesta = http.delete(f"{API}/carrito/cupon", headers=cabecera(token_cliente))
+
+    assert respuesta.status_code == 200, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["coupon_code"] is None
+    assert cuerpo["discount_amount"] == 0
+
+
 def test_agregar_item_con_cantidad_cero(http: TestClient, token_cliente: str) -> None:
     """Error: una cantidad no positiva se rechaza en el schema con 422."""
     respuesta = http.post(

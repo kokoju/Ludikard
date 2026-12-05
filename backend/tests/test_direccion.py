@@ -29,6 +29,49 @@ def test_crear_direccion(http: TestClient, token_cliente: str) -> None:
     assert cuerpo["user_id"] == 2
 
 
+def test_actualizar_direccion(http: TestClient, token_cliente: str) -> None:
+    """Camino feliz: el cliente actualiza su dirección y recibe la ficha nueva."""
+    creada = http.post(
+        f"{API}/direcciones", json=DIRECCION, headers=cabecera(token_cliente)
+    )
+    assert creada.status_code == 201, creada.text
+    direccion_id = creada.json()["id"]
+
+    respuesta = http.put(
+        f"{API}/direcciones/{direccion_id}",
+        json={"province": "Heredia", "city": "Heredia", "zip_code": "30101"},
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 200, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["id"] == direccion_id
+    assert cuerpo["province"] == "Heredia"
+    assert cuerpo["city"] == "Heredia"
+    assert cuerpo["zip_code"] == "30101"
+    # Lo que no se envió se conserva.
+    assert cuerpo["line_1"] == DIRECCION["line_1"]
+
+
+def test_eliminar_direccion(http: TestClient, token_cliente: str) -> None:
+    """Camino feliz: el cliente elimina su propia dirección."""
+    creada = http.post(
+        f"{API}/direcciones", json=DIRECCION, headers=cabecera(token_cliente)
+    )
+    assert creada.status_code == 201, creada.text
+    direccion_id = creada.json()["id"]
+
+    respuesta = http.delete(
+        f"{API}/direcciones/{direccion_id}", headers=cabecera(token_cliente)
+    )
+
+    assert respuesta.status_code == 204, respuesta.text
+    consulta = http.get(
+        f"{API}/direcciones/{direccion_id}", headers=cabecera(token_cliente)
+    )
+    assert consulta.status_code == 404
+
+
 def test_obtener_direccion_ajena(http: TestClient, token_cliente: str) -> None:
     """Error: una dirección de otro usuario responde 404 (código 50007)."""
     respuesta = http.get(f"{API}/direcciones/999999", headers=cabecera(token_cliente))

@@ -25,10 +25,18 @@ class UsuarioCrear(UsuarioBase):
 
     La contraseña llega en texto plano al schema pero el service la convierte a
     hash bcrypt antes de llamar al procedimiento almacenado.
+
+    **El registro público solo crea clientes.** El campo `role` no existe en
+    este schema y `extra="forbid"` hace que mandar `role` en el cuerpo sea un
+    **422**: nadie puede autoascenderse a administrador por la API pública.
+    Para crear un administrador, un administrador registra al usuario (que
+    nace como cliente) y luego llama a `PUT /usuarios/{id}/rol` con el cuerpo
+    JSON plano `"admin"`.
     """
 
+    model_config = ConfigDict(extra="forbid")
+
     password: Password
-    role: Annotated[str, Field(pattern=r"^(client|admin)$")] = "client"
 
     @field_validator("password")
     @classmethod

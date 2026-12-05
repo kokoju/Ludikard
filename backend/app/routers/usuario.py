@@ -187,10 +187,25 @@ def actualizar_usuario(
     "/{usuario_id}/rol",
     response_model=UsuarioRespuesta,
     summary="Cambia el rol de un usuario (administración)",
+    description=(
+        "Cambia el rol de un usuario.\n\n"
+        "**El cuerpo es un JSON plano con el rol, no un objeto:** "
+        '`"admin"` o `"client"` (por ejemplo `PUT /usuarios/7/rol` con el '
+        'cuerpo `"admin"`). No es `{"role": "admin"}`.\n\n'
+        "El registro público (`POST /usuarios/registro`) **siempre crea "
+        "clientes**: este endpoint es la única forma de crear administradores."
+    ),
 )
 def cambiar_rol(
     usuario_id: int,
-    role: Annotated[str, Body(pattern=r"^(client|admin)$")],
+    role: Annotated[
+        str,
+        Body(
+            pattern=r"^(client|admin)$",
+            examples=["admin"],
+            json_schema_extra={"title": "Rol", "description": "Rol nuevo: admin | client"},
+        ),
+    ],
     _administrador: Administrador,
     servicio: ServicioUsuario,
     connection: Conexion,

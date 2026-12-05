@@ -1,140 +1,112 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Pedidos</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg bg-tertiary-container text-on-tertiary-container font-bold shadow-sm transition-all font-body-md text-body-md flex items-center justify-between" data-path="pedidos" href="pedidos.html"><span>Pedidos</span><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse"></span></a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="resenas" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold">Admin Master</div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none">superuser@ludikard.cr</div></div></div></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
-<!-- Script to update shell active sidebar state -->
-
-<!-- MÓDULO BREADCRUMB & METADATA BAR -->
-
-<!-- HEADER & TOP ACTIONS -->
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Pedidos</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg bg-tertiary-container text-on-tertiary-container font-bold shadow-sm transition-all font-body-md text-body-md flex items-center justify-between" data-path="pedidos" href="pedidos.html"><span>Pedidos</span><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse"></span></a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario<span id="badge-inventario-bajo-minimo" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-error text-on-error font-code-sql text-[10px] font-bold" title="Productos por debajo del stock mínimo"></span></a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="resenas" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold"><span id="admin-nombre">Admin Master</span></div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none"><span id="admin-correo">superuser@ludikard.cr</span></div></div></div><button id="cerrar-sesion-admin" class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-on-surface-variant hover:text-error transition-colors" title="Cerrar Sesión" type="button"><span class="material-symbols-outlined text-[16px]">logout</span><span>Cerrar Sesión</span></button></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
+<!-- Page Header & Global Screen Actions -->
 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-lg bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
 <div class="max-w-3xl">
 <div class="flex items-center gap-space-sm mb-1">
 <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Gestión de Pedidos y Despacho</h1>
-
 </div>
 <p class="font-body-md text-body-md text-on-surface-variant">
-        Control del ciclo de vida de órdenes, validación de pagos, transición de estados transaccionales (<span class="text-on-surface font-semibold">En preparación, Confirmado, Enviado, Entregado, Cancelado</span>) y generación de guías de despacho courier (Costa Rica: GAM y Envíos Regionales).
+        Listado y detalle de las órdenes de la tienda contra <span class="text-on-surface font-semibold">GET /pedidos/admin/listar</span> y
+        <span class="text-on-surface font-semibold">GET /pedidos/{id}</span>, con la transición de estados validada por la base
+        (<span class="text-on-surface font-semibold">dbo.order_status_transitions</span>) y el comprobante en PDF del pedido.
       </p>
 </div>
 <div class="flex flex-wrap items-center gap-space-xs">
-<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-title-sm transition-all shadow-sm">
-<span class="material-symbols-outlined text-[18px] text-primary">description</span>
-<span>Exportar Manifiesto (PDF/CSV)</span>
-</button>
-<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-title-sm transition-all shadow-sm">
+<a class="flex items-center gap-1.5 px-space-md py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-title-sm transition-all shadow-sm" href="auditoria.html">
 <span class="material-symbols-outlined text-[18px] text-secondary">history</span>
 <span>Auditoría (Trigger Log)</span>
-</button>
-<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-title-sm transition-all shadow-md">
-<span class="material-symbols-outlined text-[18px]">add_circle</span>
-<span>+ Registrar Pedido Manual / B2B</span>
+</a>
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-title-sm transition-all shadow-md" id="btn-refrescar-pedidos" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+<span>Actualizar</span>
 </button>
 </div>
 </div>
-<!-- BUSINESS RULES & TRANSACTIONAL INTEGRITY BANNER -->
-
-<!-- KPI SUMMARY CARDS (4 METRICS) -->
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-lg">
+<!-- KPI Cards (datos reales de la página cargada) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md mb-space-lg">
 <!-- Card 1 -->
 <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Pedidos Activos del Día</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Pedidos en la página</span>
 <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
 <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
 </div>
 </div>
 <div class="flex items-baseline gap-2 mb-2">
-<span class="font-display-hero text-display-hero leading-none text-on-surface">38</span>
-<span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center">
-<span class="material-symbols-outlined text-[14px]">arrow_upward</span> +14% vs ayer
+<span class="font-display-hero text-display-hero leading-none text-on-surface" id="kpi-pedidos-total">—</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">
+        pedidos cargados
         </span>
 </div>
 <div class="w-full bg-surface-container rounded-full h-1.5 mb-2 overflow-hidden flex">
-<div class="bg-secondary h-full" style="width: 37%" title="14 En preparación"></div>
-<div class="bg-primary h-full" style="width: 31%" title="12 Confirmados"></div>
-<div class="bg-surface-tint h-full" style="width: 32%" title="12 En tránsito"></div>
+<div class="bg-secondary h-full" id="kpi-barra-prep" style="width: 0%" title="En preparación"></div>
+<div class="bg-primary h-full" id="kpi-barra-conf" style="width: 0%" title="Confirmados"></div>
+<div class="bg-surface-tint h-full" id="kpi-barra-env" style="width: 0%" title="Enviados"></div>
 </div>
 <div class="flex items-center justify-between font-code-sql text-[11px] text-on-surface-variant">
-<span>14 Prep</span>
+<span id="kpi-pedidos-prep">0 Prep</span>
 <span>•</span>
-<span>12 Conf</span>
+<span id="kpi-pedidos-conf">0 Conf</span>
 <span>•</span>
-<span>12 Ruta</span>
+<span id="kpi-pedidos-env">0 Env</span>
 </div>
 </div>
 <!-- Card 2 -->
 <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Tiempo Prom. Despacho</span>
-<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-tertiary">
-<span class="material-symbols-outlined text-[18px]">timer</span>
-</div>
-</div>
-<div class="flex items-baseline gap-2 mb-2">
-<span class="font-display-hero text-display-hero leading-none text-on-surface">4.2</span>
-<span class="font-headline-sm text-headline-sm text-on-surface-variant">hrs</span>
-<span class="font-label-sm text-label-sm text-tertiary font-bold ml-auto flex items-center">
-<span class="material-symbols-outlined text-[14px]">trending_down</span> -1.1 hrs GAM
-        </span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-        Promedio de picking y despacho en centro logístico GAM bajo SLA &lt; 6 hrs.
-      </p>
-</div>
-<!-- Card 3 -->
-<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
-<div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Valor en Despacho Hoy</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Valor de los pedidos listados</span>
 <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
 <span class="material-symbols-outlined text-[18px]">payments</span>
 </div>
 </div>
 <div class="flex items-baseline gap-1 mb-2">
-<span class="font-headline-lg text-headline-lg font-bold text-on-surface">₡2,840,500</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface" id="kpi-pedidos-valor">—</span>
 </div>
 <div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
-<span>28 bultos procesados</span>
-<span class="font-code-sql text-tertiary font-bold">100% ASEGURADO</span>
+<span id="kpi-pedidos-valor-nota">Suma de total_price</span>
+<span class="font-code-sql text-tertiary font-bold">SIN IVA</span>
 </div>
 </div>
-<!-- Card 4 -->
-<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
-<div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-error font-bold">Alertas de Entrega</span>
-<div class="w-8 h-8 rounded-lg bg-error-container flex items-center justify-center text-error">
-<span class="material-symbols-outlined text-[18px]">notification_important</span>
 </div>
-</div>
-<div class="flex items-baseline gap-2 mb-2">
-<span class="font-display-hero text-display-hero leading-none text-error">2</span>
-<span class="font-headline-sm text-headline-sm text-error">Incidencias</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate" title="1 Cartago (dirección incompleta), 1 Alajuela (reintento)">
-        1 dirección Cartago • 1 reintento Alajuela
-      </p>
-</div>
-</div>
-<!-- FILTROS, BUSCADOR Y TABS RÁPIDAS -->
+<!-- FILTROS, BUSCADOR Y TABS RÁPIDOS -->
 <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm mb-space-lg flex flex-col gap-space-md">
 <!-- Quick filter tabs -->
-<div class="flex items-center gap-space-xs overflow-x-auto pb-1">
-<button class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1" id="pedidosTabs">
+<button class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm flex items-center gap-1.5 shadow-sm whitespace-nowrap" data-estado="" type="button">
 <span>Todos</span>
-<span class="bg-white/20 px-1.5 py-0.5 rounded-full text-[11px] font-code-sql">38</span>
+<span class="bg-white/20 px-1.5 py-0.5 rounded-full text-[11px] font-code-sql" id="tab-conteo-">0</span>
 </button>
-<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="pending" type="button">
+<span>Pendientes</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-pending">0</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="confirmed" type="button">
+<span>Confirmados</span>
+<span class="bg-surface-container-highest text-primary px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-confirmed">0</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="processing" type="button">
 <span>Por Preparar</span>
-<span class="bg-secondary-fixed text-on-secondary-fixed px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold">14</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-processing">0</span>
 </button>
-<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap">
-<span>Listos para Envío</span>
-<span class="bg-surface-container-highest text-primary px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold">12</span>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="shipped" type="button">
+<span>Enviados</span>
+<span class="bg-primary-fixed text-primary px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-shipped">0</span>
 </button>
-<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap">
-<span>En Ruta Courier</span>
-<span class="bg-primary-fixed text-primary px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold">12</span>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="delivered" type="button">
+<span>Entregados</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-delivered">0</span>
 </button>
-<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap">
-<span>Completados Hoy</span>
-<span class="bg-tertiary-fixed text-on-tertiary-fixed px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold">46</span>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="completed" type="button">
+<span>Completados</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-completed">0</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="cancelled" type="button">
+<span>Cancelados</span>
+<span class="bg-error-container text-error px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-cancelled">0</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors whitespace-nowrap" data-estado="refunded" type="button">
+<span>Reembolsados</span>
+<span class="bg-error-container text-error px-1.5 py-0.5 rounded-full text-[11px] font-code-sql font-bold" id="tab-conteo-refunded">0</span>
 </button>
 </div>
 <!-- Filter selectors row -->
@@ -142,60 +114,49 @@
 <!-- Search input -->
 <div class="lg:col-span-4 relative">
 <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[20px]">search</span>
-<input class="w-full pl-10 pr-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" placeholder="Buscar por #Pedido, Cédula, Cliente o N° Guía..." type="text" value="#LDK-2024-8905">
+<input class="w-full pl-10 pr-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" id="pedidos-buscar" placeholder="Buscar por N° de pedido o por cliente..." type="search">
 </div>
 <!-- State Select -->
 <div class="lg:col-span-2">
-<select class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm">
+<select class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" id="pedidos-estado">
 <option value="">Estado: Todos</option>
-<option value="PREP">En preparación (14)</option>
-<option selected="" value="CONF">Confirmado (12)</option>
-<option value="SHIP">Enviado (12)</option>
-<option value="DELV">Entregado</option>
-<option value="CANC">Cancelado</option>
+<option value="pending">Pendiente</option>
+<option value="confirmed">Confirmado</option>
+<option value="processing">En preparación</option>
+<option value="shipped">Enviado</option>
+<option value="delivered">Entregado</option>
+<option value="completed">Completado</option>
+<option value="cancelled">Cancelado</option>
+<option value="refunded">Reembolsado</option>
 </select>
 </div>
-<!-- Province Select -->
-<div class="lg:col-span-2">
-<select class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm">
-<option value="">Provincia: Todas</option>
-<option selected="" value="SJ">San José (GAM)</option>
-<option value="HER">Heredia</option>
-<option value="ALA">Alajuela</option>
-<option value="CAR">Cartago</option>
-<option value="RUR">Regional / Correos CR</option>
-</select>
+<!-- Date range + Refresh button -->
+<div class="lg:col-span-4 flex items-center gap-space-xs">
+<div class="flex-1 relative">
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[12px] shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="pedidos-desde" title="Pedidos creados desde esta fecha" type="date">
 </div>
-<!-- Payment Method -->
-<div class="lg:col-span-2">
-<select class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm">
-<option value="">Pago: Todos</option>
-<option value="SINPE">Sinpe Móvil Verificado</option>
-<option value="CARD">Tarjeta Crédito / Débito</option>
-<option value="B2B">Transferencia Bancaria</option>
-</select>
+<div class="flex-1 relative">
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[12px] shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="pedidos-hasta" title="Pedidos creados hasta esta fecha" type="date">
 </div>
-<!-- Date selector + Refresh button -->
-<div class="lg:col-span-2 flex items-center gap-space-xs">
-<div class="relative flex-1">
-<input class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[12px] shadow-sm cursor-pointer" readonly="" type="text" value="24 Oct 2024 (Hoy)">
-</div>
-<button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center transition-colors shadow-sm" title="Refrescar datos con RECOMPILE">
+<button class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center transition-colors shadow-sm" id="btn-refrescar-pedidos-2" title="Refrescar datos">
 <span class="material-symbols-outlined text-[20px] text-primary">sync</span>
 </button>
 </div>
 </div>
+<p class="font-code-sql text-[11px] text-on-surface-variant">
+      Filtros con respaldo en la API: <span class="text-primary">estado</span>, <span class="text-primary">cliente_id</span>, <span class="text-primary">desde</span>, <span class="text-primary">hasta</span>, <span class="text-primary">offset</span>, <span class="text-primary">limit</span>. No hay filtro por provincia ni por método de pago.
+      </p>
 </div>
 <!-- 2-COLUMN MAIN WORKSPACE (TABLE + DETAIL PANEL) -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mb-space-lg">
-<!-- LEFT: MASTER ORDERS TABLE (7 Cols) -->
+<!-- LEFT: MASTER ORDERS TABLE -->
 <div class="lg:col-span-7 flex flex-col gap-space-md">
 <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
 <!-- Table Header Info -->
 <div class="p-space-md flex items-center justify-between bg-surface-container-low">
 <div class="flex items-center gap-2">
-<span class="font-title-sm text-title-sm text-on-surface font-bold">Listado de Órdenes en Proceso</span>
-<span class="px-2 py-0.5 rounded-full font-code-sql text-[11px] bg-surface-container-highest text-on-surface">5 registros mostrados</span>
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Listado de Órdenes</span>
+<span class="px-2 py-0.5 rounded-full font-code-sql text-[11px] bg-surface-container-highest text-on-surface" id="pedidos-conteo">0 registros mostrados</span>
 </div>
 <span class="font-code-sql text-[11px] text-on-surface-variant">ORDEN: Fecha DESC</span>
 </div>
@@ -206,411 +167,85 @@
 <tr>
 <th class="py-3 px-4">N° Pedido / Fecha</th>
 <th class="py-3 px-4">Cliente / ID</th>
-<th class="py-3 px-4">Ítems Resumidos</th>
-<th class="py-3 px-4">Total &amp; Pago</th>
+<th class="py-3 px-4">Total & Descuento</th>
 <th class="py-3 px-4">Estado</th>
 <th class="py-3 px-4 text-right">Acciones</th>
 </tr>
 </thead>
-<tbody class="divide-y-0">
-<!-- ROW 1 (SELECTED / CURRENT) -->
-<tr class="bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer" onclick="selectOrder(this)">
-<td class="py-3 px-4">
-<div class="font-code-sql font-bold text-primary flex items-center gap-1">
-<span class="material-symbols-outlined text-[15px]">arrow_right</span>
-                    #LDK-2024-8905
-                  </div>
-<div class="font-code-sql text-[11px] text-on-surface-variant">24 Oct, 15:42</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-title-sm text-[14px] text-on-surface font-bold">Mariana Villalobos</div>
-<div class="text-[12px] text-on-surface-variant font-code-sql">1-1582-0492 • Montes de Oca, SJ</div>
-</td>
-<td class="py-3 px-4">
-<div class="text-on-surface font-semibold truncate max-w-[180px]" title="Dune: Imperium + Expansión El Auge de Ix">
-                    Dune: Imperium + Auge Ix
-                  </div>
-<div class="text-[11px] text-on-surface-variant font-code-sql">2 artículos • 1.8 kg</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-bold text-on-surface font-code-sql">₡58,800</div>
-<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold font-code-sql bg-tertiary-container/20 text-tertiary">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>SINPE VERIF.
-                  </span>
-</td>
-<td class="py-3 px-4">
-<!-- Confirmado: Azul -->
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold font-label-md bg-surface-container-highest text-primary">
-<span class="w-2 h-2 rounded-full bg-primary"></span> Confirmado
-                  </span>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container shadow-sm" title="Ver y Gestionar Orden">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface shadow-sm" title="Imprimir Guía Térmica">
-<span class="material-symbols-outlined text-[16px]">print</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 2: En Preparación -->
-<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
-<td class="py-3 px-4">
-<div class="font-code-sql font-bold text-on-surface">#LDK-2024-8904</div>
-<div class="font-code-sql text-[11px] text-on-surface-variant">24 Oct, 15:18</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-title-sm text-[14px] text-on-surface font-bold">Carlos Mora Solano</div>
-<div class="text-[12px] text-on-surface-variant font-code-sql">3-0391-0812 • Curridabat, SJ</div>
-</td>
-<td class="py-3 px-4">
-<div class="text-on-surface font-semibold truncate max-w-[180px]">Ark Nova + Mapa Adicional</div>
-<div class="text-[11px] text-on-surface-variant font-code-sql">2 artículos • 2.4 kg</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-bold text-on-surface font-code-sql">₡64,500</div>
-<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold font-code-sql bg-surface-container text-on-surface-variant">
-                    TARJETA (VISA)
-                  </span>
-</td>
-<td class="py-3 px-4">
-<!-- En preparación: Ámbar -->
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold font-label-md bg-secondary-fixed text-on-secondary-fixed">
-<span class="w-2 h-2 rounded-full bg-secondary"></span> En preparación
-                  </span>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[16px]">print</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 3: Enviado / En Tránsito -->
-<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
-<td class="py-3 px-4">
-<div class="font-code-sql font-bold text-on-surface">#LDK-2024-8902</div>
-<div class="font-code-sql text-[11px] text-on-surface-variant">24 Oct, 14:05</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-title-sm text-[14px] text-on-surface font-bold">Esteban Barquero</div>
-<div class="text-[12px] text-on-surface-variant font-code-sql">1-1772-0391 • Belén, Heredia</div>
-</td>
-<td class="py-3 px-4">
-<div class="text-on-surface font-semibold truncate max-w-[180px]">Catan: El Maletín 25 Años</div>
-<div class="text-[11px] text-on-surface-variant font-code-sql">1 artículo • 3.1 kg</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-bold text-on-surface font-code-sql">₡72,000</div>
-<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold font-code-sql bg-tertiary-container/20 text-tertiary">
-                    SINPE VERIF.
-                  </span>
-</td>
-<td class="py-3 px-4">
-<!-- Enviado: Púrpura -->
-<div class="flex flex-col">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold font-label-md bg-primary-fixed text-primary">
-<span class="w-2 h-2 rounded-full bg-primary"></span> Enviado
-                    </span>
-<span class="font-code-sql text-[10px] text-on-surface-variant mt-0.5">MOOV-CR-899182</span>
-</div>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[16px]">print</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 4: Entregado -->
-<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
-<td class="py-3 px-4">
-<div class="font-code-sql font-bold text-on-surface">#LDK-2024-8898</div>
-<div class="font-code-sql text-[11px] text-on-surface-variant">24 Oct, 11:22</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-title-sm text-[14px] text-on-surface font-bold">Valeria Chinchilla</div>
-<div class="text-[12px] text-on-surface-variant font-code-sql">2-0651-0941 • Escazú, SJ</div>
-</td>
-<td class="py-3 px-4">
-<div class="text-on-surface font-semibold truncate max-w-[180px]">3x Dragon Shield Matte Black</div>
-<div class="text-[11px] text-on-surface-variant font-code-sql">3 artículos • 0.6 kg</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-bold text-on-surface font-code-sql">₡28,500</div>
-<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold font-code-sql bg-surface-container text-on-surface-variant">
-                    TARJETA (MC)
-                  </span>
-</td>
-<td class="py-3 px-4">
-<!-- Entregado: Verde esmeralda -->
-<div class="flex flex-col">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold font-label-md bg-tertiary-fixed text-on-tertiary-fixed">
-<span class="w-2 h-2 rounded-full bg-tertiary"></span> Entregado
-                    </span>
-<span class="font-code-sql text-[10px] text-tertiary mt-0.5">Firma receptor OK</span>
-</div>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[16px]">print</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 5: Cancelado -->
-<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
-<td class="py-3 px-4">
-<div class="font-code-sql font-bold text-on-surface line-through opacity-75">#LDK-2024-8889</div>
-<div class="font-code-sql text-[11px] text-on-surface-variant">24 Oct, 09:14</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-title-sm text-[14px] text-on-surface font-bold">Andrés Monge R.</div>
-<div class="text-[12px] text-on-surface-variant font-code-sql">1-1920-0112 • Liberia, Gte</div>
-</td>
-<td class="py-3 px-4">
-<div class="text-on-surface font-semibold truncate max-w-[180px]">Terraforming Mars Big Box</div>
-<div class="text-[11px] text-on-surface-variant font-code-sql">1 artículo • 5.2 kg</div>
-</td>
-<td class="py-3 px-4">
-<div class="font-bold text-on-surface font-code-sql line-through">₡89,000</div>
-<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold font-code-sql bg-error-container text-error">
-                    REEMBOLSADO
-                  </span>
-</td>
-<td class="py-3 px-4">
-<!-- Cancelado: Rojo -->
-<div class="flex flex-col">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold font-label-md bg-error-container text-error">
-<span class="w-2 h-2 rounded-full bg-error"></span> Cancelado
-                    </span>
-<span class="font-code-sql text-[10px] text-error mt-0.5">Sin comprobante SINPE</span>
-</div>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface opacity-50 cursor-not-allowed">
-<span class="material-symbols-outlined text-[16px]">print</span>
-</button>
-</div>
-</td>
-</tr>
+<tbody class="divide-y-0" id="pedidosTableBody">
 </tbody>
 </table>
 </div>
-<!-- Table Pagination & Bulk Status -->
+<!-- Table Pagination -->
 <div class="p-space-sm bg-surface-container flex flex-wrap items-center justify-between gap-space-xs font-code-sql text-[11px] text-on-surface-variant">
 <div class="flex items-center gap-2">
-<span>Mostrando 1 - 5 de 38 órdenes activas</span>
+<span id="pedidos-resumen">Mostrando 0 pedidos en esta página</span>
 <span class="text-outline">|</span>
-<span class="text-primary font-bold">CURSOR SERVER-SIDE PAGINATED</span>
+<span class="text-primary font-bold">GET /pedidos/admin/listar</span>
 </div>
 <div class="flex items-center gap-1">
-<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" disabled="">Anterior</button>
-<span class="px-2 py-1 rounded bg-primary text-on-primary font-bold">1</span>
-<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">2</button>
-<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">3</button>
-<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">Siguiente</button>
-</div>
-</div>
-</div>
-<!-- Quick Delivery Route Map Visual Indicator -->
-<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-xs">
-<div class="flex items-center justify-between mb-1">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px] text-tertiary">near_me</span>
-<span class="font-title-sm text-title-sm text-on-surface font-bold">Monitoreo de Rutas GAM (Moovin &amp; Flota Propia Ludikard)</span>
-</div>
-<span class="font-code-sql text-[11px] text-tertiary font-bold bg-tertiary-fixed/40 px-2 py-0.5 rounded">8 UNIDADES EN RUTA</span>
-</div>
-<div class="w-full h-36 bg-cover bg-center rounded-lg relative overflow-hidden flex items-end p-space-sm shadow-inner" data-location="San Jose, Costa Rica" style="background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCm_ULiCU_gyXiOU0v3sPSAj7j7VmJSR7m4HYSl0l7HBsEC9MNT9-_hOvPr9fs9H9ZxO4YWBX7iMBb3fX5_7qo9dSrEhfhJuDFE5H5F8bq9I795Yy7mGYRTBJycsHRA0z4VYjErIkQWzdB2klIs1bBbNAqgTVkdgMoIy4cAPXP4i-zTHaAyNEjUtHe85Ne0Ku59mEIt0SarqJpTGQrHvgYRP8Dga_EfzCR8TvywjAI&quot;);">
-<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-inverse-surface/30 to-transparent"></div>
-<div class="relative z-10 flex items-center justify-between w-full text-inverse-on-surface font-code-sql text-[11px]">
-<span class="flex items-center gap-1 font-bold">
-<span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-ping"></span> RUTA 01: San Pedro - Curridabat - Cartago Centro
-            </span>
-<span>PRÓXIMO DESTINO: Barrio Dent (16:35)</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="pedidosPagAnterior" type="button">Anterior</button>
+<span class="px-2 py-1 rounded bg-primary text-on-primary font-bold" id="pedidosPagActual">1</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="pedidosPagSiguiente" type="button">Siguiente</button>
 </div>
 </div>
 </div>
 </div>
-<!-- RIGHT: DETAIL & STATE TRANSITION PANEL (5 Cols) -->
+<!-- RIGHT: DETAIL & STATE TRANSITION PANEL -->
 <div class="lg:col-span-5 flex flex-col gap-space-md">
-<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex flex-col gap-space-md sticky top-20">
-<!-- Panel Header -->
-<div class="flex items-start justify-between pb-space-xs border-b border-surface-container">
-<div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex flex-col gap-space-md sticky top-20" id="pedidoDetalle">
+</div>
+</div>
+</div>
+<!-- DEVOLUCIONES -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="p-space-md flex items-center justify-between bg-surface-container-low">
 <div class="flex items-center gap-2">
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">#LDK-2024-8905</span>
-<span class="px-2 py-0.5 rounded text-[11px] font-bold font-code-sql bg-surface-container-highest text-primary">CONFIRMADO</span>
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Devoluciones</span>
+<span class="px-2 py-0.5 rounded-full font-code-sql text-[11px] bg-surface-container-highest text-on-surface" id="devoluciones-conteo">0 registros mostrados</span>
 </div>
-<p class="font-code-sql text-[12px] text-on-surface-variant mt-0.5">GUID: 8fa73c21-789a-41d3-982c-491bb40f8219</p>
+<span class="font-code-sql text-[11px] text-on-surface-variant">GET /devoluciones/admin/listar</span>
 </div>
-<button class="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant" title="Cerrar vista detalle">
-<span class="material-symbols-outlined text-[20px]">close</span>
-</button>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<tr>
+<th class="py-3 px-4">Devolución / Pedido</th>
+<th class="py-3 px-4">Cliente</th>
+<th class="py-3 px-4">Motivo</th>
+<th class="py-3 px-4">Monto</th>
+<th class="py-3 px-4">Estado</th>
+<th class="py-3 px-4 text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y-0" id="devolucionesTableBody">
+</tbody>
+</table>
 </div>
-<!-- Customer & Delivery Target -->
-<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px] text-primary">person_pin</span> Destinatario &amp; Entrega
-            </span>
-<span class="font-code-sql text-[11px] text-tertiary font-bold">GAM EXPRESS</span>
-</div>
-<div class="font-title-sm text-[15px] text-on-surface font-bold">Mariana Villalobos Arroyo</div>
-<div class="font-code-sql text-[12px] text-on-surface-variant">Cédula: 1-1582-0492 • Tel: +506 8841-9920</div>
-<div class="mt-1 pt-1 border-t border-surface-container/60 font-body-sm text-body-sm text-on-surface">
-<p class="font-semibold text-primary">San José, Montes de Oca, San Pedro</p>
-<p class="text-on-surface-variant text-[13px]">De la Iglesia de Fátima, 250m Sur y 75m Este, Condominio Los Arcos, Casa #14B.</p>
-</div>
-<div class="flex items-center gap-2 mt-1 pt-1">
-<span class="material-symbols-outlined text-[14px] text-secondary">explore</span>
-<span class="font-code-sql text-[11px] text-on-surface-variant">Waze Pin: 9.9328° N, -84.0519° W</span>
-</div>
-</div>
-<!-- Order Items & Inventory Picking Verification -->
-<div>
-<div class="flex items-center justify-between mb-2">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Artículos y Picking (Bodega Central)</span>
-<span class="font-code-sql text-[11px] text-tertiary font-bold">PICKING 100% OK</span>
-</div>
-<div class="space-y-2">
-<!-- Item 1 -->
-<div class="p-space-xs rounded-lg bg-surface-container flex items-center justify-between">
+<div class="p-space-sm bg-surface-container flex flex-wrap items-center justify-between gap-space-xs font-code-sql text-[11px] text-on-surface-variant">
 <div class="flex items-center gap-2">
-<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-[18px]">casino</span>
+<span id="devoluciones-resumen">Mostrando 0 devoluciones en esta página</span>
 </div>
-<div>
-<div class="font-title-sm text-[13px] text-on-surface font-bold">Dune: Imperium (Edición Base)</div>
-<div class="font-code-sql text-[10px] text-on-surface-variant">SKU: DUNE-IMP-ES • Pasillo 3-B</div>
-</div>
-</div>
-<div class="text-right">
-<div class="font-code-sql text-[12px] font-bold text-on-surface">1x ₡38,000</div>
-<span class="text-[9px] font-code-sql text-tertiary bg-tertiary-fixed/30 px-1 py-0.5 rounded font-bold">KARDEX DEDUCIDO</span>
-</div>
-</div>
-<!-- Item 2 -->
-<div class="p-space-xs rounded-lg bg-surface-container flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-[18px]">extension</span>
-</div>
-<div>
-<div class="font-title-sm text-[13px] text-on-surface font-bold">Dune: Imperium - El Auge de Ix</div>
-<div class="font-code-sql text-[10px] text-on-surface-variant">SKU: DUNE-EXP-IX • Pasillo 3-C</div>
-</div>
-</div>
-<div class="text-right">
-<div class="font-code-sql text-[12px] font-bold text-on-surface">1x ₡20,800</div>
-<span class="text-[9px] font-code-sql text-tertiary bg-tertiary-fixed/30 px-1 py-0.5 rounded font-bold">KARDEX DEDUCIDO</span>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="devolucionesPagAnterior" type="button">Anterior</button>
+<span class="px-2 py-1 rounded bg-primary text-on-primary font-bold" id="devolucionesPagActual">1</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="devolucionesPagSiguiente" type="button">Siguiente</button>
 </div>
 </div>
 </div>
-</div>
-<!-- Breakdown Calculations -->
-<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-1 font-body-sm text-[13px]">
-<div class="flex justify-between text-on-surface-variant">
-<span>Subtotal Mercadería</span>
-<span class="font-code-sql text-on-surface">₡49,823</span>
-</div>
-<div class="flex justify-between text-on-surface-variant">
-<span>Tarifa Envío (GAM Express)</span>
-<span class="font-code-sql text-on-surface">₡2,500</span>
-</div>
-<div class="flex justify-between text-on-surface-variant">
-<span>Impuestos incluidos en el precio (sin IVA por separado)</span>
-<span class="font-code-sql text-on-surface">—</span>
-</div>
-<div class="flex justify-between font-bold text-title-sm text-on-surface pt-1 border-t border-surface-container">
-<span>Total Orden</span>
-<span class="font-code-sql text-primary font-extrabold text-[16px]">₡52,323</span>
-</div>
-</div>
-<!-- TRANSACTIONAL STATE UPDATE FORM -->
-<form class="flex flex-col gap-space-sm pt-2 border-t border-surface-container" onsubmit="event.preventDefault(); triggerOrderStateCommit();">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px]">lock_reset</span> Actualizar Estado Transaccional
-            </span>
-<span class="font-code-sql text-[10px] text-on-surface-variant">TRIGGER: AFTER UPDATE</span>
-</div>
-<!-- Target State Select -->
-<div>
-<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Estado Destino de la Máquina de Estados</label>
-<select class="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="select-estado" onchange="validateGuideRequirement(this.value)">
-<option value="CONF">Confirmado (Estado Actual)</option>
-<option value="PREP">En preparación (Volver a Bodega)</option>
-<option selected="" value="SHIP">Enviado / En Tránsito (Generar Guía)</option>
-<option value="DELV">Entregado al Destinatario</option>
-<option value="CANC">Cancelado (Disparar Rollback Stock)</option>
-</select>
-</div>
-<!-- Courier & Tracking inputs -->
-<div class="grid grid-cols-2 gap-space-xs">
-<div>
-<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Operador Courier</label>
-<select class="w-full px-2.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="select-courier">
-<option selected="" value="MOOVIN">Moovin Express</option>
-<option value="CCR">Correos de Costa Rica</option>
-<option value="LUDI">Mensajería Propia Ludikard</option>
-</select>
-</div>
-<div>
-<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">N° Guía / Tracking ID</label>
-<input class="w-full px-2.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[12px] focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="input-guia" type="text" value="MOOV-CR-89052024">
-</div>
-</div>
-<!-- Stored Procedure Dynamic Notice -->
-<div class="p-space-xs rounded-lg bg-tertiary-container/10 border-l-2 border-tertiary flex items-start gap-2" id="notice-sp">
-<span class="material-symbols-outlined text-[16px] text-tertiary mt-0.5">terminal</span>
-<div class="font-code-sql text-[11px] text-on-surface">
-<span class="font-bold text-tertiary">EXEC dbo.sp_Pedidos_ActualizarEstadoPedido</span>
-<div class="text-on-surface-variant">@PedidoID=8905, @NuevoEstado='SHIP', @Courier='MOOVIN', @Guia='MOOV-CR-89052024'</div>
-</div>
-</div>
-<!-- ACTION BUTTONS: COMMIT VS CANCEL -->
-<div class="flex flex-col gap-2 mt-1">
-<button class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-tertiary hover:bg-tertiary-container text-on-tertiary font-title-sm text-title-sm font-bold transition-all shadow-md" type="submit">
-<span class="material-symbols-outlined text-[18px]">save</span>
-<span>Guardar y Emitir Guía (COMMIT TRAN)</span>
-</button>
-<button class="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-surface-container hover:bg-error-container hover:text-error text-on-surface-variant font-label-md text-label-md uppercase tracking-wider transition-all" onclick="confirmCancelOrder()" type="button">
-<span class="material-symbols-outlined text-[16px]">cancel</span>
-<span>Cancelar Pedido (sp_RevertirReservaStock)</span>
-</button>
-</div>
-</form>
-</div>
-</div>
-</div>
-<!-- RDBMS TECHNICAL SPECIFICATIONS FOOTER PANEL -->
-
-<!-- Interactive JavaScript for visual transitions and mock simulation -->
-
 </div></main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
 
 
 
 
 
-<script src="../js/pedidos.js" defer></script></body></html>
+  <!-- Capa común: scripts clásicos, sin módulos ES -->
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/header-admin.js" defer></script>
+
+  <script src="../js/pedidos.js" defer></script></body></html>
