@@ -951,7 +951,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 
 ## A9. Gestión y Mantenimiento de Clientes
 
-**Archivos:** `frontend/admin/html/clientes.html` · `frontend/admin/js/clientes.js` (solo resalta el enlace del sidebar)
+**Archivos:** `frontend/admin/html/clientes.html` · `frontend/admin/js/clientes.js` (directorio de clientes + usuarios y roles contra la API)
 **Rol:** admin
 
 ### Datos quemados → endpoint
@@ -1007,6 +1007,58 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 8. **Segmentación «VIP»**: no hay endpoint (parcial con `GET /api/v1/reportes/r1/top-clientes`).
 9. **Editar el correo del cliente**: `ClienteActualizar` solo admite `first_name`, `last_name` y `phone_number` (`PUT /api/v1/usuarios/{usuario_id}` sí acepta `email`, pero es de administración de usuarios, no de clientes).
 10. La pantalla **no tiene JS de datos**: `clientes.js` solo marca el enlace activo del sidebar ⇒ los 5 clientes son HTML estático.
+
+### Estado actual (frontend conectado a la API)
+
+**Directorio de clientes (dos fuentes distintas, a propósito):**
+
+- Listado: `GET /api/v1/clientes` con `busqueda` (nombre, `username` o correo), `is_active`,
+  `offset` y `limit` (paginación con `limit + 1`). La búsqueda del backend **no** cubre el
+  teléfono ni el id, y el collation de SQL Server distingue acentos (`María` sí coincide,
+  `Maria` no).
+- Ficha: `GET /api/v1/clientes/{id}` → `id`, `username`, `first_name`, `last_name`, `email`,
+  `phone_number`, `is_active`, `joined_at`, `last_login`, `total_pedidos`, `total_comprado`.
+- Editar: `PUT /api/v1/clientes/{id}` con `{first_name, last_name, phone_number}`; un **422**
+  se pinta campo a campo con `Ludikard.ui.pintarErroresValidacion`.
+- Activar / desactivar: `PUT /api/v1/clientes/{id}/estado` con `{is_active, motivo?}`
+  (el `motivo` es opcional y solo se manda al desactivar), con confirmación previa.
+- Pedidos del cliente: `GET /api/v1/pedidos/admin/listar?cliente_id={id}`.
+- **Ojo**: `sp_clientes_listar` y `sp_clientes_obtener_por_id` filtran por
+  `role = 'client'`, así que un cliente promovido a administrador **sale del directorio**
+  (y su ficha pasa a dar 404).
+
+**Usuarios y roles (panel aparte):**
+
+- Listado: `GET /api/v1/usuarios` con `busqueda`, `role`, `is_active`, `offset` y `limit`
+  (aquí sí aparecen los administradores, con su `role`).
+- Rol de un usuario: `GET /api/v1/usuarios/{id}`; cambiarlo:
+  `PUT /api/v1/usuarios/{id}/rol` con el cuerpo JSON **plano** `"admin"` o `"client"`
+  (mandar `{"role": …}` es un **422**).
+- Alta: `POST /api/v1/usuarios/registro` (nace **cliente**). La pantalla tiene una casilla
+  «Crear como administrador»: si se marca, después del 201 se promueve la cuenta con
+  `PUT /api/v1/usuarios/{id}/rol` (dos llamadas; si la segunda falla se avisa). Un correo
+  repetido es un **409** con el mensaje del backend; un dato inválido, un **422** pintado
+  campo a campo.
+
+**Top de clientes:** `GET /api/v1/reportes/r1/top-clientes` → `cliente_id`, `cliente_nombre`,
+`monto_comprado`, `cantidad_pedidos`, `productos_diferentes` (alimenta el KPI «Top cliente (R1)»
+y la lista «Top Clientes por Monto»).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- La **cédula/DIMEX** (el campo no existe) y la búsqueda «por Cédula/DIMEX».
+- Los **Ludipuntos**, los **tiers** (Oro/Plata/Bronce/Diamante), «1pt=₡10» y «Membresía/Experta».
+- La **reputación**, los contracargos, los *lockouts* y las disputas.
+- La **auditoría por cliente** y la **exportación del directorio** (CSV/Excel): el botón
+  «Auditoría» quedó como enlace a la pantalla global de auditoría (`auditoria.html`).
+- Las **direcciones de otro cliente**: las cinco rutas de `/direcciones` son «mis direcciones»,
+  así que la pestaña «Direcciones» se quitó.
+- La pestaña «Seguridad» (sin endpoint): su lugar lo ocupa la pestaña «Estado»
+  (`is_active` + `motivo`), que sí tiene contrato.
+- «Últ: Hace 2h» (última **compra**): `ClienteRespuesta` solo trae `last_login`; la tabla
+  muestra «Últ. acceso» y los pedidos reales van en la pestaña «Pedidos».
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 

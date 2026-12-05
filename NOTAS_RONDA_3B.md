@@ -121,9 +121,10 @@ y se avisa con un toast (no se revierte el registro, que ya está confirmado).
 
 ### D10. A1, A10 y A11 (maquetas) también llevan guard y cabecera
 
-Se añadió `Ludikard.auth.requerirAdmin()` y `header-admin.js` a A1 (dashboard), A10 (auditoría) y
-A11 (reportes). El guard vive en un JS propio mínimo de cada pantalla, **no** en la cabecera, para
-no cambiar el comportamiento de las pantallas de la ronda 3c antes de conectarlas.
+Las tres pantallas ya cargaban `header-admin.js` (ronda 3a) y en esta ronda se les añadió el
+guard `Ludikard.auth.requerirAdmin()` en un JS propio mínimo de cada pantalla (ver **D18**): sin
+sesión de admin van al login. El guard **no** va en la cabecera, para no cambiar el
+comportamiento de las pantallas de la ronda 3c antes de conectarlas.
 
 ### D11. A6 · Las fechas de vigencia se muestran como calendario, no como instante
 
@@ -147,4 +148,62 @@ una nota que dice dónde se valida el cupón.
 **Alternativa descartada.** Dejar el simulador con los números del diseño. Se descartó porque
 serían datos simulados dentro de una pantalla conectada a la API real (la tarea pide *no
 simular*).
+
+### D13. A9 · El directorio de clientes y el panel de usuarios son **dos listados distintos**
+
+**Decisión.** La pantalla tiene dos fuentes, a propósito:
+
+- **Directorio de clientes**: `GET /clientes` (con `total_pedidos` y `total_comprado`),
+  filtrado por `busqueda` e `is_active`.
+- **Panel «Usuarios y Roles»**: `GET /usuarios` (con `role`), que es donde se promueve o degrada
+  a alguien con `PUT /usuarios/{id}/rol`.
+
+**Motivo.** `sp_clientes_listar` y `sp_clientes_obtener_por_id` filtran por `role = 'client'`:
+en cuanto una cuenta se promueve a administrador **sale del directorio** y su ficha pasa a dar
+404. Por eso el rol no puede vivir en la tabla de clientes, y por eso la pantalla avisa con un
+toast cuando un cliente deja de estar en el directorio.
+
+**Alternativa descartada.** Mostrar la insignia de rol en la tabla de clientes. Se descartó
+porque para tener el rol de cada fila habría que pedir `GET /usuarios` y cruzarlo con la página
+del directorio: las dos listas tienen paginación y filtros propios, así que el cruce no es
+fiable (un cliente puede estar en la página 2 del directorio y en la página 1 de usuarios).
+
+### D14. A9 · El correo del cliente es de **solo lectura** en el inspector
+
+**Decisión.** La ficha del cliente edita `first_name`, `last_name` y `phone_number` (lo que
+admite `ClienteActualizar`). El correo se muestra, pero no se edita ahí.
+
+**Motivo.** `PUT /clientes/{id}` no admite `email`. Editarlo con `PUT /usuarios/{id}` (que sí lo
+admite) mezclaría dos entidades distintas en un mismo formulario de «ficha de cliente» y dejaría
+ambigua la fuente del dato.
+
+**Alternativa descartada.** Mandar el correo a `PUT /usuarios/{id}` cuando cambie. Se descartó
+por la mezcla de entidades y porque el usuario administra su propio correo desde «Mi perfil» del
+área de cliente.
+
+### D15. A9 · El teléfono se manda como **cadena**, incluso vacía, para poder borrarlo
+
+**Decisión.** El campo del teléfono se manda tal cual (cadena vacía si el usuario lo borra).
+
+**Motivo.** `sp_clientes_actualizar` usa `COALESCE` para los nombres y un
+`CASE WHEN @phone_number IS NULL THEN phone_number ELSE @phone_number END` para el teléfono:
+mandar `null` **no** borra el teléfono, lo deja igual. Con la cadena vacía sí se borra.
+
+**Alternativa descartada.** Traducir el campo vacío a `null` (parece más limpio). Se descartó
+porque el teléfono quedaría imposible de borrar desde la pantalla.
+
+### D16. A9 · El motivo de la desactivación es **opcional** y solo se manda al desactivar
+
+`sp_clientes_activar_desactivar` borra `suspension_reason` al reactivar, así que la pantalla solo
+manda `motivo` cuando desactiva. Ambas acciones (desactivar y reactivar) piden confirmación.
+
+### D17. A9 · «Últ: Hace 2h» pasó a ser «Últ. acceso»
+
+`ClienteRespuesta` no trae la última **compra**, solo `last_login`. La tabla muestra el último
+acceso con su fecha real y los pedidos del cliente están en la pestaña «Pedidos»
+(`GET /pedidos/admin/listar?cliente_id=`).
+
+**Alternativa descartada.** Derivar la última compra cruzando los pedidos de cada cliente. Se
+descartó porque sería una llamada extra **por fila** para un dato que ya sale de la pestaña de
+pedidos.
 
