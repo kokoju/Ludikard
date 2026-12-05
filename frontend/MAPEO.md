@@ -724,6 +724,42 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 9. **Nombres de SP mostrados en la UI que no existen**: `sp_Promociones_CrearOModificar` (`js:183`) y `sp_CalcularCarritoDescuento` (`html:657`) — el segundo es un alias sin endpoint; el primero corresponde a `sp_promociones_crear` / `sp_promociones_actualizar`.
 10. **Precios**: la UI mezcla un valor **porcentual** (`15`) con el modelo de fracción (`0.15`); hay que convertir al enviar.
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Campañas: `GET /api/v1/promociones` (`categoria_id`, `offset`, `limit`=100, paginación
+  con `limit + 1`). Alta `POST /api/v1/promociones`, edición
+  `PUT /api/v1/promociones/{id}` y baja lógica `PUT /api/v1/promociones/{id}/desactivar`
+  (sin body).
+- Cupones: `GET /api/v1/promociones/cupones/listar?solo_vigentes=false` (**solo de
+  administración**) y alta `POST /api/v1/promociones/cupones`
+  (`code`, `discount`, `valid_until`).
+- Categorías del formulario y del filtro: `GET /api/v1/categorias`.
+- Descuentos: la API guarda una **fracción** `0..1`; la pantalla trabaja en porcentaje y
+  convierte con `Ludikard.format.porcentajeAFraccion()` y
+  `Ludikard.format.fraccionAPorcentaje()`.
+- Fechas: `start_date`, `end_date` y `valid_until` son fronteras de calendario (la base
+  las guarda a medianoche) y se muestran con `Ludikard.format.fechaCalendario()`, que no
+  mueve el día al convertir de zona horaria.
+- Estados deducidos de los datos reales: una campaña es **vigente** (`is_active` y dentro
+  de su período), **programada** (`start_date` futura), **vencida** (`end_date` pasada) o
+  **desactivada** (`is_active = false`); un cupón es **vigente** mientras `valid_until` no
+  haya pasado.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Edición y desactivación de cupones, redenciones, contadores de uso y cupos, compra
+  mínima, tipos de descuento distintos de fracción (monto fijo, envío gratis) y reglas de
+  acumulación / 1 uso por cédula / solo VIP.
+- El simulador de canje: el checkout del cliente valida su cupón con
+  `POST /api/v1/carrito/cupon` y el carrito del admin no existe, así que la pantalla no
+  puede calcular un descuento real.
+- KPIs de descuentos, redenciones, efectividad y alertas de cupo; exportación de
+  promociones/cupones y auditoría de cupones.
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A7. Control de Inventario y Movimientos

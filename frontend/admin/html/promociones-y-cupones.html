@@ -1,536 +1,194 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Promociones y Cupones</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="pedidos" href="pedidos.html">Pedidos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario<span id="badge-inventario-bajo-minimo" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-error text-on-error font-code-sql text-[10px] font-bold" title="Productos por debajo del stock mínimo"></span></a><a class="px-space-xs py-2 rounded-lg bg-tertiary-container text-on-tertiary-container font-bold shadow-sm transition-all font-body-md text-body-md flex items-center justify-between" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones<span class="w-2 h-2 rounded-full bg-tertiary-fixed inline-block animate-pulse ml-2 status-dot"></span></a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="resenas" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="auditoria" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md flex items-center justify-between" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold"><span id="admin-nombre">Admin Master</span></div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none"><span id="admin-correo">superuser@ludikard.cr</span></div></div></div><button id="cerrar-sesion-admin" class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-on-surface-variant hover:text-error transition-colors" title="Cerrar Sesión" type="button"><span class="material-symbols-outlined text-[16px]">logout</span><span>Cerrar Sesión</span></button></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
-<!-- SCRIPT DE SINCRONIZACIÓN DE NAVEGACIÓN LATERAL -->
-
-<!-- SECCIÓN SUPERIOR: METADATA RDBMS & ACCIONES PRINCIPALES -->
-<div class="flex flex-col gap-space-sm mb-space-lg">
-<!-- Breadcrumb Técnico RDBMS -->
-
-<!-- Título y Acciones -->
-<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md"><div><h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Gestión de Promociones y Cupones</h1><p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-1">Configuración de campañas de descuento (porcentaje, monto fijo en CRC, 2x1 en expansiones, envío gratis GAM), reglas de cupones, límites de redención por usuario y control de concurrencia para evitar sobre-aplicación.</p></div><div class="flex flex-col gap-2 shrink-0"><div class="flex items-center gap-2"><button class="px-4 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 shadow-sm text-xs font-semibold whitespace-nowrap" onclick="showNotification('Consultando registro histórico de redenciones dbo.CuponesUsados...')"><span class="material-symbols-outlined text-[18px] text-tertiary">history</span><span>Auditoría de Cupones (Log)</span></button><button class="px-4 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 shadow-sm text-xs font-semibold whitespace-nowrap" onclick="showNotification('Exportando lote de promociones en formato CSV...')"><span class="material-symbols-outlined text-[18px] text-on-surface-variant">download</span><span>Exportar Reporte (CSV)</span></button></div><button class="w-full py-2.5 px-5 rounded-xl bg-primary text-white hover:bg-primary-container transition-all flex items-center justify-center gap-2 shadow-sm text-sm font-semibold whitespace-nowrap" onclick="focusCouponForm()"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>+ Crear Nueva Promoción</span></button></div></div>
+<!-- Page Header & Global Screen Actions -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-lg bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="max-w-3xl">
+<div class="flex items-center gap-space-sm mb-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Gestión de Promociones y Cupones</h1>
 </div>
-<!-- BANNER DE INTEGRIDAD ACID Y CONTROL CONCURRENTE -->
-
-<!-- TARJETAS KPI DE RENDIMIENTO TRANSACCIONAL -->
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Campañas contra <span class="text-on-surface font-semibold">GET /promociones</span> y cupones contra
+        <span class="text-on-surface font-semibold">GET /promociones/cupones/listar</span>. El descuento se guarda
+        como fracción (<span class="font-code-sql text-[12px]">0.15</span> = 15 %) y la API solo admite ese tipo:
+        no hay monto fijo ni envío gratis.
+      </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-xs">
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-title-sm transition-all shadow-md" id="btn-refrescar-promociones" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+<span>Actualizar</span>
+</button>
+</div>
+</div>
+<!-- KPI Cards (datos reales de las páginas cargadas) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-lg">
-<!-- KPI 1 -->
+<!-- Card 1 -->
 <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Campañas Activas</span>
-<div class="w-8 h-8 rounded-lg bg-primary-container/10 text-primary flex items-center justify-center">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Campañas registradas</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
 <span class="material-symbols-outlined text-[18px]">campaign</span>
 </div>
 </div>
-<div>
-<div class="font-display-hero-mobile text-display-hero-mobile text-on-surface font-extrabold tracking-tight">8</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-<span>4 Cupones • 2 Auto-Categoría • 2 VIP</span>
-</p>
+<div class="flex items-baseline gap-2 mb-2">
+<span class="font-display-hero text-display-hero leading-none text-on-surface" id="kpi-promociones-total">—</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">en la página</span>
 </div>
-<div class="w-full bg-surface-container rounded-full h-1 mt-3">
-<div class="bg-primary h-1 rounded-full" style="width: 72%;"></div>
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden flex">
+<div class="bg-tertiary h-full" id="kpi-barra-vigentes" style="width: 0%" title="Vigentes"></div>
+<div class="bg-primary h-full" id="kpi-barra-programadas" style="width: 0%" title="Programadas"></div>
+</div>
+<div class="flex items-center justify-between font-code-sql text-[11px] text-on-surface-variant">
+<span id="kpi-promociones-vigentes">0 vigentes</span>
+<span>•</span>
+<span id="kpi-promociones-programadas">0 programadas</span>
 </div>
 </div>
-<!-- KPI 2 -->
+<!-- Card 2 -->
 <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Total Descontado (Mes)</span>
-<div class="w-8 h-8 rounded-lg bg-tertiary-container/15 text-tertiary flex items-center justify-center">
-<span class="material-symbols-outlined text-[18px]">payments</span>
-</div>
-</div>
-<div>
-<div class="font-price-lg text-price-lg text-on-surface font-extrabold tracking-tight">₡1,425,800</div>
-<p class="font-body-sm text-body-sm text-tertiary font-semibold mt-1 flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px]">trending_up</span>
-<span>+18.4% vs mes anterior</span>
-</p>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1 mt-3">
-<div class="bg-tertiary h-1 rounded-full" style="width: 82%;"></div>
-</div>
-</div>
-<!-- KPI 3 -->
-<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
-<div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Redenciones Exitosas</span>
-<div class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center">
-<span class="material-symbols-outlined text-[18px]">check_circle</span>
-</div>
-</div>
-<div>
-<div class="font-display-hero-mobile text-display-hero-mobile text-on-surface font-extrabold tracking-tight">342 Canjes</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 flex items-center gap-1">
-<span class="font-bold text-on-surface">84.6%</span>
-<span>efectividad en checkout</span>
-</p>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1 mt-3">
-<div class="bg-secondary-container h-1 rounded-full" style="width: 84%;"></div>
-</div>
-</div>
-<!-- KPI 4 -->
-<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
-<div class="flex items-center justify-between mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider text-secondary">Alertas de Límite / Cupo</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Cupones vigentes</span>
 <div class="w-8 h-8 rounded-lg bg-secondary-container/20 text-secondary flex items-center justify-center">
-<span class="material-symbols-outlined text-[18px]">notification_important</span>
+<span class="material-symbols-outlined text-[18px]">sell</span>
 </div>
 </div>
-<div>
-<div class="font-headline-md text-headline-md text-secondary font-extrabold tracking-tight">2 Próximos</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 truncate">
-          Cupón <span class="font-code-sql font-bold text-secondary">DUNE20</span> al 94% de 100 usos
-        </p>
+<div class="flex items-baseline gap-2 mb-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface" id="kpi-cupones-vigentes">—</span>
 </div>
-<div class="w-full bg-surface-container rounded-full h-1 mt-3">
-<div class="bg-error h-1 rounded-full animate-pulse" style="width: 94%;"></div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span id="kpi-cupones-nota">de los cupones registrados</span>
+<span class="font-code-sql text-tertiary font-bold">SIN REDENCIONES</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Descuento promedio</span>
+<div class="w-8 h-8 rounded-lg bg-tertiary-container/15 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">percent</span>
+</div>
+</div>
+<div class="flex items-baseline gap-1 mb-2">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold" id="kpi-descuento-promedio">—</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span>de las campañas de la página</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Próxima a vencer</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-container/20 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">event</span>
+</div>
+</div>
+<div class="flex items-baseline gap-1 mb-2">
+<span class="font-headline-md text-headline-md text-secondary font-extrabold truncate" id="kpi-proxima-nombre">—</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span id="kpi-proxima-fecha">Sin campañas vigentes</span>
 </div>
 </div>
 </div>
 <!-- BARRA DE FILTROS Y ESTADOS -->
 <div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm mb-space-lg flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-sm">
 <!-- Pestañas de Estado -->
-<div class="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0" id="filterTabs">
-<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold whitespace-nowrap transition-colors" onclick="setActiveTab(this, 'all')">
-        Todos (14)
+<div class="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0" id="promocionesTabs">
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold whitespace-nowrap transition-colors" data-estado="todas" type="button">
+        Todas (<span id="tab-conteo-todas">0</span>)
       </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-colors" onclick="setActiveTab(this, 'activos')">
-        Activos (8)
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-colors" data-estado="vigentes" type="button">
+        Vigentes (<span id="tab-conteo-vigentes">0</span>)
       </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-colors" onclick="setActiveTab(this, 'programados')">
-        Programados (3)
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-colors" data-estado="programadas" type="button">
+        Programadas (<span id="tab-conteo-programadas">0</span>)
       </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-colors" onclick="setActiveTab(this, 'agotados')">
-        Vencidos / Agotados (3)
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-colors" data-estado="vencidas" type="button">
+        Vencidas (<span id="tab-conteo-vencidas">0</span>)
       </button>
 </div>
 <!-- Buscador y Selectores -->
 <div class="flex flex-wrap items-center gap-space-xs">
 <div class="relative flex-1 min-w-[220px]">
 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
-<input class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest rounded-lg border-0 shadow-sm text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="searchInput" oninput="filterCouponsTable(this.value)" placeholder="Buscar por código o campaña..." type="text">
+<input class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest rounded-lg border-0 shadow-sm text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="promo-buscar" placeholder="Buscar por nombre o categoría..." type="text">
 </div>
-<select class="bg-surface-container-lowest text-on-surface text-body-sm font-body-sm rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" onchange="filterByType(this.value)">
-<option value="">Tipo: Todos</option>
-<option value="Porcentaje">Porcentaje %</option>
-<option value="Monto Fijo">Monto Fijo ₡</option>
-<option value="Envío Gratis">Envío Gratis GAM</option>
-<option value="Combo">Combo / Expansión</option>
-</select>
-<select class="bg-surface-container-lowest text-on-surface text-body-sm font-body-sm rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" onchange="filterByScope(this.value)">
-<option value="">Alcance: Todos</option>
-<option value="Catalogo">Todo el Catálogo</option>
-<option value="Categoria">Categoría Específica</option>
-<option value="SKU">SKU Seleccionado</option>
+<select class="bg-surface-container-lowest text-on-surface text-body-sm font-body-sm rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="promo-categoria">
+<option value="">Categoría: Todas</option>
 </select>
 </div>
 </div>
 <!-- GRID PRINCIPAL: TABLA DE PROMOCIONES (IZQ) + INSPECTOR / CREADOR (DER) -->
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg mb-space-lg items-start">
-<!-- COLUMNA IZQUIERDA: TABLA MAESTRA DE CUPONES (xl:col-span-8) -->
+<!-- COLUMNA IZQUIERDA: TABLA MAESTRA DE CAMPAÑAS -->
 <div class="xl:col-span-8 flex flex-col gap-space-md">
 <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
 <div class="px-space-md py-space-sm bg-surface-container-lowest flex items-center justify-between border-b border-surface-container">
 <div class="flex items-center gap-space-xs">
 <span class="material-symbols-outlined text-primary text-[20px]">local_activity</span>
 <span class="font-title-sm text-title-sm text-on-surface font-bold">Listado Transaccional de Campañas</span>
-<span class="font-code-sql text-[11px] bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">dbo.Promociones (7 en vista activa)</span>
+<span class="font-code-sql text-[11px] bg-surface-container text-on-surface-variant px-2 py-0.5 rounded" id="promociones-conteo">0 registros mostrados</span>
 </div>
-<span class="font-code-sql text-[11px] text-tertiary font-semibold flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-            SYNC LIVE
-          </span>
+<span class="font-code-sql text-[11px] text-on-surface-variant">GET /promociones</span>
 </div>
 <div class="overflow-x-auto">
 <table class="w-full text-left text-body-sm font-body-sm text-on-surface border-collapse" id="promoTable">
 <thead>
 <tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
-<th class="py-3 px-space-md font-bold">Código / Campaña</th>
-<th class="py-3 px-space-sm font-bold">Tipo &amp; Valor</th>
-<th class="py-3 px-space-sm font-bold">Alcance / Regla</th>
+<th class="py-3 px-space-md font-bold">Campaña</th>
+<th class="py-3 px-space-sm font-bold">Categoría</th>
+<th class="py-3 px-space-sm font-bold">Descuento</th>
 <th class="py-3 px-space-sm font-bold">Vigencia</th>
-<th class="py-3 px-space-sm font-bold">Usos / Límite</th>
 <th class="py-3 px-space-sm font-bold">Estado</th>
 <th class="py-3 px-space-md text-right font-bold">Acciones</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-surface-container/50">
-<!-- ROW 1: BIENVENIDA-LDK -->
-<tr class="hover:bg-surface-container-low/60 transition-colors group" data-scope="Catalogo" data-status="Activo" data-type="Porcentaje">
-<td class="py-3 px-space-md">
-<div class="flex flex-col">
-<span class="font-code-sql font-bold text-primary group-hover:text-primary-container transition-colors text-[13px] flex items-center gap-1">
-                      BIENVENIDA-LDK
-                      <span class="material-symbols-outlined text-[14px] text-outline hover:text-on-surface cursor-pointer" onclick="copyToClipboard('BIENVENIDA-LDK')" title="Copiar código">content_copy</span>
-</span>
-<span class="font-body-sm text-[12px] text-on-surface-variant">Bono 1ª Compra Nuevo Jugador</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="px-2 py-0.5 rounded font-code-sql font-bold text-[12px] bg-primary-fixed text-on-primary-fixed">10% OFF</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="text-[12px] flex flex-col">
-<span class="font-semibold text-on-surface">Min: ₡20,000</span>
-<span class="text-on-surface-variant">1 canje p/cédula</span>
-</div>
-</td>
-<td class="py-3 px-space-sm font-code-sql text-[11px] text-on-surface-variant">
-<span>01 Ene - Indefinido</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="w-32">
-<div class="flex justify-between font-code-sql text-[10px] text-on-surface-variant mb-0.5">
-<span>182</span>
-<span class="font-bold">500</span>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-primary h-full rounded-full" style="width: 36.4%;"></div>
-</div>
-<span class="text-[10px] font-code-sql text-on-surface-variant">36% consumido</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-container/15 text-tertiary">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    Activo
-                  </span>
-</td>
-<td class="py-3 px-space-md text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="populateInspector('BIENVENIDA-LDK', '10', 'Porcentaje', '20000', '500')" title="Editar Cupón">
-<span class="material-symbols-outlined text-[17px]">edit</span>
-</button>
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="showNotification('Consultando dbo.CuponesUsados WHERE CuponCodigo = \'BIENVENIDA-LDK\'')" title="Ver Clientes Redimidos">
-<span class="material-symbols-outlined text-[17px]">group</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 2: DUNE20 -->
-<tr class="hover:bg-surface-container-low/60 transition-colors group bg-secondary-container/5" data-scope="SKU" data-status="Activo" data-type="Porcentaje">
-<td class="py-3 px-space-md">
-<div class="flex flex-col">
-<div class="flex items-center gap-1.5">
-<span class="font-code-sql font-bold text-secondary text-[13px]">DUNE20</span>
-<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-secondary-container text-on-secondary-container">ALERTA CUPO</span>
-</div>
-<span class="font-body-sm text-[12px] text-on-surface-variant">Colección Dune: Imperium</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="px-2 py-0.5 rounded font-code-sql font-bold text-[12px] bg-secondary-fixed text-on-secondary-fixed">20% OFF</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="text-[12px] flex flex-col">
-<span class="font-semibold text-on-surface">Línea Dune + Exp</span>
-<span class="text-on-surface-variant">Sin compra mín.</span>
-</div>
-</td>
-<td class="py-3 px-space-sm font-code-sql text-[11px] text-on-surface-variant">
-<span>10 Oct - 30 Nov</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="w-32">
-<div class="flex justify-between font-code-sql text-[10px] text-secondary font-bold mb-0.5">
-<span>94</span>
-<span>100</span>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-error h-full rounded-full" style="width: 94%;"></div>
-</div>
-<span class="text-[10px] font-code-sql text-error font-bold">¡Solo 6 disponibles!</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-container/15 text-tertiary">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    Activo
-                  </span>
-</td>
-<td class="py-3 px-space-md text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="populateInspector('DUNE20', '20', 'Porcentaje', '0', '100')" title="Editar Cupón">
-<span class="material-symbols-outlined text-[17px]">edit</span>
-</button>
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="showNotification('Consultando dbo.CuponesUsados WHERE CuponCodigo = \'DUNE20\'')" title="Ver Clientes Redimidos">
-<span class="material-symbols-outlined text-[17px]">group</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 3: ENVIOGRATIS-GAM -->
-<tr class="hover:bg-surface-container-low/60 transition-colors group" data-scope="Catalogo" data-status="Activo" data-type="Envío Gratis">
-<td class="py-3 px-space-md">
-<div class="flex flex-col">
-<span class="font-code-sql font-bold text-primary group-hover:text-primary-container transition-colors text-[13px] flex items-center gap-1">
-                      ENVIOGRATIS-GAM
-                      <span class="material-symbols-outlined text-[14px] text-outline hover:text-on-surface cursor-pointer" onclick="copyToClipboard('ENVIOGRATIS-GAM')">content_copy</span>
-</span>
-<span class="font-body-sm text-[12px] text-on-surface-variant">Logística GAM Exclusiva</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="px-2 py-0.5 rounded font-code-sql font-bold text-[12px] bg-tertiary-fixed text-on-tertiary-fixed">ENVÍO ₡0</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="text-[12px] flex flex-col">
-<span class="font-semibold text-on-surface">Min: ₡35,000</span>
-<span class="text-on-surface-variant">SJ / HER / CAR</span>
-</div>
-</td>
-<td class="py-3 px-space-sm font-code-sql text-[11px] text-on-surface-variant">
-<span>01 Nov - 31 Dic</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="w-32">
-<div class="flex justify-between font-code-sql text-[10px] text-on-surface-variant mb-0.5">
-<span>66 usos</span>
-<span class="font-semibold">Sin Límite</span>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-tertiary h-full rounded-full" style="width: 100%;"></div>
-</div>
-<span class="text-[10px] font-code-sql text-tertiary">Capacidad Ilimitada</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-container/15 text-tertiary">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    Activo
-                  </span>
-</td>
-<td class="py-3 px-space-md text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="populateInspector('ENVIOGRATIS-GAM', '0', 'Envío Gratis GAM', '35000', '9999')" title="Editar Cupón">
-<span class="material-symbols-outlined text-[17px]">edit</span>
-</button>
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="showNotification('Consultando dbo.CuponesUsados WHERE CuponCodigo = \'ENVIOGRATIS-GAM\'')">
-<span class="material-symbols-outlined text-[17px]">group</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 4: DEVIR-FIESTA -->
-<tr class="hover:bg-surface-container-low/60 transition-colors group" data-scope="Categoria" data-status="Activo" data-type="Porcentaje">
-<td class="py-3 px-space-md">
-<div class="flex flex-col">
-<span class="font-code-sql font-bold text-primary group-hover:text-primary-container transition-colors text-[13px] flex items-center gap-1">
-                      DEVIR-FIESTA
-                      <span class="material-symbols-outlined text-[14px] text-outline hover:text-on-surface cursor-pointer" onclick="copyToClipboard('DEVIR-FIESTA')">content_copy</span>
-</span>
-<span class="font-body-sm text-[12px] text-on-surface-variant">Editorial Devir Iberia</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="px-2 py-0.5 rounded font-code-sql font-bold text-[12px] bg-primary-fixed text-on-primary-fixed">15% OFF</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="text-[12px] flex flex-col">
-<span class="font-semibold text-on-surface">Cat: Eurogames</span>
-<span class="text-on-surface-variant">Min: ₡15,000</span>
-</div>
-</td>
-<td class="py-3 px-space-sm font-code-sql text-[11px] text-on-surface-variant">
-<span>05 Nov - 25 Nov</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="w-32">
-<div class="flex justify-between font-code-sql text-[10px] text-on-surface-variant mb-0.5">
-<span>45</span>
-<span>150</span>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-primary h-full rounded-full" style="width: 30%;"></div>
-</div>
-<span class="text-[10px] font-code-sql text-on-surface-variant">30% consumido</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-container/15 text-tertiary">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    Activo
-                  </span>
-</td>
-<td class="py-3 px-space-md text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="populateInspector('DEVIR-FIESTA', '15', 'Porcentaje', '15000', '150')" title="Editar Cupón">
-<span class="material-symbols-outlined text-[17px]">edit</span>
-</button>
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="showNotification('Consultando dbo.CuponesUsados WHERE CuponCodigo = \'DEVIR-FIESTA\'')">
-<span class="material-symbols-outlined text-[17px]">group</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 5: BLACK-FRIDAY-24 -->
-<tr class="hover:bg-surface-container-low/60 transition-colors group bg-surface-container-low/30" data-scope="Catalogo" data-status="Programado" data-type="Porcentaje">
-<td class="py-3 px-space-md">
-<div class="flex flex-col">
-<span class="font-code-sql font-bold text-on-surface text-[13px] flex items-center gap-1">
-                      BLACK-FRIDAY-24
-                      <span class="material-symbols-outlined text-[14px] text-outline hover:text-on-surface cursor-pointer" onclick="copyToClipboard('BLACK-FRIDAY-24')">content_copy</span>
-</span>
-<span class="font-body-sm text-[12px] text-on-surface-variant">Mega Campaña Anual Black Friday</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="px-2 py-0.5 rounded font-code-sql font-bold text-[12px] bg-secondary-fixed-dim text-on-secondary-fixed">30% OFF</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="text-[12px] flex flex-col">
-<span class="font-semibold text-on-surface">Selección Especial</span>
-<span class="text-on-surface-variant">Excluye TCG</span>
-</div>
-</td>
-<td class="py-3 px-space-sm font-code-sql text-[11px] text-secondary font-bold">
-<span>29 Nov - 02 Dic</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="w-32">
-<div class="flex justify-between font-code-sql text-[10px] text-on-surface-variant mb-0.5">
-<span>0</span>
-<span>1,000</span>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-outline h-full rounded-full" style="width: 0%;"></div>
-</div>
-<span class="text-[10px] font-code-sql text-on-surface-variant">Programado</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary-container/20 text-secondary">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    Programado
-                  </span>
-</td>
-<td class="py-3 px-space-md text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="populateInspector('BLACK-FRIDAY-24', '30', 'Porcentaje', '0', '1000')" title="Editar Cupón">
-<span class="material-symbols-outlined text-[17px]">edit</span>
-</button>
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="showNotification('Campaña programada. No hay canjes aún en dbo.CuponesUsados.')">
-<span class="material-symbols-outlined text-[17px]">schedule</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 6: EXPANSION-BOOST -->
-<tr class="hover:bg-surface-container-low/60 transition-colors group" data-scope="Combo" data-status="Activo" data-type="Monto Fijo">
-<td class="py-3 px-space-md">
-<div class="flex flex-col">
-<span class="font-code-sql font-bold text-primary group-hover:text-primary-container transition-colors text-[13px] flex items-center gap-1">
-                      EXPANSION-BOOST
-                      <span class="material-symbols-outlined text-[14px] text-outline hover:text-on-surface cursor-pointer" onclick="copyToClipboard('EXPANSION-BOOST')">content_copy</span>
-</span>
-<span class="font-body-sm text-[12px] text-on-surface-variant">Juego Base + Expansión en carrito</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="px-2 py-0.5 rounded font-code-sql font-bold text-[12px] bg-surface-container-highest text-primary">-₡5,000 CRC</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="text-[12px] flex flex-col">
-<span class="font-semibold text-on-surface">Bundle Base+Exp</span>
-<span class="text-on-surface-variant">Automático o cupón</span>
-</div>
-</td>
-<td class="py-3 px-space-sm font-code-sql text-[11px] text-on-surface-variant">
-<span>15 Oct - 15 Dic</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="w-32">
-<div class="flex justify-between font-code-sql text-[10px] text-on-surface-variant mb-0.5">
-<span>28</span>
-<span>50</span>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-primary h-full rounded-full" style="width: 56%;"></div>
-</div>
-<span class="text-[10px] font-code-sql text-on-surface-variant">56% consumido</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-tertiary-container/15 text-tertiary">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    Activo
-                  </span>
-</td>
-<td class="py-3 px-space-md text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="populateInspector('EXPANSION-BOOST', '5000', 'Monto Fijo ₡', '25000', '50')" title="Editar Cupón">
-<span class="material-symbols-outlined text-[17px]">edit</span>
-</button>
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="showNotification('Consultando dbo.CuponesUsados WHERE CuponCodigo = \'EXPANSION-BOOST\'')">
-<span class="material-symbols-outlined text-[17px]">group</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- ROW 7: HALLOWEEN24 -->
-<tr class="hover:bg-surface-container-low/60 transition-colors group opacity-70 bg-surface-container-low/20" data-scope="Categoria" data-status="Agotado" data-type="Porcentaje">
-<td class="py-3 px-space-md">
-<div class="flex flex-col">
-<span class="font-code-sql font-bold text-outline text-[13px] line-through">
-                      HALLOWEEN24
-                    </span>
-<span class="font-body-sm text-[12px] text-on-surface-variant">Juegos Temáticos &amp; Terror</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="px-2 py-0.5 rounded font-code-sql font-bold text-[12px] bg-surface-container text-outline">25% OFF</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="text-[12px] flex flex-col text-outline">
-<span>Cat: Terror / Ameritrash</span>
-<span>Venció 31 Oct</span>
-</div>
-</td>
-<td class="py-3 px-space-sm font-code-sql text-[11px] text-outline">
-<span>20 Oct - 31 Oct</span>
-</td>
-<td class="py-3 px-space-sm">
-<div class="w-32">
-<div class="flex justify-between font-code-sql text-[10px] text-outline font-bold mb-0.5">
-<span>80</span>
-<span>80</span>
-</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-outline h-full rounded-full" style="width: 100%;"></div>
-</div>
-<span class="text-[10px] font-code-sql text-error">Cupo 100% agotado</span>
-</div>
-</td>
-<td class="py-3 px-space-sm">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-surface-container text-on-surface-variant">
-<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                    Expirado
-                  </span>
-</td>
-<td class="py-3 px-space-md text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="showNotification('Campaña expirada. Historial auditado con 80 registros en dbo.CuponesUsados.')" title="Ver Historial">
-<span class="material-symbols-outlined text-[17px]">inventory</span>
-</button>
-</div>
-</td>
-</tr>
+<tbody class="divide-y divide-surface-container/50" id="promoTableBody">
 </tbody>
 </table>
 </div>
-<!-- Pie de Tabla con Resumen Relacional -->
+<!-- Pie de Tabla con paginación -->
 <div class="px-space-md py-space-xs bg-surface-container-low/60 flex flex-wrap items-center justify-between text-[11px] font-code-sql text-on-surface-variant border-t border-surface-container">
-<div>MOSTRANDO 7 DE 14 REGLAS REGISTRADAS EN dbo.Promociones</div>
+<div id="promociones-resumen">Mostrando 0 campañas en esta página</div>
 <div class="flex items-center gap-space-xs">
-<span>ISOLATION LEVEL: READ COMMITTED</span>
-<span>•</span>
-<span class="text-tertiary font-bold">SNAPSHOT READY</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="promocionesPagAnterior" type="button">Anterior</button>
+<span class="px-2 py-1 rounded bg-primary text-on-primary font-bold" id="promocionesPagActual">1</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="promocionesPagSiguiente" type="button">Siguiente</button>
 </div>
 </div>
 </div>
+<!-- CATÁLOGO DE CUPONES -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="px-space-md py-space-sm bg-surface-container-lowest flex items-center justify-between border-b border-surface-container">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">sell</span>
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Catálogo de Cupones</span>
+<span class="font-code-sql text-[11px] bg-surface-container text-on-surface-variant px-2 py-0.5 rounded" id="cupones-conteo">0 registros mostrados</span>
 </div>
-<!-- COLUMNA DERECHA: INSPECTOR & CREADOR RÁPIDO (xl:col-span-4) -->
+<span class="font-code-sql text-[11px] text-on-surface-variant">GET /promociones/cupones/listar</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-body-sm font-body-sm text-on-surface border-collapse" id="cuponTable">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-md font-bold">Código</th>
+<th class="py-3 px-space-sm font-bold">Descuento</th>
+<th class="py-3 px-space-sm font-bold">Válido hasta</th>
+<th class="py-3 px-space-sm font-bold">Estado</th>
+<th class="py-3 px-space-md text-right font-bold">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container/50" id="cuponTableBody">
+</tbody>
+</table>
+</div>
+<div class="px-space-md py-space-xs bg-surface-container-low/60 flex flex-wrap items-center justify-between text-[11px] font-code-sql text-on-surface-variant border-t border-surface-container">
+<div id="cupones-resumen">Mostrando 0 cupones</div>
+<div class="text-outline">SIN CONTADOR DE USOS NI CUPO MÁXIMO EN EL CONTRATO</div>
+</div>
+</div>
+</div>
+<!-- COLUMNA DERECHA: INSPECTOR & CREADOR RÁPIDO -->
 <div class="xl:col-span-4 flex flex-col gap-space-md">
 <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md border-t-4 border-primary" id="inspectorCard">
 <div class="flex items-center justify-between mb-space-sm">
@@ -538,165 +196,113 @@
 <span class="material-symbols-outlined text-primary text-[22px]">tune</span>
 <span class="font-title-sm text-title-sm text-on-surface font-bold">Inspector de Promociones</span>
 </div>
-<span class="font-code-sql text-[10px] bg-primary-fixed text-primary px-2 py-0.5 rounded font-bold uppercase">sp_Promociones</span>
+<span class="font-code-sql text-[10px] bg-primary-fixed text-primary px-2 py-0.5 rounded font-bold uppercase">sp_promociones</span>
 </div>
 <!-- Pestañas del Inspector -->
 <div class="flex items-center border-b border-surface-container mb-space-sm text-label-md font-label-md">
-<button class="pb-2 px-2 text-primary border-b-2 border-primary font-bold transition-all" id="tabBasic" onclick="switchInspectorTab('basic')">Datos Básicos</button>
-<button class="pb-2 px-2 text-on-surface-variant hover:text-on-surface transition-all" id="tabRules" onclick="switchInspectorTab('rules')">Restricciones</button>
-<button class="pb-2 px-2 text-on-surface-variant hover:text-on-surface transition-all" id="tabAudit" onclick="switchInspectorTab('audit')">Simulador ACID</button>
+<button class="pb-2 px-2 text-primary border-b-2 border-primary font-bold transition-all" id="tabPromocion" type="button">Promoción</button>
+<button class="pb-2 px-2 text-on-surface-variant hover:text-on-surface transition-all" id="tabCupon" type="button">Cupón</button>
 </div>
-<!-- TAB 1: DATOS BÁSICOS -->
-<div class="flex flex-col gap-space-sm" id="inspectorContentBasic">
-<!-- Código de Cupón con Generador -->
+<!-- PANEL 1: PROMOCIÓN (ALTA / EDICIÓN) -->
+<div class="flex flex-col gap-space-sm" id="inspectorPromocion">
+<form class="flex flex-col gap-space-sm" id="form-promocion" novalidate>
 <div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-              Código de Cupón (UNIQUE)
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="promocion-categoria">
+              Categoría
             </label>
-<div class="flex items-center gap-space-2xs">
-<input class="w-full px-3 py-2 bg-surface rounded-lg font-code-sql text-code-sql font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="couponCodeInput" type="text" value="LDK-TIKTOK-15">
-<button class="px-2.5 py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center shrink-0 transition-colors" onclick="generateRandomCoupon()" title="Generar código aleatorio">
-<span class="material-symbols-outlined text-[18px]">casino</span>
-</button>
-</div>
-<p class="font-body-sm text-[11px] text-outline mt-0.5">Constraint: alfanumérico, sin espacios, máx. 25 chars.</p>
-</div>
-<!-- Tipo y Valor de Descuento -->
-<div class="grid grid-cols-2 gap-space-xs">
-<div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-                Tipo
-              </label>
-<select class="w-full px-2.5 py-2 bg-surface rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="couponTypeSelect" onchange="updateSimValue()">
-<option value="Porcentaje">Porcentaje (%)</option>
-<option value="Monto Fijo">Monto Fijo (₡)</option>
-<option value="Envío Gratis">Envío Gratis GAM</option>
+<select class="w-full px-3 py-2 bg-surface rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="promocion-categoria">
 </select>
 </div>
 <div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-                Valor
-              </label>
-<input class="w-full px-3 py-2 bg-surface rounded-lg font-code-sql text-code-sql font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="couponValueInput" max="100" min="1" oninput="updateSimValue()" type="number" value="15">
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="promocion-nombre">
+              Nombre de la campaña
+            </label>
+<input class="w-full px-3 py-2 bg-surface rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="promocion-nombre" maxlength="100" type="text">
 </div>
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="promocion-descripcion">
+              Descripción
+            </label>
+<textarea class="w-full px-3 py-2 bg-surface rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="promocion-descripcion" maxlength="500" rows="2"></textarea>
 </div>
-<!-- Compra Mínima y Cupo Máximo -->
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="promocion-descuento">
+              Descuento (%)
+            </label>
+<input class="w-full px-3 py-2 bg-surface rounded-lg font-code-sql text-code-sql font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="promocion-descuento" max="100" min="0" step="0.01" type="number" value="10">
+<p class="font-body-sm text-[11px] text-outline mt-0.5">La API guarda la fracción: 10 % se envía como <span class="font-code-sql">0.1</span>.</p>
+</div>
 <div class="grid grid-cols-2 gap-space-xs">
 <div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-                Mínimo (CRC)
-              </label>
-<input class="w-full px-3 py-2 bg-surface rounded-lg font-code-sql text-code-sql text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="couponMinInput" oninput="updateSimValue()" step="1000" type="number" value="25000">
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="promocion-inicio">
+              Fecha inicio
+            </label>
+<input class="w-full px-2 py-1.5 bg-surface rounded-lg text-[12px] font-code-sql text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="promocion-inicio" type="date">
 </div>
 <div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-                Límite Usos
-              </label>
-<input class="w-full px-3 py-2 bg-surface rounded-lg font-code-sql text-code-sql text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="couponLimitInput" type="number" value="200">
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="promocion-fin">
+              Fecha fin
+            </label>
+<input class="w-full px-2 py-1.5 bg-surface rounded-lg text-[12px] font-code-sql text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="promocion-fin" type="date">
 </div>
 </div>
-<!-- Vigencia -->
-<div class="grid grid-cols-2 gap-space-xs">
-<div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-                Fecha Inicio
-              </label>
-<input class="w-full px-2 py-1.5 bg-surface rounded-lg text-[12px] font-code-sql text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" type="date" value="2024-11-01">
-</div>
-<div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-                Fecha Expiración
-              </label>
-<input class="w-full px-2 py-1.5 bg-surface rounded-lg text-[12px] font-code-sql text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" type="date" value="2024-12-31">
-</div>
-</div>
-</div>
-<!-- TAB 2: RESTRICCIONES (Oculto por defecto o conmutable) -->
-<div class="hidden flex flex-col gap-space-sm" id="inspectorContentRules">
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">
-            Reglas de Validación ACID
-          </label>
-<div class="flex flex-col gap-space-xs text-body-sm font-body-sm">
-<label class="flex items-start gap-2 p-2 rounded-lg bg-surface cursor-pointer hover:bg-surface-container transition-colors">
-<input checked="" class="mt-1 rounded text-primary focus:ring-primary" type="checkbox">
-<div>
-<span class="font-bold text-on-surface block">No acumulable con otras promociones</span>
-<span class="text-[11px] text-on-surface-variant">Rechaza canje si ya existe otro descuento en el carrito.</span>
-</div>
-</label>
-<label class="flex items-start gap-2 p-2 rounded-lg bg-surface cursor-pointer hover:bg-surface-container transition-colors">
-<input checked="" class="mt-1 rounded text-primary focus:ring-primary" type="checkbox">
-<div>
-<span class="font-bold text-on-surface block">1 uso por Cédula / Cuenta</span>
-<span class="text-[11px] text-on-surface-variant">Valida índice UNIQUE en <code class="font-code-sql">dbo.CuponesUsados</code>.</span>
-</div>
-</label>
-<label class="flex items-start gap-2 p-2 rounded-lg bg-surface cursor-pointer hover:bg-surface-container transition-colors">
-<input checked="" class="mt-1 rounded text-primary focus:ring-primary" type="checkbox">
-<div>
-<span class="font-bold text-on-surface block">Excluir TCG y Cartas Coleccionables</span>
-<span class="text-[11px] text-on-surface-variant">No aplica en sobres/cajas selladas de Pokémon y MTG.</span>
-</div>
-</label>
-<label class="flex items-start gap-2 p-2 rounded-lg bg-surface cursor-pointer hover:bg-surface-container transition-colors">
-<input class="mt-1 rounded text-primary focus:ring-primary" type="checkbox">
-<div>
-<span class="font-bold text-on-surface block">Solo Clientes VIP / Ludikard Club</span>
-<span class="text-[11px] text-on-surface-variant">Requiere membresía activa en perfil relacional.</span>
-</div>
-</label>
-</div>
-</div>
-<!-- TAB 3: SIMULADOR ACID & PRUEBA EN VIVO -->
-<div class="hidden flex flex-col gap-space-sm" id="inspectorContentAudit">
-<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-space-xs font-code-sql text-[12px]">
-<div class="text-tertiary font-bold flex items-center justify-between">
-<span>TEST BED ATÓMICO</span>
-<span>ISOLATION: SERIALIZABLE</span>
-</div>
-<div class="text-on-surface-variant">EXEC dbo.sp_CalcularCarritoDescuento</div>
-<div class="text-on-surface-variant">@Cupon = '<span id="simCodePreview">LDK-TIKTOK-15</span>',</div>
-<div class="text-on-surface-variant">@SubtotalBruto = ₡45,000.00;</div>
-</div>
-</div>
-<!-- SIMULADOR DINÁMICO INTEGRADO -->
-<div class="mt-space-md pt-space-sm border-t border-surface-container">
-<div class="flex items-center justify-between text-label-sm font-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold">
-<span>Simulador de Canje en Vivo</span>
-<span class="text-tertiary">Carrito Demo (₡45,000)</span>
-</div>
-<div class="bg-surface rounded-xl p-space-xs space-y-1 font-code-sql text-[12px]">
-<div class="flex justify-between text-on-surface-variant">
-<span>Subtotal Carrito:</span>
-<span>₡45,000 CRC</span>
-</div>
-<div class="flex justify-between text-error font-semibold">
-<span id="simLabelDesc">Descuento Estimado (15%):</span>
-<span id="simValueDesc">-₡6&nbsp;750 CRC</span>
-</div>
-<div class="flex justify-between text-on-surface-variant">
-<span>Impuestos incluidos en el precio (sin IVA por separado)</span>
-<span id="simIvaDesc">Incluido</span>
-</div>
-<div class="flex justify-between text-on-surface font-extrabold text-[13px] pt-1 border-t border-surface-container">
-<span>Total Estimado:</span>
-<span class="text-primary" id="simTotalFinal">₡43&nbsp;223 CRC</span>
-</div>
-</div>
-</div>
-<!-- ACCIONES TRANSACCIONALES DEL INSPECTOR -->
-<div class="mt-space-md flex flex-col gap-space-2xs">
-<button class="w-full py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-all shadow-md flex items-center justify-center gap-2" onclick="commitCouponTransaction()">
+<div class="flex flex-col gap-space-2xs mt-space-sm pt-space-sm border-t border-surface-container">
+<button class="w-full py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-all shadow-md flex items-center justify-center gap-2" type="submit">
 <span class="material-symbols-outlined text-[18px]">verified</span>
-<span>Guardar y Publicar Cupón (COMMIT TRAN)</span>
+<span id="texto-boton-promocion">Guardar y Publicar Campaña</span>
 </button>
-<button class="w-full py-2 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-all flex items-center justify-center gap-2" onclick="resetInspectorForm()">
+<button class="w-full py-2 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-all flex items-center justify-center gap-2" id="btn-restablecer-promocion" type="button">
 <span class="material-symbols-outlined text-[18px]">refresh</span>
 <span>Restablecer Parámetros</span>
 </button>
+<button class="hidden w-full py-2 rounded-xl bg-error-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md transition-all flex items-center justify-center gap-2" id="btn-desactivar-promocion" type="button">
+<span class="material-symbols-outlined text-[18px]">toggle_off</span>
+<span>Desactivar Campaña</span>
+</button>
+</div>
+</form>
+</div>
+<!-- PANEL 2: CUPÓN (ALTA) -->
+<div class="hidden flex-col gap-space-sm" id="inspectorCupon">
+<form class="flex flex-col gap-space-sm" id="form-cupon" novalidate>
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="cupon-codigo">
+              Código de cupón (único)
+            </label>
+<div class="flex items-center gap-space-2xs">
+<input class="w-full px-3 py-2 bg-surface rounded-lg font-code-sql text-code-sql font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="cupon-codigo" maxlength="50" type="text">
+<button class="px-2.5 py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center shrink-0 transition-colors" id="btn-generar-cupon" title="Generar código aleatorio" type="button">
+<span class="material-symbols-outlined text-[18px]">casino</span>
+</button>
+</div>
+<p class="font-body-sm text-[11px] text-outline mt-0.5">Alfanumérico, sin espacios, máx. 50 chars. Un código repetido responde 409.</p>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="cupon-descuento">
+              Descuento (%)
+            </label>
+<input class="w-full px-3 py-2 bg-surface rounded-lg font-code-sql text-code-sql font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="cupon-descuento" max="100" min="0" step="0.01" type="number" value="15">
+</div>
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1 font-bold" for="cupon-vence">
+              Válido hasta
+            </label>
+<input class="w-full px-2 py-1.5 bg-surface rounded-lg text-[12px] font-code-sql text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="cupon-vence" type="date">
+</div>
+<div class="flex flex-col gap-space-2xs mt-space-sm pt-space-sm border-t border-surface-container">
+<button class="w-full py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-all shadow-md flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Guardar y Publicar Cupón</span>
+</button>
+</div>
+</form>
+<p class="font-body-sm text-[11px] text-on-surface-variant bg-surface-container-low rounded-lg p-space-xs">
+      El cupón se aplica en el checkout del cliente con <span class="font-code-sql">POST /carrito/cupon</span>. Este catálogo es
+      <strong class="text-on-surface">solo de administración</strong>: no hay edición ni desactivación de cupones en el contrato.
+    </p>
 </div>
 </div>
-<!-- TARJETA RÁPIDA: REGLAS ACTIVAS DE RESTRICCIÓN EN SQL -->
+<!-- TARJETA: REGLAS REALES DEL SERVIDOR -->
 <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
 <div class="flex items-center gap-2 mb-space-xs">
 <span class="material-symbols-outlined text-tertiary text-[20px]">shield_lock</span>
@@ -705,35 +311,26 @@
 <ul class="space-y-2 text-body-sm font-body-sm text-on-surface-variant">
 <li class="flex items-start gap-2">
 <span class="material-symbols-outlined text-tertiary text-[16px] shrink-0 mt-0.5">check_circle</span>
-<span><strong class="text-on-surface">Atomicidad:</strong> Si el cupo se llena en milisegundos concurrentes, el motor ejecuta <code class="font-code-sql text-[11px] text-error font-bold">ROLLBACK</code> sin afectar órdenes.</span>
+<span><strong class="text-on-surface">Descuento:</strong> solo fracción entre 0 y 1. Un valor fuera de rango es un <code class="font-code-sql text-[11px]">409</code> «PROMOCION_INVALIDA».</span>
 </li>
 <li class="flex items-start gap-2">
 <span class="material-symbols-outlined text-tertiary text-[16px] shrink-0 mt-0.5">check_circle</span>
-<span><strong class="text-on-surface">Auditoría Automática:</strong> El trigger <code class="font-code-sql text-[11px]">TRG_Cupones_AuditoriaUso</code> registra IP, hora y Cédula en cada canje.</span>
+<span><strong class="text-on-surface">Vigencia:</strong> la fecha fin debe ser posterior a la fecha inicio; si no, el mismo <code class="font-code-sql text-[11px]">409</code>.</span>
 </li>
 <li class="flex items-start gap-2">
 <span class="material-symbols-outlined text-tertiary text-[16px] shrink-0 mt-0.5">check_circle</span>
-<span><strong class="text-on-surface">Integridad Referencial:</strong> Cupones asociados a pedidos completados no pueden ser eliminados (SOFT DELETE).</span>
+<span><strong class="text-on-surface">Cupón duplicado:</strong> el código es único; repetirlo responde <code class="font-code-sql text-[11px]">409</code> «DUPLICADO».</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[16px] shrink-0 mt-0.5">check_circle</span>
+<span><strong class="text-on-surface">Sin contadores:</strong> el contrato no expone redenciones, cupos ni compra mínima, así que no se muestran.</span>
 </li>
 </ul>
 </div>
 </div>
 </div>
-<!-- BLOQUE TÉCNICO RDBMS INFERIOR (CONSISTENCIA CON A2, A3, A4, A5, A7) -->
-
-<!-- TOAST / FEEDBACK MODAL (CONTROLADO POR JS) -->
-<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none" id="toastNotification">
-<div class="bg-inverse-surface text-inverse-on-surface px-space-md py-space-sm rounded-xl shadow-2xl flex items-center gap-space-sm border-l-4 border-tertiary max-w-md">
-<span class="material-symbols-outlined text-tertiary text-[22px]" id="toastIcon">check_circle</span>
-<div>
-<div class="font-title-sm text-[13px] font-bold text-inverse-on-surface" id="toastTitle">Transacción Confirmada</div>
-<div class="font-code-sql text-[11px] text-outline-variant" id="toastMessage">Operación realizada con éxito.</div>
 </div>
-</div>
-</div>
-<!-- INTERACTIVIDAD Y LÓGICA FRONT-END -->
-
-</div></main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
+</main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
 
 
 

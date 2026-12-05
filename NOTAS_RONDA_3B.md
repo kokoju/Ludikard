@@ -124,3 +124,27 @@ y se avisa con un toast (no se revierte el registro, que ya está confirmado).
 Se añadió `Ludikard.auth.requerirAdmin()` y `header-admin.js` a A1 (dashboard), A10 (auditoría) y
 A11 (reportes). El guard vive en un JS propio mínimo de cada pantalla, **no** en la cabecera, para
 no cambiar el comportamiento de las pantallas de la ronda 3c antes de conectarlas.
+
+### D11. A6 · Las fechas de vigencia se muestran como calendario, no como instante
+
+`start_date`, `end_date` y `valid_until` son las fronteras de una campaña: la base las guarda a
+medianoche (`2026-01-01T00:00:00`). Se muestran con `Ludikard.format.fechaCalendario()`, que
+toma solo la parte `YYYY-MM-DD`.
+
+**Motivo.** Convertirlas a hora de Costa Rica las movía un día hacia atrás (el 1 de enero se
+mostraba como 31/12/2025) y el rango de vigencia se leía mal.
+
+**Alternativa descartada.** Usar `Ludikard.format.fecha()` (instante en Costa Rica), que es lo
+correcto para `created_at` o `updated_at` pero no para una ventana de días.
+
+### D12. A6 · El simulador de canje se quitó (no se puede hacer real)
+
+El diseño traía un simulador con un carrito de ₡45 000 **hardcodeado** y un descuento estimado.
+No se puede calcular de verdad: el checkout del cliente valida su cupón con
+`POST /carrito/cupon` y el carrito del admin no existe. Se quitó el bloque y se sustituyó por
+una nota que dice dónde se valida el cupón.
+
+**Alternativa descartada.** Dejar el simulador con los números del diseño. Se descartó porque
+serían datos simulados dentro de una pantalla conectada a la API real (la tarea pide *no
+simular*).
+
