@@ -6,6 +6,8 @@ Cubre el hallazgo H1 de la auditoría: el hash vive en la columna
 
 from __future__ import annotations
 
+import uuid
+
 from fastapi.testclient import TestClient
 
 from tests.conftest import API, ADMIN_EMAIL, ADMIN_PASSWORD, cabecera
@@ -82,3 +84,89 @@ def test_perfil_requiere_token(http: TestClient) -> None:
     respuesta = http.get(f"{API}/usuarios/perfil")
 
     assert respuesta.status_code == 401
+
+
+def test_registro_crea_usuario_cliente(http: TestClient) -> None:
+    """Camino feliz: el registro crea el usuario y permite iniciar sesión."""
+    sufijo = uuid.uuid4().hex[:8]
+    correo = f"registro_{sufijo}@correo.cr"
+
+    respuesta = http.post(
+        f"{API}/usuarios/registro",
+        json={
+            "username": f"registro_{sufijo}",
+            "first_name": "Persona",
+            "last_name": "Registrada",
+            "email": correo,
+            "phone_number": "+50688888888",
+            "password": "ClaveNueva2026!",
+            "role": "client",
+        },
+    )
+
+    assert respuesta.status_code == 201, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["email"] == correo
+    assert cuerpo["role"] == "client"
+    assert cuerpo["is_active"] is True
+    assert "password_hash" not in cuerpo
+
+    # Con las credenciales recién creadas se puede iniciar sesión.
+    inicio = http.post(
+        f"{API}/usuarios/login",
+        json={"email": correo, "password": "ClaveNueva2026!"},
+    )
+    assert inicio.status_code == 200, inicio.text
+    assert inicio.json()["usuario"]["email"] == correo
+
+
+def test_registro_rechaza_correo_duplicado(http: TestClient) -> None:
+    """Error: un correo ya registrado responde 409 (código 50008)."""
+    respuesta = http.post(
+        f"{API}/usuarios/registro",
+        json={
+            "username": "repetido",
+            "first_name": "Persona",
+            "last_name": "Repetida",
+            "email": ADMIN_EMAIL,
+            "password": "ClaveNueva2026!",
+        },
+    )
+
+    assert respuesta.status_code == 409
+    assert respuesta.json()["code"] == "duplicado"
+
+
+def test_actualizar_perfil(http: TestClient, token_cliente: str) -> None:
+    """Camino feliz: el cliente actualiza su perfil y recibe la ficha nueva."""
+    respuesta = http.put(
+        f"{API}/usuarios/perfil",
+        json={
+            "first_name": "Luis",
+            "last_name": "Sánchez Editado",
+            "phone_number": "+50650000999",
+        },
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 200, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["first_name"] == "Luis"
+    assert cuerpo["last_name"] == "Sánchez Editado"
+    assert cuerpo["phone_number"] == "+50650000999"
+    assert cuerpo["email"] == "cliente01@correo.cr"
+
+
+def test_actualizar_perfil_rechaza_correo_ajeno(
+    http: TestClient, token_cliente: str
+) -> None:
+    """Error: cambiar el correo a uno ya usado responde 409 (código 50008)."""
+    respuesta = http.put(
+        f"{API}/usuarios/perfil",
+        json={"email": ADMIN_EMAIL},
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 409
+    assert respuesta.json()["code"] == "duplicado"
+

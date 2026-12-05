@@ -215,7 +215,7 @@ backend (`routers/usuario.py:202`), no como campo del body.
 | # | Pantalla | HTML | JS propio | Rol |
 |---|---|---|---|---|
 | A1 | Dashboard | `admin/html/dashboard.html` | *(sin JS propio)* | admin |
-| A2 | Productos | `admin/html/productos.html` | *(sin JS propio)* | admin |
+| A2 | Productos | `admin/html/productos.html` | `admin/js/productos.js` | admin |
 | A3 | Marcas | `admin/html/marcas.html` | `admin/js/marcas.js` | admin |
 | A4 | Categorías | `admin/html/categorias.html` | `admin/js/categorias.js` | admin |
 | A5 | Pedidos y despacho | `admin/html/pedidos.html` | `admin/js/pedidos.js` | admin |
@@ -227,9 +227,11 @@ backend (`routers/usuario.py:202`), no como campo del body.
 | A11 | Reportes | `admin/html/reportes.html` | *(sin JS propio)* | admin |
 
 > No existe `client/html/index.html` (home): el inventario real son 18 HTML
-> y 14 JS (`frontend/AGENTS.md`). Las **7** pantallas de cliente cargan la
+> y 15 JS (`frontend/AGENTS.md`). Las **7** pantallas de cliente cargan la
 > capa común de `frontend/shared/js/` (config → api → auth → format →
-> paginacion → ui → header-cliente) y su JS propio.
+> paginacion → ui → header-cliente) y su JS propio. Las **11** pantallas de
+> admin cargan la misma capa común, pero con `header-admin.js` en vez de
+> `header-cliente.js`.
 
 ---
 
@@ -307,7 +309,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 
 ## A2. Gestión de Productos y Catálogo Maestro
 
-**Archivos:** `frontend/admin/html/productos.html` · **sin JS propio** (no existe `admin/js/productos.js`)
+**Archivos:** `frontend/admin/html/productos.html` · `frontend/admin/js/productos.js`
 **Rol:** admin
 
 ### Datos quemados → endpoint
@@ -356,7 +358,44 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 4. **Ficha técnica lúdica** (jugadores, duración, edad) y **flag «Alerta Pre-Compra en Tienda»**: sin campos.
 5. **Existencias por fila** requieren composición de `productos/admin/listar` + `inventario/stock`.
 6. **«Punto Reorden»** en el alta del producto: `min_stock` se administra en inventario, no en el producto.
-7. La pantalla **no tiene JS propio** y sus formularios solo hacen `alert(...)`: no invocan nada.
+7. ~~La pantalla **no tiene JS propio**~~ ✅ **resuelto**: existe `admin/js/productos.js` (ronda 3a).
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/productos/admin/listar` con `busqueda`, `marca_id`,
+  `categoria_id`, `is_active`, `orden`, `offset` y `limit` (paginación con
+  `limit + 1`). La columna de identidad muestra el **GTIN real** y, cuando el
+  diseño pide un código con formato, se deriva del id con
+  `Ludikard.format.codigo()`.
+- Existencias: `GET /api/v1/inventario/stock` (el semáforo de cada fila se
+  compone con `quantity`/`min_stock`) y `GET /api/v1/inventario/bajo-minimo`
+  para el filtro de stock y el badge del menú.
+- Ficha: `GET /api/v1/productos/{id}` para el modal de edición (categorías e
+  imágenes actuales).
+- Alta: `POST /api/v1/productos` (`ProductoCrear`, con `category_ids` e
+  `image_urls`). Edición: `PUT /api/v1/productos/{id}` (`ProductoActualizar`,
+  **sin** `category_ids`: las categorías y las imágenes van por sus endpoints
+  dedicados). Baja lógica: `PUT /api/v1/productos/{id}/estado`.
+- Categorías del producto: `POST`/`DELETE /api/v1/productos/{id}/categorias/{categoria_id}`.
+- Imágenes: `POST /api/v1/productos/{id}/imagenes`.
+- Preventas: `GET /api/v1/preventas/productos/{id}` y
+  `POST /api/v1/preventas/{suscripcion_id}/notificar` (204: **solo registra**
+  el estado, no envía correo ni SMS; la pantalla lo advierte).
+- Auditoría: `GET /api/v1/auditoria?entidad=products` en un modal (la fila la
+  llena el trigger de precio, así que solo hay entradas si cambió el precio).
+- Conteos de títulos por marca y por categoría: composición con
+  `GET /api/v1/productos/admin/listar` (`brand`, `category_ids[]`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Exportación del catálogo (CSV/SQL), «Precio Neto» e impuestos, la ficha
+  lúdica (jugadores, duración, edad) y el «Punto Reorden» del producto (el
+  `min_stock` real vive en el inventario). El estado de preventa del producto
+  sí tiene campo: `is_preorder`.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -408,6 +447,25 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 7. Filtro por país y orden por facturación: sin soporte.
 8. Exportación de marcas y auditoría: sin endpoint.
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/marcas` con `busqueda`, `is_active`, `offset` y
+  `limit` (máximo 100, paginación con `limit + 1`).
+- Alta: `POST /api/v1/marcas` (`MarcaCrear`: `name`, `slug`, `web_url`,
+  `logo_url`, `description`). Edición: `PUT /api/v1/marcas/{id}`
+  (`MarcaActualizar`). Baja lógica: `PUT /api/v1/marcas/{id}/estado`.
+- Conteo de títulos por marca: composición en cliente con
+  `GET /api/v1/productos/admin/listar` (`brand`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- País de origen y sede, contacto B2B, «0 Conflictos» y la verificación de
+  integridad referencial, la exportación y el «Ver Auditoría».
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A4. Categorías y Mecánicas
@@ -456,6 +514,26 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 4. **Árbol de jerarquía**: sin endpoint.
 5. **Filtro por tipo**: sin parámetro.
 6. Exportación y auditoría: sin endpoint.
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/categorias` con `busqueda`, `is_active`, `offset` y
+  `limit` (máximo 100, paginación con `limit + 1`).
+- Alta: `POST /api/v1/categorias` (`CategoriaCrear`: solo `name`). Edición:
+  `PUT /api/v1/categorias/{id}` (`CategoriaActualizar`). Baja lógica:
+  `PUT /api/v1/categorias/{id}/estado`.
+- Conteo de títulos por categoría: composición en cliente con
+  `GET /api/v1/productos/admin/listar` (`category_ids[]`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Código, slug, tipo, padre/jerarquía, descripción, «Ejemplos» y los flags de
+  storefront (menú/home/filtro). El código que se ve en la tabla se deriva del
+  id real con `Ludikard.format.codigo()`.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -663,6 +741,35 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 8. **Costo unitario del movimiento** (`#form-cost`): `MovimientoCrear` no tiene campo de costo.
 9. `submitMovement()` **no lee** `#form-warehouse-orig`, `#form-warehouse-dest`, `#form-cost` ni `#form-doc`: hoy solo muestra un banner local.
 10. Semáforo («ÓPTIMO/CRÍTICO/AGOTADO»), el conteo «6 SKUs» y «Mostrando 6 de 142 SKUs» son composición de cliente; **la API no devuelve el total**.
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Existencias: `GET /api/v1/inventario/stock` (con `busqueda`, `bodega_id`,
+  `offset` y `limit`; máximo 100) y `GET /api/v1/inventario/stock/{producto_id}`
+  para el kardex de un producto.
+- Bodegas: `GET /api/v1/inventario/bodegas` (las del formulario y las del
+  filtro). Bajo mínimo: `GET /api/v1/inventario/bajo-minimo`.
+- Historial: `GET /api/v1/inventario/movimientos` (con `producto_id`,
+  `warehouse_id`, `desde`, `hasta`, `offset` y `limit`).
+- Movimiento: `POST /api/v1/inventario/movimientos` con `product_id`,
+  `warehouse_id`, `quantity`, `action` (`add`/`remove`) y `reason`
+  (`restock`/`sale`/`return`/`damage`/`theft`/`other`). La tabla de la UI
+  mapea **ENTRADA → add/restock**, **SALIDA → remove/sale** y
+  **MERMA → remove/damage**. Un 409 (stock insuficiente) se muestra con el
+  mensaje del backend.
+- El semáforo (ÓPTIMO/CRÍTICO/AGOTADO) y el filtro de situación se componen en
+  cliente con `quantity`/`min_stock`: la API no tiene ese parámetro.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- **Traspaso entre bodegas** (no existe: el movimiento es de una sola
+  bodega), bodega destino, stock reservado, TTL de Redis, ubicación física,
+  valuación FIFO, costo unitario, documento y referencia del movimiento, y la
+  exportación del kardex.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -1566,13 +1673,14 @@ seguimiento del envío (no hay courier ni número de guía).
 
 ## 9.1 Los 5 bloqueos que más pesan
 
-> **Actualizado tras la ronda 2 del frontend de cliente (2026-12-04).** Las **7**
-> pantallas de cliente (C1–C7) ya hablan con la API real; lo que queda por
-> delante es el **área de administrador**.
+> **Actualizado tras la ronda 3a del frontend de admin (2026-12-05).** Las **7**
+> pantallas de cliente (C1–C7) y **4** de admin (A2, A3, A4, A7) ya hablan con
+> la API real; lo que queda por delante es el resto del **área de
+> administrador**.
 
-1. **Las 4 pantallas admin sin JS propio** (`dashboard.html`, `productos.html`, `auditoria.html`, `reportes.html`)
-   y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy **7 de las 18**
-   pantallas (todas las de cliente) hablan con el backend.
+1. **Las 3 pantallas admin sin JS propio** (`dashboard.html`, `auditoria.html`, `reportes.html`)
+   y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy **11 de las 18**
+   pantallas (las 7 de cliente y A2/A3/A4/A7) hablan con el backend.
    → Ahora la API **sí** ofrece bitácora (`GET /api/v1/auditoria`) para A10, pero el HTML no tiene ni un `id`.
 2. ~~**Reseñas**~~ ✅ **resuelto**: listar, aprobar y descartar reseñas ya tienen endpoint
    (`GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar|descartar`).

@@ -34,7 +34,8 @@ frontend/
 │       └── <slug>.js          # JS propio de la pantalla (solo si existe)
 ├── shared/                    # capa común compartida por las 18 pantallas
 │   ├── README.md              # contrato de la capa común (orden de carga, API, errores)
-│   └── js/                    # config · api · auth · format · paginacion · ui · header-cliente
+│   └── js/                    # config · api · auth · format · paginacion · ui ·
+│                              #        header-cliente · header-admin
 └── docs/screens/{client,admin}/  # screen.png de cada pantalla, renombrados con su slug
 ```
 
@@ -52,6 +53,7 @@ no romper los `onclick=` en línea) que publican **un único global `Ludikard`**
 | `Ludikard.paginacion` | `offset`/`limit` con la técnica `limit + 1` |
 | `Ludikard.ui` | estados de carga/vacío/error, toasts, `escapar`, `imagenRespaldo` y errores de validación (422) |
 | `Ludikard.headerCliente` | cabecera de las 7 pantallas de cliente: nombre desde la sesión, badge del carrito (`GET /carrito`) y «Cerrar Sesión» |
+| `Ludikard.headerAdmin` | cabecera de las 11 pantallas de admin: nombre desde la sesión, «Cerrar Sesión», pantalla activa del menú y badges respaldados por la API (p. ej. bajo-mínimo de inventario) |
 
 **Orden de carga** (justo antes del `</body>` y **antes** del JS propio de la
 pantalla; con `defer` el orden de ejecución es el del documento):
@@ -67,12 +69,34 @@ pantalla; con `defer` el orden de ejecución es el del documento):
   <script src="../js/<slug>.js" defer></script>
 ```
 
+Las pantallas de **admin** cargan los mismos seis scripts y, en lugar de
+`header-cliente.js`, cargan `header-admin.js`:
+
+```html
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/header-admin.js" defer></script>
+  <script src="../js/<slug>.js" defer></script>
+```
+
 - Las rutas son **absolutas desde la raíz de `frontend/`** porque el sitio se sirve
   con `python -m http.server 8080` desde `frontend/`.
 - `config.js` va primero: el resto lee `Ludikard.config`.
 - La base de la API se puede sobrescribir **sin tocar `config.js`**:
   `<script>window.LUDIKARD_API_BASE = 'http://127.0.0.1:8000/api/v1';</script>`
   antes de cargarlo.
+- **La cabecera no pone el guard de admin.** `header-admin.js` no llama a
+  `Ludikard.auth.requerirAdmin()`: el guard va en el JS de cada pantalla
+  conectada, porque si estuviera en la cabecera las siete pantallas de admin
+  que todavía son maqueta empezarían a redirigir al login. Por eso el
+  `header-admin.js` solo pinta los ids que la pantalla trae
+  (`admin-nombre`, `admin-correo`, `cerrar-sesion-admin` y
+  `badge-inventario-bajo-minimo`) y, si no hay sesión, no borra el texto del
+  diseño.
 - El contrato completo (errores normalizados, paginación, CORS) está en
   [`shared/README.md`](shared/README.md).
 

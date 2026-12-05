@@ -1,11 +1,12 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Inventario</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="pedidos" href="pedidos.html">Pedidos</a><a aria-current="page" class="px-space-xs py-2 transition-all bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="resenas" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold">Admin Master</div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none">superuser@ludikard.cr</div></div></div></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Inventario</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="pedidos" href="pedidos.html">Pedidos</a><a aria-current="page" class="px-space-xs py-2 transition-all bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario<span id="badge-inventario-bajo-minimo" class="hidden ml-auto px-1.5 py-0.5 rounded-full bg-error text-on-error font-code-sql text-[10px] font-bold" title="Productos por debajo del stock mínimo"></span></a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="resenas" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold"><span id="admin-nombre">Admin Master</span></div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none"><span id="admin-correo">superuser@ludikard.cr</span></div></div></div><button id="cerrar-sesion-admin" class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-on-surface-variant hover:text-error transition-colors" title="Cerrar Sesión" type="button"><span class="material-symbols-outlined text-[16px]">logout</span><span>Cerrar Sesión</span></button></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
 <!-- Top Context Header -->
-<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-md"><div><h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Control de Inventario y Movimientos</h1><p class="font-body-sm text-body-sm text-on-surface-variant max-w-2xl mt-0.5">Gestión de existencias en almacenes, control de stock disponible vs. reservado por checkout activo, semáforo de punto de reorden y auditoría del Kardex físico con transacciones ACID (<span class="font-code-sql text-[11px] text-primary">dbo.MovimientosInventario</span>).</p></div><div class="flex flex-col gap-2 shrink-0"><div class="flex items-center gap-2"><button class="px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface shadow-sm hover:bg-surface-container-low transition-all font-body-sm text-[12px] font-semibold flex items-center gap-2 cursor-pointer" type="button"><span class="material-symbols-outlined text-[18px] text-outline">download</span><span>Exportar Kardex (CSV / Excel)</span></button><button class="px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface shadow-sm hover:bg-surface-container-low transition-all font-body-sm text-[12px] font-semibold flex items-center gap-2 cursor-pointer" type="button"><span class="material-symbols-outlined text-[18px] text-outline">history</span><span>Auditoría Triggers</span></button></div><button class="w-full py-2.5 px-5 rounded-xl bg-primary text-on-primary shadow-sm hover:bg-primary-container transition-all font-body-sm text-body-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" id="open-movement-btn" type="button"><span class="material-symbols-outlined text-[18px]">add_box</span><span>+ Registrar Movimiento</span></button></div></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-md"><div><h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Control de Inventario y Movimientos</h1><p class="font-body-sm text-body-sm text-on-surface-variant max-w-2xl mt-0.5">Existencias por bodega, semáforo contra el mínimo configurado y registro de movimientos (entradas, salidas y mermas) contra la API real.</p></div><div class="flex flex-col gap-2 shrink-0"><button class="w-full py-2.5 px-5 rounded-xl bg-primary text-on-primary shadow-sm hover:bg-primary-container transition-all font-body-sm text-body-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" id="open-movement-btn" type="button"><span class="material-symbols-outlined text-[18px]">add_box</span><span>+ Registrar Movimiento</span></button></div></div>
 <!-- Concurrency & Isolation Alert Banner -->
 
 <!-- KPI Cards Grid -->
+<!-- KPI Cards Grid -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-sm mb-space-md">
-<!-- Card 1: Total Stock -->
+<!-- Card 1: Total Unidades en Stock -->
 <div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-xs">
 <div class="flex items-center justify-between">
 <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Total Unidades en Stock</span>
@@ -15,68 +16,33 @@
 </div>
 <div>
 <div class="flex items-baseline gap-1.5">
-<span class="font-display-hero text-[30px] leading-tight text-on-surface font-extrabold tracking-tight">1,420</span>
+<span class="font-display-hero text-[30px] leading-tight text-on-surface font-extrabold tracking-tight" id="kpi-inventario-unidades">—</span>
 <span class="font-body-sm text-body-sm text-outline-variant font-semibold">unidades</span>
-</div>
-<div class="mt-2">
-<div class="flex justify-between items-center text-[10px] font-code-sql text-outline-variant mb-1">
-<span>Capacidad Bodegas</span>
-<span class="font-bold text-on-surface">78% Ocupado</span>
-</div>
-<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-<div class="h-full bg-primary rounded-full" style="width: 78%;"></div>
-</div>
 </div>
 </div>
 <div class="font-code-sql text-[11px] text-outline-variant truncate">
-        Almacén Central GAM + Satélites
+        Fuente: GET /inventario/stock
       </div>
 </div>
-<!-- Card 2: Available Net Stock -->
+<!-- Card 2: Productos con Existencia -->
 <div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-xs">
 <div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Stock Disponible Neto</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Productos con Existencia</span>
 <div class="w-8 h-8 rounded-lg bg-tertiary-container/15 flex items-center justify-center text-tertiary">
-<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span class="material-symbols-outlined text-[18px]">category</span>
 </div>
 </div>
 <div>
 <div class="flex items-baseline gap-1.5">
-<span class="font-display-hero text-[30px] leading-tight text-tertiary font-extrabold tracking-tight">1,364</span>
-<span class="font-body-sm text-body-sm text-outline-variant font-semibold">listas</span>
+<span class="font-display-hero text-[30px] leading-tight text-tertiary font-extrabold tracking-tight" id="kpi-inventario-productos">—</span>
+<span class="font-body-sm text-body-sm text-outline-variant font-semibold">productos</span>
 </div>
-<p class="font-body-sm text-[12px] text-tertiary mt-1 flex items-center gap-1 font-semibold">
-<span class="material-symbols-outlined text-[14px]">local_shipping</span>
-          Despacho inmediato online
-        </p>
 </div>
-<div class="font-code-sql text-[11px] text-outline-variant">
-        Físico (1,420) - Reservado (56)
+<div class="font-code-sql text-[11px] text-outline-variant truncate">
+        Conteo sobre las existencias devueltas por la API
       </div>
 </div>
-<!-- Card 3: Reserved Stock -->
-<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-xs">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Stock Reservado Checkout</span>
-<div class="w-8 h-8 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary">
-<span class="material-symbols-outlined text-[18px]">shopping_cart_checkout</span>
-</div>
-</div>
-<div>
-<div class="flex items-baseline gap-1.5">
-<span class="font-display-hero text-[30px] leading-tight text-secondary font-extrabold tracking-tight">56</span>
-<span class="font-body-sm text-body-sm text-outline-variant font-semibold">bloqueadas</span>
-</div>
-<div class="mt-1 flex items-center gap-1 text-[11px] text-secondary font-semibold font-code-sql">
-<span class="w-2 h-2 rounded-full bg-secondary animate-pulse inline-block"></span>
-          TTL 15 min activo (Redis Sync)
-        </div>
-</div>
-<div class="font-code-sql text-[11px] text-outline-variant">
-        Carritos concurrentes activos: 18
-      </div>
-</div>
-<!-- Card 4: Reorder Alerts -->
+<!-- Card 3: Alertas de Reabastecimiento -->
 <div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-xs">
 <div class="flex items-center justify-between">
 <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Alertas Reabastecimiento</span>
@@ -86,37 +52,48 @@
 </div>
 <div>
 <div class="flex items-baseline gap-1.5">
-<span class="font-display-hero text-[30px] leading-tight text-error font-extrabold tracking-tight">6</span>
-<span class="font-body-sm text-body-sm text-error font-semibold">SKUs</span>
-</div>
-<div class="flex items-center gap-1.5 mt-1">
-<span class="px-1.5 py-0.5 rounded text-[10px] font-bold font-code-sql bg-error text-on-error">2 AGOTADOS</span>
-<span class="px-1.5 py-0.5 rounded text-[10px] font-bold font-code-sql bg-secondary-fixed text-on-secondary-fixed">4 CRÍTICOS</span>
+<span class="font-display-hero text-[30px] leading-tight text-error font-extrabold tracking-tight" id="kpi-inventario-alertas">—</span>
+<span class="font-body-sm text-body-sm text-error font-semibold">productos</span>
 </div>
 </div>
-<div class="font-code-sql text-[11px] text-outline-variant">
-        Trigger: StockDisponible &lt; Minimo
+<div class="font-code-sql text-[11px] text-outline-variant truncate">
+        Fuente: GET /inventario/bajo-minimo
       </div>
 </div>
-<!-- Card 5: Valuation FIFO -->
+<!-- Card 4: Agotados -->
 <div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-xs">
 <div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Valuación Inventario</span>
-<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-[18px]">payments</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Productos Agotados</span>
+<div class="w-8 h-8 rounded-lg bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[18px]">error</span>
 </div>
 </div>
 <div>
-<div class="flex items-baseline gap-1">
-<span class="font-price-lg text-price-lg text-on-surface font-black">₡34,850,000</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-display-hero text-[30px] leading-tight text-error font-extrabold tracking-tight" id="kpi-inventario-agotados">—</span>
+<span class="font-body-sm text-body-sm text-outline-variant font-semibold">sin unidades</span>
 </div>
-<p class="font-body-sm text-[12px] text-on-surface-variant mt-1 flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-tertiary">trending_up</span>
-          Costo Mayorista FIFO Activo
-        </p>
 </div>
-<div class="font-code-sql text-[11px] text-outline-variant">
-        Base Imponible CR: ₡30,840,707
+<div class="font-code-sql text-[11px] text-outline-variant truncate">
+        Existencias con cantidad 0
+      </div>
+</div>
+<!-- Card 5: Bajo Mínimo -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Bajo Mínimo (Críticos)</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-display-hero text-[30px] leading-tight text-secondary font-extrabold tracking-tight" id="kpi-inventario-criticos">—</span>
+<span class="font-body-sm text-body-sm text-outline-variant font-semibold">productos</span>
+</div>
+</div>
+<div class="font-code-sql text-[11px] text-outline-variant truncate">
+        Existencias por debajo del mínimo configurado
       </div>
 </div>
 </div>
@@ -130,28 +107,18 @@
 <!-- Search input -->
 <div class="relative flex-1">
 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
-<input class="w-full pl-9 pr-space-md py-2 text-body-sm font-body-sm rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="sku-search-input" placeholder="Buscar por SKU, nombre de juego de mesa, código GTIN..." type="text">
+<input class="w-full pl-9 pr-space-md py-2 text-body-sm font-body-sm rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="sku-search-input" placeholder="Buscar por GTIN o nombre de producto..." type="text">
 </div>
 <!-- Select filters -->
 <div class="flex items-center gap-space-xs flex-wrap">
 <select class="px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none shadow-sm cursor-pointer" id="warehouse-filter">
-<option value="ALL">Todos los Almacenes</option>
-<option value="SP">Almacén Central GAM (San Pedro)</option>
-<option value="ESC">Almacén Satélite Escazú</option>
-<option value="ALA">Almacén Alajuela Hub</option>
+<option value="">Bodega: Todas</option>
 </select>
 <select class="px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none shadow-sm cursor-pointer" id="status-filter">
-<option value="ALL">Estado: Todos</option>
-<option value="OPTIMO">Estado: Óptimo</option>
-<option value="CRITICO">Estado: Bajo Mínimo / Crítico</option>
-<option value="AGOTADO">Estado: Agotado (0 un.)</option>
-</select>
-<select class="px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none shadow-sm cursor-pointer hidden sm:block">
-<option value="ALL">Categoría: Todas</option>
-<option value="EURO">Eurogames</option>
-<option value="TCG">TCG / Cartas</option>
-<option value="FAM">Familiares</option>
-<option value="ACC">Accesorios / Sleeves</option>
+<option value="">Estado: Todos</option>
+<option value="optimo">Estado: Óptimo</option>
+<option value="critico">Estado: Bajo Mínimo / Crítico</option>
+<option value="agotado">Estado: Agotado (0 un.)</option>
 </select>
 </div>
 </div>
@@ -160,315 +127,32 @@
 <table class="w-full text-left font-body-sm">
 <thead>
 <tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
-<th class="py-2.5 px-space-sm rounded-l-lg">SKU / Producto</th>
-<th class="py-2.5 px-space-xs">Almacén / Ubicación</th>
-<th class="py-2.5 px-space-xs text-right">Físico</th>
-<th class="py-2.5 px-space-xs text-right">Reservado</th>
-<th class="py-2.5 px-space-xs text-right text-primary font-bold">Disponible</th>
-<th class="py-2.5 px-space-xs text-right">Punto Reorden</th>
+<th class="py-2.5 px-space-sm rounded-l-lg">Producto / GTIN</th>
+<th class="py-2.5 px-space-xs">Bodega</th>
+<th class="py-2.5 px-space-xs text-right">Existencias</th>
+<th class="py-2.5 px-space-xs text-right">Mínimo</th>
 <th class="py-2.5 px-space-xs text-center">Semáforo</th>
 <th class="py-2.5 px-space-sm text-right rounded-r-lg">Acciones</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-surface-container-high/60" id="inventory-tbody">
-<!-- Row 1: Dune Imperium (Bajo mínimo) -->
-<tr class="hover:bg-surface-container-low/50 transition-colors">
-<td class="py-space-sm px-space-sm">
-<div class="flex items-center gap-space-xs">
-<img class="w-11 h-11 rounded-lg object-cover shadow-sm shrink-0" data-alt="Dune Imperium modern tabletop board game box top cover art with desert sands and sci-fi characters, warm moody studio lighting, board game card stock texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8fbjXikyXd2M7SnncJFM60H4dWJXjiMVPYMSFSt6eZWMr4upgAyIuOIoGKTT04Yfsfqv91CpXirKDcxiuJMmJerIDqZPDqrMJmvVRIvwYHirzktkfMGyJqL7wQQ6Cq4BwM1-qZerXfNimS30ZxfKlFGgsh1uPcJbr_Ug66fFW5rknFNIRAjb8KFX2ScpnrjjQE_oojZ3WE7NqPWiqLWMs4Bh4DAzru_G85hF6tfg">
-<div class="flex flex-col min-w-0">
-<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">Dune: Imperium - Levantamiento</span>
-<div class="flex items-center gap-1.5 font-code-sql text-[11px] text-outline-variant">
-<span class="text-primary font-bold">LDK-DUN-002</span>
-<span>•</span>
-<span>GTIN 84365743</span>
-<span class="px-1 rounded bg-surface-container text-on-surface-variant text-[9px] uppercase">Eurogame</span>
-</div>
-</div>
-</div>
-</td>
-<td class="py-space-sm px-space-xs">
-<div class="flex flex-col">
-<span class="font-body-sm text-on-surface font-semibold text-[13px]">Central GAM</span>
-<span class="font-code-sql text-[11px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">grid_view</span>P3-R2-N4
-                    </span>
-</div>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-bold text-on-surface text-[14px]">8 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-secondary font-bold text-[13px]">
-<span class="px-1.5 py-0.5 rounded bg-secondary-fixed/40">5 un.</span>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-black text-error text-[15px]">3 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-on-surface-variant text-[12px]">Mín: 10</td>
-<td class="py-space-sm px-space-xs text-center">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-code-sql text-[10px] font-bold">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
-                    CRÍTICO (3 &lt; 10)
-                  </span>
-</td>
-<td class="py-space-sm px-space-sm text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface-variant transition-colors cursor-pointer" onclick="fillQuickForm('LDK-DUN-002', 'Dune: Imperium - Levantamiento', 'SP')" title="Ajuste Rápido de Stock" type="button">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors cursor-pointer" onclick="filterKardex('LDK-DUN-002')" title="Ver Histórico Kardex" type="button">
-<span class="material-symbols-outlined text-[16px]">receipt_long</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- Row 2: Ark Nova (Óptimo) -->
-<tr class="hover:bg-surface-container-low/50 transition-colors">
-<td class="py-space-sm px-space-sm">
-<div class="flex items-center gap-space-xs">
-<img class="w-11 h-11 rounded-lg object-cover shadow-sm shrink-0" data-alt="Ark Nova board game box featuring wildlife animals zoo management vibrant colors photorealistic tabletop game packaging" src="https://lh3.googleusercontent.com/aida-public/AB6AXuATovhVKihdAoVKYhSFVcY4vaebxNPKgf9JzeaFIwu8q6NNmxwAaKWFYx-NlrkK3TNCA3J80lpGXHqIvp9eOAGXqzvl9zBcZ39MXOV9jcnTH0kA6W2zgLP3Yh9O8cUq-XEN_MCOLg7uXB54EU8yJFnvgVUvtD3A3xXC-FsezAM5YAb0r-Oa0R8-B43PHF7NaEZmXbV32m_iL9vNkIJA6NlSOV5ByUR3lG8Op2MXs_c">
-<div class="flex flex-col min-w-0">
-<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">Ark Nova (Edición Español)</span>
-<div class="flex items-center gap-1.5 font-code-sql text-[11px] text-outline-variant">
-<span class="text-primary font-bold">LDK-ARK-101</span>
-<span>•</span>
-<span>GTIN 84370211</span>
-<span class="px-1 rounded bg-surface-container text-on-surface-variant text-[9px] uppercase">Estrategia</span>
-</div>
-</div>
-</div>
-</td>
-<td class="py-space-sm px-space-xs">
-<div class="flex flex-col">
-<span class="font-body-sm text-on-surface font-semibold text-[13px]">Central GAM</span>
-<span class="font-code-sql text-[11px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">grid_view</span>P1-R4-N2
-                    </span>
-</div>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-bold text-on-surface text-[14px]">42 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-secondary font-bold text-[13px]">
-<span class="px-1.5 py-0.5 rounded bg-surface-container">2 un.</span>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-black text-tertiary text-[15px]">40 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-on-surface-variant text-[12px]">Mín: 8</td>
-<td class="py-space-sm px-space-xs text-center">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-container/20 text-tertiary font-code-sql text-[10px] font-bold">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    ÓPTIMO
-                  </span>
-</td>
-<td class="py-space-sm px-space-sm text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface-variant transition-colors cursor-pointer" onclick="fillQuickForm('LDK-ARK-101', 'Ark Nova', 'SP')" title="Ajuste Rápido de Stock" type="button">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors cursor-pointer" onclick="filterKardex('LDK-ARK-101')" title="Ver Histórico Kardex" type="button">
-<span class="material-symbols-outlined text-[16px]">receipt_long</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- Row 3: Catan El Juego Base (Agotado) -->
-<tr class="hover:bg-surface-container-low/50 transition-colors bg-error-container/10">
-<td class="py-space-sm px-space-sm">
-<div class="flex items-center gap-space-xs">
-<img class="w-11 h-11 rounded-lg object-cover shadow-sm shrink-0" data-alt="Catan classic settlement board game box cover showing sun over rolling hills and hex tiles, vibrant tabletop game aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZ_03HDE-zoDyhHWbR6CQy-ncQFdmFU2C2A4MUq4-T9UiH2cD2zKS8BVT5o-6BLvS3A2Bk1ETawFmOoVNBmvXhlkA7O1JyThOz1kLAOBITz0SvCTJNNSvDpHPE8hdpBZcHrHV8zOsOQJpTaOHh-0Xjit1AA-3GkSb4ZesJIqCWaLGkqkfbG7ei6ECN4UXMyyvKHeSq5U2A3LYr47-ad95tXcTrNEr6HmuuCtqzbWQ">
-<div class="flex flex-col min-w-0">
-<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">Catan: El Juego (Devir Base)</span>
-<div class="flex items-center gap-1.5 font-code-sql text-[11px] text-outline-variant">
-<span class="text-primary font-bold">LDK-CAT-001</span>
-<span>•</span>
-<span>GTIN 84360172</span>
-<span class="px-1 rounded bg-surface-container text-on-surface-variant text-[9px] uppercase">Familiar</span>
-</div>
-</div>
-</div>
-</td>
-<td class="py-space-sm px-space-xs">
-<div class="flex flex-col">
-<span class="font-body-sm text-on-surface font-semibold text-[13px]">Satélite Escazú</span>
-<span class="font-code-sql text-[11px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">grid_view</span>P2-R1-N1
-                    </span>
-</div>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-bold text-error text-[14px]">0 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-on-surface-variant text-[13px]">0 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-black text-error text-[15px]">0 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-on-surface-variant text-[12px]">Mín: 15</td>
-<td class="py-space-sm px-space-xs text-center">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error text-on-error font-code-sql text-[10px] font-extrabold animate-pulse">
-                    AGOTADO (0 un.)
-                  </span>
-</td>
-<td class="py-space-sm px-space-sm text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-error-container text-error hover:bg-error hover:text-on-error transition-colors cursor-pointer" onclick="fillQuickForm('LDK-CAT-001', 'Catan: El Juego', 'ESC')" title="Ajuste Rápido de Stock" type="button">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors cursor-pointer" onclick="filterKardex('LDK-CAT-001')" title="Ver Histórico Kardex" type="button">
-<span class="material-symbols-outlined text-[16px]">receipt_long</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- Row 4: Magic: The Gathering Collector Booster (Alta Rotación) -->
-<tr class="hover:bg-surface-container-low/50 transition-colors">
-<td class="py-space-sm px-space-sm">
-<div class="flex items-center gap-space-xs">
-<img class="w-11 h-11 rounded-lg object-cover shadow-sm shrink-0" data-alt="Magic The Gathering collector booster foil pack display metallic iridescent finish trading card booster box studio product photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZR8K1yL7yOoypIocNhmYAPmSyhLVTX-T3WuPfVsBpf5YrcRCGP-JIXuO-5GAs8A3r2C27Ab0CDf3B3wX-HkWHAjC3Ww_29k3SQ9N4BKNTt7gPqkUFm9yCLuf8859Kt_kZPj-v_jwhTYTOmvdUlWUCiOn7kzX-sNxGgbAIc_CgnIoHm_1RLs8Bvn2JFQJB49YAMY7Ks7tsLg5RcZj8b3rYG5GTxMjbp0zfgVMNyeE">
-<div class="flex flex-col min-w-0">
-<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">MTG: Modern Horizons III Collector</span>
-<div class="flex items-center gap-1.5 font-code-sql text-[11px] text-outline-variant">
-<span class="text-primary font-bold">LDK-MTG-MH3</span>
-<span>•</span>
-<span>GTIN 01951662</span>
-<span class="px-1 rounded bg-surface-container text-on-surface-variant text-[9px] uppercase">TCG</span>
-</div>
-</div>
-</div>
-</td>
-<td class="py-space-sm px-space-xs">
-<div class="flex flex-col">
-<span class="font-body-sm text-on-surface font-semibold text-[13px]">Central GAM</span>
-<span class="font-code-sql text-[11px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">grid_view</span>BÓVEDA-A1
-                    </span>
-</div>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-bold text-on-surface text-[14px]">74 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-secondary font-bold text-[13px]">
-<span class="px-1.5 py-0.5 rounded bg-secondary-fixed/40">18 un.</span>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-black text-tertiary text-[15px]">56 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-on-surface-variant text-[12px]">Mín: 24</td>
-<td class="py-space-sm px-space-xs text-center">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-container/20 text-tertiary font-code-sql text-[10px] font-bold">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    ÓPTIMO
-                  </span>
-</td>
-<td class="py-space-sm px-space-sm text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface-variant transition-colors cursor-pointer" onclick="fillQuickForm('LDK-MTG-MH3', 'MTG MH3 Collector', 'SP')" title="Ajuste Rápido de Stock" type="button">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors cursor-pointer" onclick="filterKardex('LDK-MTG-MH3')" title="Ver Histórico Kardex" type="button">
-<span class="material-symbols-outlined text-[16px]">receipt_long</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- Row 5: Dragon Shield Sleeves Matte (Stock Normal) -->
-<tr class="hover:bg-surface-container-low/50 transition-colors">
-<td class="py-space-sm px-space-sm">
-<div class="flex items-center gap-space-xs">
-<img class="w-11 h-11 rounded-lg object-cover shadow-sm shrink-0" data-alt="Dragon Shield Japanese size matte emerald card game protector sleeves box packaging hobby tabletop accessory clean macro photo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMfVp5x7m3UMmHzFIclgUL0_62KxvI9MpgNNJOHf0QEQ5XN5R69eO6CdYBwylG1-hhc7la-rxGte1THQHfJcW9AFVQySmSuo7Yf7dQZ0YsTzZ-kpRoQCEg58LCfepJ-3Q1i7qp24FwL-1NWya88b1zODKtUG9pQPEn1rSE8fpgalwTusGeJ9flEaSBJsRFdgdhJeJBMCB7IfWF97ST_zvoTx86REy_GG9wPg8y9OY">
-<div class="flex flex-col min-w-0">
-<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">Dragon Shield Matte Emerald (100)</span>
-<div class="flex items-center gap-1.5 font-code-sql text-[11px] text-outline-variant">
-<span class="text-primary font-bold">LDK-SLV-019</span>
-<span>•</span>
-<span>GTIN 57065691</span>
-<span class="px-1 rounded bg-surface-container text-on-surface-variant text-[9px] uppercase">Sleeves</span>
-</div>
-</div>
-</div>
-</td>
-<td class="py-space-sm px-space-xs">
-<div class="flex flex-col">
-<span class="font-body-sm text-on-surface font-semibold text-[13px]">Alajuela Hub</span>
-<span class="font-code-sql text-[11px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">grid_view</span>P4-R3-N1
-                    </span>
-</div>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-bold text-on-surface text-[14px]">190 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-secondary font-bold text-[13px]">
-<span class="px-1.5 py-0.5 rounded bg-surface-container">12 un.</span>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-black text-tertiary text-[15px]">178 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-on-surface-variant text-[12px]">Mín: 30</td>
-<td class="py-space-sm px-space-xs text-center">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-container/20 text-tertiary font-code-sql text-[10px] font-bold">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                    ÓPTIMO
-                  </span>
-</td>
-<td class="py-space-sm px-space-sm text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface-variant transition-colors cursor-pointer" onclick="fillQuickForm('LDK-SLV-019', 'Dragon Shield Matte Emerald', 'ALA')" title="Ajuste Rápido de Stock" type="button">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors cursor-pointer" onclick="filterKardex('LDK-SLV-019')" title="Ver Histórico Kardex" type="button">
-<span class="material-symbols-outlined text-[16px]">receipt_long</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- Row 6: Isla de Monstruos: Abismo (Crítico) -->
-<tr class="hover:bg-surface-container-low/50 transition-colors">
-<td class="py-space-sm px-space-sm">
-<div class="flex items-center gap-space-xs">
-<img class="w-11 h-11 rounded-lg object-cover shadow-sm shrink-0" data-alt="Monsters of the Deep dark fantasy cooperative card game artwork box illustration with deep ocean glowing kraken tentacles" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvDFQcOrTjSv7LhpGlFfR7oA2MNFmFqhz7cF6UBrP3pZOqjCf49C6XEO33HI3L3lhgUlkhWV5AKxOBR1o3el_Dctk6XNYLIf60-vinn5JILCHaI1y8GPlfZc6a6IzTNGsYJKjpTrQp8H7fn_DPDNrz8ydXD8z00y5AlwFOmGln2ccXu4F2AO2TOLHDaJ6cgZGgzuAoVVdWEzq_nNSYQ73m2T3WcjHmZv5cDfCm-4E">
-<div class="flex flex-col min-w-0">
-<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">Isla de Monstruos: Abismo</span>
-<div class="flex items-center gap-1.5 font-code-sql text-[11px] text-outline-variant">
-<span class="text-primary font-bold">LDK-ISL-044</span>
-<span>•</span>
-<span>GTIN 84365991</span>
-<span class="px-1 rounded bg-surface-container text-on-surface-variant text-[9px] uppercase">Expansión</span>
-</div>
-</div>
-</div>
-</td>
-<td class="py-space-sm px-space-xs">
-<div class="flex flex-col">
-<span class="font-body-sm text-on-surface font-semibold text-[13px]">Central GAM</span>
-<span class="font-code-sql text-[11px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">grid_view</span>P2-R3-N3
-                    </span>
-</div>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-bold text-on-surface text-[14px]">4 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-secondary font-bold text-[13px]">
-<span class="px-1.5 py-0.5 rounded bg-secondary-fixed/40">2 un.</span>
-</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql font-black text-error text-[15px]">2 un.</td>
-<td class="py-space-sm px-space-xs text-right font-code-sql text-on-surface-variant text-[12px]">Mín: 6</td>
-<td class="py-space-sm px-space-xs text-center">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-code-sql text-[10px] font-bold">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    CRÍTICO (2 &lt; 6)
-                  </span>
-</td>
-<td class="py-space-sm px-space-sm text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface-variant transition-colors cursor-pointer" onclick="fillQuickForm('LDK-ISL-044', 'Isla de Monstruos: Abismo', 'SP')" title="Ajuste Rápido de Stock" type="button">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors cursor-pointer" onclick="filterKardex('LDK-ISL-044')" title="Ver Histórico Kardex" type="button">
-<span class="material-symbols-outlined text-[16px]">receipt_long</span>
-</button>
-</div>
-</td>
-</tr>
 </tbody>
 </table>
 </div>
 <!-- Pagination & Batch Summary -->
 <div class="flex flex-col sm:flex-row items-center justify-between gap-space-xs pt-space-xs text-on-surface-variant font-code-sql text-[12px]">
 <div class="flex items-center gap-2">
-<span>Mostrando 6 de 142 SKUs activos</span>
+<span>Mostrando <span class="font-bold text-on-surface" id="inventarioVisibleCount">0</span> existencias en esta página</span>
 <span class="text-outline-variant">•</span>
 <span class="text-tertiary font-bold flex items-center gap-1">
 <span class="material-symbols-outlined text-[14px]">sync</span>
-              CHECKPOINT 100% Sincronizado
+              GET /inventario/stock (offset/limit)
             </span>
 </div>
 <div class="flex items-center gap-1">
-<button class="px-2.5 py-1 rounded bg-surface-container text-outline hover:bg-surface-container-high text-[11px] font-bold cursor-pointer">Anterior</button>
-<button class="px-2.5 py-1 rounded bg-primary text-on-primary text-[11px] font-bold">1</button>
-<button class="px-2.5 py-1 rounded bg-surface-container text-on-surface hover:bg-surface-container-high text-[11px] font-bold cursor-pointer">2</button>
-<button class="px-2.5 py-1 rounded bg-surface-container text-on-surface hover:bg-surface-container-high text-[11px] font-bold cursor-pointer">3</button>
-<button class="px-2.5 py-1 rounded bg-surface-container text-outline hover:bg-surface-container-high text-[11px] font-bold cursor-pointer">Siguiente</button>
+<button class="px-2.5 py-1 rounded bg-surface-container text-outline hover:bg-surface-container-high text-[11px] font-bold cursor-pointer disabled:opacity-50" id="inventarioPagAnterior" type="button">Anterior</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary text-[11px] font-bold cursor-pointer" id="inventarioPagActual" type="button">1</button>
+<button class="px-2.5 py-1 rounded bg-surface-container text-on-surface hover:bg-surface-container-high text-[11px] font-bold cursor-pointer" id="inventarioPagSiguiente" type="button">Siguiente</button>
 </div>
 </div>
 </div>
@@ -506,64 +190,37 @@
 <input class="accent-primary" name="movement_type" type="radio" value="MERMA">
 <span class="font-body-sm text-[12px] font-bold text-error">- Merma / Daño</span>
 </label>
-<label class="flex items-center gap-1.5 p-2 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input class="accent-primary" name="movement_type" type="radio" value="TRASPASO">
-<span class="font-body-sm text-[12px] font-bold text-secondary">⇄ Traspaso Bodegas</span>
-</label>
 </div>
 </div>
-<!-- SKU Target -->
+<!-- Producto objetivo (GTIN real) -->
 <div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Producto / SKU Objetivo</label>
+<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Producto (GTIN)</label>
 <select class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[12px] focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="form-sku">
-<option value="LDK-DUN-002">LDK-DUN-002 • Dune: Imperium - Levantamiento</option>
-<option value="LDK-ARK-101">LDK-ARK-101 • Ark Nova (Español)</option>
-<option value="LDK-CAT-001">LDK-CAT-001 • Catan: El Juego (Devir)</option>
-<option value="LDK-MTG-MH3">LDK-MTG-MH3 • MTG Modern Horizons III Booster</option>
-<option value="LDK-SLV-019">LDK-SLV-019 • Dragon Shield Matte Emerald</option>
-<option value="LDK-ISL-044">LDK-ISL-044 • Isla de Monstruos: Abismo</option>
+<option value="">Cargando productos…</option>
 </select>
 </div>
 <!-- Warehouses (Origin & Dest) -->
-<div class="grid grid-cols-2 gap-space-xs">
+<!-- Bodega (única: el movimiento no traslada entre bodegas) -->
 <div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Almacén Origen</label>
+<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Bodega</label>
 <select class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-[12px] focus:outline-none shadow-sm" id="form-warehouse-orig">
-<option value="SP">Central GAM (San Pedro)</option>
-<option value="ESC">Satélite Escazú</option>
-<option value="ALA">Alajuela Hub</option>
-<option value="B2B">Proveedor Externo (Entrada)</option>
+<option value="">Cargando bodegas…</option>
 </select>
 </div>
-<div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Almacén Destino</label>
-<select class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-[12px] focus:outline-none shadow-sm" id="form-warehouse-dest">
-<option value="SP">Central GAM (San Pedro)</option>
-<option value="ESC">Satélite Escazú</option>
-<option value="ALA">Alajuela Hub</option>
-<option value="CLIENTE">Despacho Cliente (Salida)</option>
-<option value="BAJA">Merma / Baja Definitiva</option>
-</select>
-</div>
-</div>
-<!-- Quantity and Document Ref -->
-<div class="grid grid-cols-2 gap-space-xs">
+<!-- Cantidad -->
 <div class="flex flex-col gap-1">
 <label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Cantidad (Unidades)</label>
 <div class="relative">
-<input class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[13px] font-bold focus:outline-none shadow-sm" id="form-qty" max="9999" min="1" required="" type="number" value="10">
+<input class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[13px] font-bold focus:outline-none shadow-sm" id="form-qty" max="9999" min="1" required="" type="number">
 <span class="absolute right-2 top-1/2 -translate-y-1/2 text-outline-variant text-[11px] font-code-sql">UN</span>
 </div>
 </div>
+<!-- Motivo del movimiento -->
 <div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Costo Unit. (FIFO)</label>
-<input class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[13px] focus:outline-none shadow-sm" id="form-cost" type="text" value="₡24,500">
-</div>
-</div>
-<!-- Document reference -->
-<div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Documento / Referencia Contable</label>
-<input class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[12px] focus:outline-none shadow-sm" id="form-doc" placeholder="Ej: Factura Prov #DEV-2024-890 o Ticket Merma" required="" type="text" value="FAC-PROV-DEVIR-4912">
+<label class="font-label-sm text-label-sm uppercase text-outline-variant font-bold">Motivo</label>
+<select class="w-full px-space-xs py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-[12px] focus:outline-none shadow-sm" id="form-motivo">
+<option value="restock">Restock (abastecimiento)</option>
+</select>
 </div>
 <!-- Transaction Commit Action Button -->
 <div class="pt-1">
@@ -576,9 +233,8 @@
 <div class="hidden p-space-xs rounded-lg bg-tertiary-container/15 text-tertiary font-code-sql text-[11px] flex items-center justify-between" id="tx-feedback-banner">
 <span class="flex items-center gap-1">
 <span class="material-symbols-outlined text-[14px]">check</span>
-              MOV-9824 COMMIT OK • Kardex Actualizado
+              Esperando movimiento
             </span>
-<span class="text-[10px] text-tertiary font-bold">0.8ms</span>
 </div>
 </form>
 </div>
@@ -598,87 +254,7 @@
         </p>
 <!-- Kardex Mini Stream -->
 <div class="flex flex-col gap-2 mt-1" id="kardex-stream-list">
-<!-- Kardex item 1 -->
-<div class="p-space-xs rounded-lg bg-surface-container-low hover:bg-surface-container transition-all flex items-center justify-between gap-2">
-<div class="flex items-center gap-2 min-w-0">
-<div class="w-7 h-7 rounded-md bg-tertiary-container/20 text-tertiary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[14px]">arrow_downward</span>
 </div>
-<div class="flex flex-col min-w-0">
-<div class="flex items-center gap-1 font-code-sql text-[11px]">
-<span class="font-bold text-on-surface">#MOV-9823</span>
-<span class="text-tertiary font-bold">+24 un.</span>
-<span class="text-outline-variant text-[10px] truncate">LDK-ARK-101</span>
-</div>
-<div class="font-code-sql text-[10px] text-outline-variant truncate">
-                  Entrada B2B • Saldo Post: 42 un. • Hoy 14:38
-                </div>
-</div>
-</div>
-<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sql text-[9px] shrink-0">Admin Master</span>
-</div>
-<!-- Kardex item 2 -->
-<div class="p-space-xs rounded-lg bg-surface-container-low hover:bg-surface-container transition-all flex items-center justify-between gap-2">
-<div class="flex items-center gap-2 min-w-0">
-<div class="w-7 h-7 rounded-md bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[14px]">shopping_cart</span>
-</div>
-<div class="flex flex-col min-w-0">
-<div class="flex items-center gap-1 font-code-sql text-[11px]">
-<span class="font-bold text-on-surface">#MOV-9822</span>
-<span class="text-secondary font-bold">-2 un.</span>
-<span class="text-outline-variant text-[10px] truncate">LDK-DUN-002</span>
-</div>
-<div class="font-code-sql text-[10px] text-outline-variant truncate">
-                  Venta Tienda #LDK-8920 • Saldo Post: 8 un. • Hoy 14:15
-                </div>
-</div>
-</div>
-<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sql text-[9px] shrink-0">Checkout Engine</span>
-</div>
-<!-- Kardex item 3 -->
-<div class="p-space-xs rounded-lg bg-surface-container-low hover:bg-surface-container transition-all flex items-center justify-between gap-2">
-<div class="flex items-center gap-2 min-w-0">
-<div class="w-7 h-7 rounded-md bg-error-container text-error flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[14px]">delete</span>
-</div>
-<div class="flex flex-col min-w-0">
-<div class="flex items-center gap-1 font-code-sql text-[11px]">
-<span class="font-bold text-on-surface">#MOV-9821</span>
-<span class="text-error font-bold">-1 un.</span>
-<span class="text-outline-variant text-[10px] truncate">LDK-ISL-044</span>
-</div>
-<div class="font-code-sql text-[10px] text-outline-variant truncate">
-                  Merma Empaque Roto • Saldo Post: 4 un. • Hoy 11:20
-                </div>
-</div>
-</div>
-<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sql text-[9px] shrink-0">Auditor Calidad</span>
-</div>
-<!-- Kardex item 4 -->
-<div class="p-space-xs rounded-lg bg-surface-container-low hover:bg-surface-container transition-all flex items-center justify-between gap-2">
-<div class="flex items-center gap-2 min-w-0">
-<div class="w-7 h-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[14px]">swap_horiz</span>
-</div>
-<div class="flex flex-col min-w-0">
-<div class="flex items-center gap-1 font-code-sql text-[11px]">
-<span class="font-bold text-on-surface">#MOV-9820</span>
-<span class="text-primary font-bold">⇄ 10 un.</span>
-<span class="text-outline-variant text-[10px] truncate">LDK-SLV-019</span>
-</div>
-<div class="font-code-sql text-[10px] text-outline-variant truncate">
-                  Traspaso SP -&gt; ALA • Saldo Post: 190 un. • Hoy 09:44
-                </div>
-</div>
-</div>
-<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sql text-[9px] shrink-0">Admin Master</span>
-</div>
-</div>
-<button class="w-full mt-1 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-code-sql text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer" type="button">
-<span>Abrir Auditoría Completa de Kardex (Filtro por Rango)</span>
-<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-</button>
 </div>
 </div>
 </div>
@@ -691,4 +267,13 @@
 
 
 
-<script src="../js/inventario.js" defer></script></body></html>
+  <!-- Capa común: scripts clásicos, sin módulos ES -->
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/header-admin.js" defer></script>
+
+  <script src="../js/inventario.js" defer></script></body></html>

@@ -12,7 +12,8 @@ window.Ludikard = {
   format,         // dinero, fechas, porcentajes, códigos (format.js)
   paginacion,     // offset/limit con la técnica limit+1 (paginacion.js)
   ui,             // carga/vacío/error, toasts, errores de validación (ui.js)
-  headerCliente   // cabecera de las pantallas de cliente (header-cliente.js)
+  headerCliente,  // cabecera de las pantallas de cliente (header-cliente.js)
+  headerAdmin     // cabecera de las pantallas de admin (header-admin.js)
 };
 ```
 
@@ -41,6 +42,22 @@ así que los scripts se referencian con rutas absolutas desde esa raíz
 </body>
 ```
 
+Las pantallas de **admin** cargan los mismos seis scripts y, en lugar de
+`header-cliente.js`, cargan `header-admin.js`:
+
+```html
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/header-admin.js" defer></script>
+
+  <script src="../js/productos.js" defer></script>
+</body>
+```
+
 `config.js` va primero porque el resto lee `Ludikard.config`. Con `defer` el
 orden de ejecución es el del documento, así que `Ludikard` ya está listo
 cuando corre el JS de la pantalla.
@@ -58,6 +75,9 @@ antes de cargarlo:
 > `mis-pedidos` y `mi-perfil`) cargan los siete scripts en el orden de arriba.
 > `header-cliente.js` solo pinta la cabecera donde los ids existen: en
 > `login.html` no hay cabecera de cliente y el script no hace nada.
+> Las **once** pantallas de admin cargan `header-admin.js` en su lugar; los
+> ids que la pantalla no tenga simplemente se omiten (el script no cambia nada
+> en las que todavía no tienen la cabecera conectada).
 
 ## `Ludikard.config`
 
@@ -274,6 +294,44 @@ DOM ya está listo). Pinta **solo** los ids que la pantalla tenga:
 El badge y el total salen de `GET /carrito`: nunca de un valor quemado en el
 HTML. Con el carrito vacío la API devuelve solo el costo de envío, así que se
 muestra ₡0.
+
+## `Ludikard.headerAdmin`
+
+Cabecera compartida por las once pantallas de administración.
+
+```js
+Ludikard.headerAdmin.iniciar();           // admin + menú activo + badges + «Cerrar Sesión»
+Ludikard.headerAdmin.pintarUsuario();     // repinta nombre y correo (tras editar el perfil)
+Ludikard.headerAdmin.marcarMenuActivo();  // marca el enlace del menú de la pantalla abierta
+Ludikard.headerAdmin.cargarBadges();      // contadores del menú, desde la API
+Ludikard.headerAdmin.refrescarBadges();   // alias de cargarBadges()
+```
+
+El script se llama solo al cargarse (los scripts van con `defer`, así que el
+DOM ya está listo). Pinta **solo** los ids que la pantalla tenga:
+
+| id | qué pinta |
+|----|-----------|
+| `admin-nombre` | nombre del administrador de la sesión |
+| `admin-correo` | correo del administrador de la sesión |
+| `cerrar-sesion-admin` | cierra la sesión (no hay endpoint de logout) |
+| `badge-inventario-bajo-minimo` | productos por debajo del mínimo (`GET /inventario/bajo-minimo`) |
+
+Las **once** pantallas de admin traen los cuatro ids, así que la cabecera es
+igual en todas: nombre y correo reales de la sesión, «Cerrar Sesión» y el
+contador de bajo mínimo. Las siete pantallas que todavía son maqueta (sus
+datos no salen de la API) no cambian de contenido: solo la cabecera pasa a
+leer de la sesión. Sin sesión, `pintarUsuario()` no borra el texto del
+diseño.
+
+El menú lateral se marca solo: cada enlace apunta a la pantalla destino
+(`href="inventario.html"`) y el script lo compara con el archivo abierto. Las
+clases activas son las que ya usa el diseño (`bg-tertiary-container
+text-on-tertiary-container font-bold shadow-sm`).
+
+Los badges **no tienen cifras quemadas**: el de inventario cuenta los
+productos que devuelve `GET /inventario/bajo-minimo`. Si la llamada falla, el
+contador se oculta en lugar de mostrar un número inventado.
 
 ## CORS
 

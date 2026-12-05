@@ -11,6 +11,20 @@ from app.repositories.promocion_repo import PromocionRepository
 from app.schemas.promocion_schema import CuponCrear, PromocionCrear
 
 
+# Traducción de los nombres del contrato HTTP (`PromocionActualizar`) a los
+# nombres de los parámetros del procedimiento almacenado. Sin este mapa el
+# router entrega `category_id`, `name`… y el repositorio espera
+# `categoria_id`, `nombre`…: el `**cambios` reventaba con un TypeError (500).
+CAMPOS_A_PARAMETROS = {
+    "category_id": "categoria_id",
+    "name": "nombre",
+    "description": "descripcion",
+    "discount": "descuento",
+    "start_date": "fecha_inicio",
+    "end_date": "fecha_fin",
+}
+
+
 class PromocionService:
     """Orquesta las promociones y los cupones de descuento."""
 
@@ -65,8 +79,11 @@ class PromocionService:
         self, connection: pyodbc.Connection, promocion_id: int, cambios: dict[str, Any]
     ) -> dict[str, Any]:
         """Actualiza una promoción."""
+        cambios_repo = {
+            CAMPOS_A_PARAMETROS.get(clave, clave): valor for clave, valor in cambios.items()
+        }
         with translating_sql_errors():
-            self.repo.actualizar(connection, promocion_id, **cambios)
+            self.repo.actualizar(connection, promocion_id, **cambios_repo)
             promocion = self.repo.obtener_por_id(connection, promocion_id)
         if promocion is None:
             raise NotFoundError("La promoción no existe.")
