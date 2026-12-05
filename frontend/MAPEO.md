@@ -620,13 +620,13 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 ## A6. Gestión de Promociones y Cupones
 
 **Archivos:** `frontend/admin/html/promociones-y-cupones.html` · `frontend/admin/js/promociones-y-cupones.js`
-**Rol:** admin (las lecturas de catálogo de promociones son públicas)
+**Rol:** admin (las lecturas del catálogo de promociones son públicas; **el catálogo de cupones es solo de admin** desde la ronda 3b)
 
 ### Datos quemados → endpoint
 
 | Dato en pantalla (valor literal) | Endpoint | Campos exactos de la respuesta |
 |---|---|---|
-| Código de campaña `BIENVENIDA-LDK`, `DUNE20`, `ENVIOGRATIS-GAM`, `DEVIR-FIESTA`, `BLACK-FRIDAY-24`, `EXPANSION-BOOST`, `HALLOWEEN24` | `GET /api/v1/promociones/cupones/listar` (`solo_vigentes`, default `true`) | `CuponRespuesta`: `id`, `code`, `discount`, `valid_until`, `created_at`, `updated_at` — **el `code` solo existe en los cupones, no en las promociones** |
+| Código de campaña `BIENVENIDA-LDK`, `DUNE20`, `ENVIOGRATIS-GAM`, `DEVIR-FIESTA`, `BLACK-FRIDAY-24`, `EXPANSION-BOOST`, `HALLOWEEN24` | `GET /api/v1/promociones/cupones/listar` (`solo_vigentes`, default `true`) — **solo admin** (ronda 3b) | `CuponRespuesta`: `id`, `code`, `discount`, `valid_until`, `created_at`, `updated_at` — **el `code` solo existe en los cupones, no en las promociones** |
 | Descripción «Bono 1ª Compra Nuevo Jugador», «Colección Dune: Imperium», «Logística GAM Exclusiva», … | `GET /api/v1/promociones` | `PromocionRespuesta`: `id`, `category_id`, `category_name`, `name`, `description`, `discount`, `start_date`, `end_date`, `is_active`, `created_at`, `updated_at` |
 | «10% OFF», «20% OFF», «15% OFF», «30% OFF», «25% OFF» | idem / `cupones/listar` | `discount` — **fracción 0..1** (`"0.10"` = 10 %); hay que ×100 para pintar el % |
 | «ENVÍO ₡0», «-₡5,000 CRC» | — | **sin endpoint**: el API solo admite una fracción de descuento; el monto fijo y el envío gratis no se pueden representar (el SP guarda `NUMERIC(3,2)`) |
@@ -873,7 +873,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | Pestaña «Seguridad» del inspector | — | **sin endpoint** |
 | Inputs del inspector («Cédula CR / ID», «Teléfono Móvil», «Correo Electrónico (Login Auth)») | `PUT /api/v1/clientes/{cliente_id}` | body `ClienteActualizar`: `first_name`, `last_name`, `phone_number` — **el correo no se puede editar aquí** y la cédula no existe |
 | Listado administrativo de usuarios (alternativa a `/clientes`, con filtro por `role` y `avatar_url`) | `GET /api/v1/usuarios` (`busqueda`, `role`, `is_active`, `offset`=0, `limit`=50) | `UsuarioRespuesta`: `id`, `username`, `first_name`, `last_name`, `email`, `phone_number`, `avatar_url`, `role`, `is_active`, `joined_at`, `last_login` |
-| Cambio de rol / bloqueo de la cuenta desde el panel de usuario (pestaña «Seguridad») | `PUT /api/v1/usuarios/{usuario_id}/rol` (sin body) · `PUT /api/v1/usuarios/{usuario_id}/estado` (body `UsuarioEstado`: `is_active`*, `motivo`) · `GET /api/v1/usuarios/roles` (`list[object]`) | `UsuarioRespuesta` |
+| Cambio de rol / bloqueo de la cuenta desde el panel de usuario (pestaña «Seguridad») | `PUT /api/v1/usuarios/{usuario_id}/rol` (**cuerpo JSON plano**: `"admin"` o `"client"` — **no** es `{"role": …}`; mandar el objeto es un **422**) · `PUT /api/v1/usuarios/{usuario_id}/estado` (body `UsuarioEstado`: `is_active`*, `motivo`) · `GET /api/v1/usuarios/roles` (`list[object]`) | `UsuarioRespuesta` |
 
 ### Acciones → endpoint
 
@@ -887,7 +887,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | 5 × «Ver Historial Pedidos» | `GET /api/v1/pedidos/admin/listar?cliente_id=` | — |
 | «lock_reset» (fila Bloqueada) / «Soft-Delete» | `PUT /api/v1/clientes/{cliente_id}/estado` | `{ "is_active": false, "motivo": … }` |
 | «Ajustar Puntos» | — | **sin endpoint** |
-| «+ Registrar Nuevo Cliente» (×2) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number`, `role` (`"client"`) → **201** `UsuarioRespuesta` |
+| «+ Registrar Nuevo Cliente» (×2) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number` → **201** `UsuarioRespuesta`. **El registro público solo crea clientes**: mandar `role` es un **422** y la cuenta no se crea. Para crear un **administrador**: se registra (nace cliente) y luego `PUT /api/v1/usuarios/{id}/rol` con el cuerpo JSON plano `"admin"` |
 | Bloqueo/desbloqueo de la cuenta (equivalente de administración de usuarios) | `PUT /api/v1/usuarios/{usuario_id}/estado` | `{ "is_active": false, "motivo": … }` |
 | «+ Agregar Dirección» | `POST /api/v1/direcciones` | body `DireccionCrear`: `province`*, `city`*, `zip_code`*, `line_1`*, `line_2`, `latitude`*, `longitude`* — **siempre es para el usuario autenticado** |
 | «Descargar Directorio (CSV / Excel)» (×2) | — | **sin endpoint**: solo hay exportación para R1–R10 (`GET /api/v1/reportes/{codigo}/csv`) |
@@ -1057,8 +1057,8 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | «CONTRASEÑA» (`#login-password`) | idem | `password`* |
 | Banner «COMMIT TRAN: Credenciales validadas para … Sesión iniciada.» | idem | el mensaje real debe construirse con `usuario.email` y `usuario.role` |
 | Banner «@Email = '…', @HashExpected = 0x8F90… [Rol: client]» / «[Rol: admin]» | idem | `usuario.role` (`admin`\|`client`) — el hash **no** se expone |
-| Formulario de registro: «NOMBRE COMPLETO» (`#reg-nombre` = `Mariana Quesada`), «TELÉFONO (SINPE / CONTACTO)» (`#reg-telefono`), «CORREO ELECTRÓNICO» (`#reg-email` = `mquesada@ejemplo.cr`), «CONTRASEÑA NUEVA» (`#reg-pwd`), «CONFIRMAR CONTRASEÑA» (`#reg-pwd-confirm`) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number`, `role` (default `client`) → `UsuarioRespuesta` |
-| «Rol asignado por default: VARCHAR(15) 'client'» | idem | `role` = `client` |
+| Formulario de registro: «NOMBRE COMPLETO» (`#reg-nombre` = `Mariana Quesada`), «TELÉFONO (SINPE / CONTACTO)» (`#reg-telefono`), «CORREO ELECTRÓNICO» (`#reg-email` = `mquesada@ejemplo.cr`), «CONTRASEÑA NUEVA» (`#reg-pwd`), «CONFIRMAR CONTRASEÑA» (`#reg-pwd-confirm`) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number` → `UsuarioRespuesta`. **Sin `role`**: el registro público solo crea clientes (mandar `role` es un **422**) |
+| «Rol asignado por default: VARCHAR(15) 'client'» | idem | `role` = `client` (fijo: el registro no acepta `role`) |
 | KPIs «500+ Juegos en Catálogo», «120+ Expansiones Oficiales», «45+ Próximos Lanzamientos» | `GET /api/v1/productos?limit=50` (el total hay que calcularlo) | `id`, `is_expansion`, `is_preorder`, `release_date` — **no hay endpoint de conteo por tipo** |
 | «Más de 500 títulos con inventario relacional sincronizado en tiempo real» | idem | `stock_total` |
 | «Catan», «Ticket to Ride» (texto de marketing) | `GET /api/v1/productos?busqueda=Catan` | `name`, `gtin`, `price`, `image_urls[]` |
@@ -1073,7 +1073,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | Control | Endpoint | Body esperado |
 |---|---|---|
 | `#form-login` (`onsubmit`) + `#btn-submit-login` | `POST /api/v1/usuarios/login` | `{ "email": <#login-email>, "password": <#login-password> }` → guardar `access_token` y mandar `Authorization: Bearer <access_token>` |
-| `#form-register` (`onsubmit`) + `#btn-submit-register` | `POST /api/v1/usuarios/registro` | `{ "username": …, "first_name": …, "last_name": …, "email": …, "password": …, "phone_number": …, "role": "client" }` |
+| `#form-register` (`onsubmit`) + `#btn-submit-register` | `POST /api/v1/usuarios/registro` | `{ "username": …, "first_name": …, "last_name": …, "email": …, "password": …, "phone_number": … }` (**sin `role`**) |
 | `#tab-login`, `#tab-register` | — | UI |
 | `#toggle-password` / `#eye-icon` | — | UI |
 | `#reg-pwd-confirm` | — | local: no hay campo de confirmación en el contrato |

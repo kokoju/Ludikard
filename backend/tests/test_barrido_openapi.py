@@ -371,7 +371,6 @@ CUERPOS: dict[str, dict[str, Any]] = {
         "email": f"barrido_{_SUFIJO}@example.cr",
         "phone_number": "+50688888888",
         "password": "Ludikard2026!",
-        "role": "client",
     },
     "UsuarioEstado": {"is_active": True, "motivo": "Prueba de barrido"},
     "UsuarioLogin": {"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
