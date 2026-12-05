@@ -62,5 +62,14 @@ services:
                -connectRetries=10 \
                migrate
 
+  frontend:
+    image: nginx:alpine
+    container_name: ludikard_frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - "./frontend:/usr/share/nginx/html:ro"
+    restart: unless-stopped
+
 volumes:
   mssql_data:
