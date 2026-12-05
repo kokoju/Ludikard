@@ -1,626 +1,208 @@
-<!DOCTYPE html><html lang="es" style="width: 1280px; height: 3023px; overflow: hidden; position: relative;"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Reseñas</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="pedidos" href="pedidos.html">Pedidos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md bg-tertiary-container text-on-tertiary-container font-bold shadow-sm" data-path="resenas" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold">Admin Master</div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none">superuser@ludikard.cr</div></div></div></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
-<!-- Top Breadcrumb & Metadata Pipeline -->
-
-<!-- Page Header Title & Primary Action Controls -->
-<div class="flex flex-col md:flex-row md:items-start justify-between gap-space-md mb-space-lg pb-space-md border-b border-surface-container-high/60">
-  <div class="flex-1 max-w-2xl pr-3">
-    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold mb-space-2xs">
+<!DOCTYPE html><html lang="es" style="width: 1280px; height: 3023px; overflow: hidden; position: relative;"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Ludikard Admin | Reseñas</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link href="../css/base.css" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script src="../js/tailwind.config.js"></script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col h-full overflow-y-auto"><div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface"><div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div><div><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div><p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p></div></div><div class="px-space-md py-space-xs"><div class="p-space-xs rounded-lg bg-on-surface/20 flex flex-col gap-1"><div class="flex items-center justify-between font-code-sql text-code-sql"><span class="text-tertiary-fixed-dim text-[11px] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse inline-block"></span>ENGINE READY</span><span class="text-outline-variant text-[10px]">TRAN ISOLATION: RC</span></div><div class="font-code-sql text-[11px] text-inverse-on-surface truncate">HOST: 127.0.0.1:1433</div></div></div><nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="pedidos" href="pedidos.html">Pedidos</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario<span id="badge-inventario-bajo-minimo" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-error text-on-error font-code-sql text-[10px] font-bold" title="Productos por debajo del stock mínimo"></span></a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a><a class="px-space-xs py-2 rounded-lg hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md bg-tertiary-container text-on-tertiary-container font-bold shadow-sm" data-path="resenas" href="resenas.html">Reseñas</a></div><div class="flex flex-col gap-1"><span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria" href="auditoria.html">Auditoría (Triggers)</a><a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="reportes" href="reportes.html">Reportes (10 Informes)</a></div></nav></div><div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span class="text-tertiary-fixed-dim">CR-UTC-6</span></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block animate-pulse"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">database</span><span class="text-on-surface-variant font-semibold">MSSQL v16.0 ONLINE</span><span class="text-outline">|</span><span class="text-tertiary font-bold">ACID ENGINE</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a><div class="h-5 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold"><span id="admin-nombre">Admin Master</span></div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none"><span id="admin-correo">superuser@ludikard.cr</span></div></div></div><button id="cerrar-sesion-admin" class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-on-surface-variant hover:text-error transition-colors" title="Cerrar Sesión" type="button"><span class="material-symbols-outlined text-[16px]">logout</span><span>Cerrar Sesión</span></button></div></header><main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg"><div class="flex flex-col w-full">
+<!-- Page Header & Global Screen Actions -->
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-space-lg">
+  <div class="max-w-3xl">
+    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
       Moderación de Reseñas y Calificaciones
     </h1>
     <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed max-w-2xl">
-      Control y moderación editorial de opiniones de la comunidad. Validación de compra verificada mediante clave foránea a <code class="font-code-sql text-[12px] px-1.5 py-0.5 bg-surface-container rounded text-primary font-bold">dbo.Pedidos</code>, filtrado de contenido ofensivo o spoilers, cálculo de promedios ponderados y prevención de spam con triggers transaccionales.
+      Control editorial de las opiniones de la comunidad contra <span class="text-on-surface font-semibold">GET /resenas/admin/listar</span>.
+      La moderación solo tiene dos estados: <span class="font-code-sql text-[12px]">aprobada</span> y
+      <span class="font-code-sql text-[12px]">descartada</span> (se derivan de <span class="font-code-sql text-[12px]">reviews.is_active</span>).
     </p>
   </div>
   <div class="flex flex-col gap-2 flex-shrink-0 self-start md:self-auto pt-1 md:pt-0">
-    <div class="flex items-center gap-2">
-      <button class="px-3 h-9 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 shadow-sm font-title-sm text-[12px] font-semibold border border-outline-variant/30 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[16px] text-tertiary">receipt_long</span>
-        <span>Auditoría de Moderación (Log)</span>
-      </button>
-      <button class="px-3 h-9 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 shadow-sm font-title-sm text-[12px] font-semibold border border-outline-variant/30 whitespace-nowrap">
-        <span class="material-symbols-outlined text-[16px] text-outline">file_download</span>
-        <span>Exportar CSV / Reporte</span>
-      </button>
-    </div>
-    <button class="w-full h-10 rounded-xl bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 font-title-sm text-[13px] font-semibold shadow-sm hover:shadow-md whitespace-nowrap px-3">
-      <span class="material-symbols-outlined text-[18px]">tune</span>
-      <span>+ Configurar Reglas de Filtro</span>
+    <a class="px-3 h-9 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 shadow-sm font-title-sm text-[12px] font-semibold border border-outline-variant/30 whitespace-nowrap" href="auditoria.html">
+      <span class="material-symbols-outlined text-[16px] text-tertiary">receipt_long</span>
+      <span>Auditoría (Trigger Log)</span>
+    </a>
+    <button class="w-full h-10 rounded-xl bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 font-title-sm text-[13px] font-semibold shadow-sm hover:shadow-md whitespace-nowrap px-3" id="btn-refrescar-resenas" type="button">
+      <span class="material-symbols-outlined text-[18px]">sync</span>
+      <span>Actualizar</span>
     </button>
   </div>
 </div>
-<!-- Relational Integrity Business Banner -->
-
-<!-- KPI Row: 5 Telemetry Badges -->
+<!-- KPI Row: 5 Telemetry Badges (datos de la página cargada) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md mb-space-lg">
 <!-- KPI 1 -->
 <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider font-semibold">Total Reseñas</span>
+<span class="font-label-md text-label-md uppercase tracking-wider font-semibold">Reseñas en la página</span>
 <span class="material-symbols-outlined text-[20px] text-primary">rate_review</span>
 </div>
 <div>
-<div class="font-price-lg text-price-lg text-on-surface mb-0.5">482</div>
+<div class="font-price-lg text-price-lg text-on-surface mb-0.5" id="kpi-resenas-total">—</div>
 <div class="flex items-center gap-1 text-[11px] font-code-sql text-tertiary font-semibold">
-<span class="material-symbols-outlined text-[14px]">trending_up</span>
-          +12 esta semana
+<span class="material-symbols-outlined text-[14px]">list</span>
+          GET /resenas/admin/listar
         </div>
 </div>
 <div class="mt-space-xs pt-space-2xs text-[11px] text-on-surface-variant font-body-sm">
-        94% aprobadas históricamente
+        <span id="kpi-resenas-nota">—</span>
       </div>
 </div>
 <!-- KPI 2 -->
 <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between relative overflow-hidden">
-<div class="absolute -right-3 -top-3 w-16 h-16 bg-secondary-fixed/30 rounded-full blur-xl pointer-events-none"></div>
+<div class="absolute -right-3 -top-3 w-16 h-16 bg-tertiary-fixed/30 rounded-full blur-xl pointer-events-none"></div>
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider font-semibold text-secondary">Pendientes</span>
-<span class="px-1.5 py-0.5 rounded text-[10px] font-code-sql font-bold bg-secondary-container text-on-secondary-fixed animate-pulse whitespace-nowrap flex-shrink-0">ACCION</span>
+<span class="font-label-md text-label-md uppercase tracking-wider font-semibold text-tertiary">Aprobadas</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-code-sql font-bold bg-tertiary-container text-on-tertiary-container whitespace-nowrap flex-shrink-0">VISIBLES</span>
 </div>
 <div>
-<div class="font-price-lg text-price-lg text-secondary mb-0.5 flex items-baseline gap-1.5">
-          7 <span class="font-title-sm text-title-sm text-on-surface-variant font-normal">por revisar</span>
-</div>
+<div class="font-price-lg text-price-lg text-tertiary mb-0.5 flex items-baseline gap-1.5" id="kpi-resenas-aprobadas"><span id="kpi-resenas-aprobadas-num">—</span>
+          <span class="font-title-sm text-title-sm text-on-surface-variant font-normal">en la página</span>
+        </div>
 <div class="text-[11px] font-code-sql text-on-surface-variant">
-          Tiempo resp: ~18 min
+          reviews.is_active = 1
         </div>
 </div>
-<div class="mt-space-xs pt-space-2xs text-[11px] text-on-secondary-fixed-variant font-body-sm font-semibold">
-        Requieren moderación manual
+<div class="mt-space-xs pt-space-2xs text-[11px] text-on-surface-variant font-body-sm">
+        Se ven en la ficha del producto
       </div>
 </div>
 <!-- KPI 3 -->
 <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider font-semibold">Rating Global</span>
-<div class="flex items-center text-secondary-container">
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
+<span class="font-label-md text-label-md uppercase tracking-wider font-semibold">Descartadas</span>
+<div class="flex items-center text-outline">
+<span class="material-symbols-outlined text-[18px]">visibility_off</span>
 </div>
 </div>
 <div>
-<div class="font-price-lg text-price-lg text-on-surface mb-0.5 flex items-baseline gap-1">
-          4.82 <span class="font-body-md text-body-md text-on-surface-variant font-normal">/ 5.0</span>
-</div>
-<div class="flex items-center gap-0.5 text-secondary-container">
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">star_half</span>
-</div>
+<div class="font-price-lg text-price-lg text-on-surface mb-0.5" id="kpi-resenas-descartadas">—</div>
+<div class="text-[11px] font-code-sql text-on-surface-variant">
+          reviews.is_active = 0
+        </div>
 </div>
 <div class="mt-space-xs pt-space-2xs text-[11px] text-on-surface-variant font-body-sm">
-        455 opiniones activas en tienda
+        Borrado lógico, sin motivo persistido
       </div>
 </div>
 <!-- KPI 4 -->
 <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider font-semibold">Compra Verificada</span>
-<span class="material-symbols-outlined text-[20px] text-tertiary">shopping_bag</span>
+<span class="font-label-md text-label-md uppercase tracking-wider font-semibold">Rating medio</span>
+<div class="flex items-center text-secondary-container">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
+</div>
 </div>
 <div>
-<div class="font-price-lg text-price-lg text-on-surface mb-0.5">88.5%</div>
-<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div class="bg-tertiary h-1.5 rounded-full" style="width: 88.5%"></div>
+<div class="font-price-lg text-price-lg text-on-surface mb-0.5 flex items-baseline gap-1" id="kpi-resenas-rating"><span id="kpi-resenas-rating-num">—</span>
+          <span class="font-body-md text-body-md text-on-surface-variant font-normal">/ 5.0</span>
+        </div>
+<div class="flex items-center gap-0.5 text-secondary-container" id="kpi-resenas-estrellas">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
 </div>
 </div>
-<div class="mt-space-xs pt-space-2xs text-[11px] text-on-surface-variant font-body-sm flex justify-between">
-<span>FK Pedido válido:</span>
-<strong class="font-code-sql text-on-surface">398 / 455</strong>
-</div>
+<div class="mt-space-xs pt-space-2xs text-[11px] text-on-surface-variant font-body-sm">
+        Promedio de la página cargada
+      </div>
 </div>
 <!-- KPI 5 -->
 <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
-<span class="font-label-md text-label-md uppercase tracking-wider font-semibold text-error">Alertas &amp; Spoilers</span>
-<span class="material-symbols-outlined text-[20px] text-error">flag</span>
+<span class="font-label-md text-label-md uppercase tracking-wider font-semibold">Productos distintos</span>
+<span class="material-symbols-outlined text-[20px] text-tertiary">category</span>
 </div>
 <div>
-<div class="font-price-lg text-price-lg text-error mb-0.5 flex items-baseline gap-1">
-          3 <span class="font-title-sm text-title-sm text-on-surface-variant font-normal">reportes</span>
-</div>
-<div class="flex items-center gap-1 text-[11px] font-code-sql text-error font-semibold">
-<span class="material-symbols-outlined text-[14px]">warning</span>
-          2 spoilers / 1 link spam
+<div class="font-price-lg text-price-lg text-on-surface mb-0.5" id="kpi-resenas-productos">—</div>
+<div class="text-[11px] font-code-sql text-on-surface-variant">
+          product_id distintos
         </div>
 </div>
 <div class="mt-space-xs pt-space-2xs text-[11px] text-on-surface-variant font-body-sm">
-        Filtro heurístico NLP activo
+        El filtro por producto usa <span class="font-code-sql">producto_id</span>
       </div>
 </div>
 </div>
 <!-- Search & Segmented Filtering Toolbar -->
 <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-lg flex flex-col gap-space-md">
 <!-- Status Tabs -->
-<div class="flex flex-wrap items-center gap-1 bg-surface-container-low p-1 rounded-lg">
-<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-bold bg-primary-container text-on-primary shadow-sm flex items-center gap-1.5 transition-all">
-<span>Pendientes</span>
-<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-on-primary/20 text-on-primary font-code-sql">7</span>
-</button>
-<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5">
-<span>Aprobadas</span>
-<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-surface-container-high text-on-surface-variant font-code-sql">448</span>
-</button>
-<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5">
-<span>Rechazadas / Spam</span>
-<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-surface-container-high text-on-surface-variant font-code-sql">27</span>
-</button>
-<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5">
-<span>Reportadas</span>
-<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-error-container text-on-error-container font-code-sql">3</span>
-</button>
-<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5">
+<div class="flex flex-wrap items-center gap-1 bg-surface-container-low p-1 rounded-lg" id="resenasTabs">
+<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-bold bg-primary-container text-on-primary shadow-sm flex items-center gap-1.5 transition-all" data-estado="" type="button">
 <span>Todas</span>
-<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-surface-container-high text-on-surface-variant font-code-sql">482</span>
+<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-on-primary/20 text-on-primary font-code-sql" id="tab-conteo-">0</span>
+</button>
+<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5" data-estado="aprobada" type="button">
+<span>Aprobadas</span>
+<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-surface-container-high text-on-surface-variant font-code-sql" id="tab-conteo-aprobada">0</span>
+</button>
+<button class="px-space-md py-1.5 rounded-md font-title-sm text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5" data-estado="descartada" type="button">
+<span>Descartadas</span>
+<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-surface-container-high text-on-surface-variant font-code-sql" id="tab-conteo-descartada">0</span>
 </button>
 </div>
 <!-- Filter Inputs Grid -->
 <div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center">
 <!-- Search Input -->
-<div class="md:col-span-5 relative">
+<div class="md:col-span-6 relative">
 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
-<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all shadow-inner" placeholder="Buscar por cliente, SKU, título del juego o texto de la reseña..." type="text">
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all shadow-inner" id="resenas-buscar" placeholder="Buscar por cliente, producto o texto de la reseña..." type="text">
 </div>
 <!-- Rating Filter -->
-<div class="md:col-span-2">
-<select class="w-full h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all">
-<option>Calificación: Todas</option>
-<option>5 Estrellas (★ 5)</option>
-<option>4 Estrellas (★ 4)</option>
-<option>3 Estrellas (★ 3)</option>
-<option>2 Estrellas (★ 2)</option>
-<option>1 Estrella (★ 1)</option>
+<div class="md:col-span-3">
+<select class="w-full h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all" id="resenas-puntuacion">
+<option value="">Calificación: Todas</option>
+<option value="5">5 Estrellas (★ 5)</option>
+<option value="4">4 Estrellas (★ 4)</option>
+<option value="3">3 Estrellas (★ 3)</option>
+<option value="2">2 Estrellas (★ 2)</option>
+<option value="1">1 Estrella (★ 1)</option>
 </select>
 </div>
-<!-- Verified Purchase Filter -->
+<!-- Product Id Filter -->
 <div class="md:col-span-2">
-<select class="w-full h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all">
-<option>Compra: Todas</option>
-<option selected="">Solo Compra Verificada</option>
-<option>Sin Verificar (General)</option>
-</select>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-code-sql text-[12px] placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all shadow-inner" id="resenas-producto" min="1" placeholder="Producto (ID)" type="number">
 </div>
-<!-- Publisher / Editorial Filter -->
-<div class="md:col-span-2">
-<select class="w-full h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all">
-<option>Editorial: Todas</option>
-<option>Devir</option>
-<option>Dire Wolf</option>
-<option>Feuerland Spiele</option>
-<option>Asmodee</option>
-<option>KOSMOS</option>
-</select>
-</div>
-<!-- Sort Filter -->
+<!-- Refresh -->
 <div class="md:col-span-1">
-<button class="w-full h-10 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center transition-colors" title="Ordenar por más recientes">
-<span class="material-symbols-outlined text-[20px]">sort</span>
+<button class="w-full h-10 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center transition-colors" id="btn-refrescar-resenas-2" title="Refrescar datos">
+<span class="material-symbols-outlined text-[20px]">sync</span>
 </button>
 </div>
 </div>
+<p class="font-code-sql text-[11px] text-on-surface-variant">
+      Filtros con respaldo en la API: <span class="text-primary">estado</span>, <span class="text-primary">puntuacion</span>,
+      <span class="text-primary">producto_id</span>, <span class="text-primary">offset</span> y <span class="text-primary">limit</span>. El buscador de texto filtra la página cargada.
+      </p>
 </div>
 <!-- Master-Detail Content Area -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mb-space-2xl">
 <!-- LEFT COLUMN: Moderation Feed & Review Queue (7 cols) -->
 <div class="lg:col-span-7 flex flex-col gap-space-md">
-<!-- Review Card 1 (Active Pending - Verified Purchase) -->
-<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-md relative overflow-hidden transition-all hover:shadow-lg">
-<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary-container"></div>
-<!-- Header Info: Product & User -->
-<div class="flex items-start justify-between gap-space-sm mb-space-xs">
-<div class="flex items-start gap-space-sm">
-<div class="w-14 h-14 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="Dune Imperium Uprising board game box cover art with warm desert tones, dramatic sci-fi sand dunes, and tactical board game tokens, sharp tabletop photography in a studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVB3usXmPU7asIWqDjkb3sO3sQHDtptVvVAb_knmomrQl632u_pZqKRq4gNIufvPL_peSfKydVGSYltFIH_VFFolXLA6AgiT1yTjYT2w2cL8dm_RTB1rfsrpC8DrqzG6MGe7hd43ssCUq8YYSsv6koZUbwmZlFB7shDyaNIKhuyQd4yJ0m-CnYgLwXljCpb78IEq45Kdp0_iJ-G943sBMuergg0nWDxTqfM-irKno">
+<div id="resenasLista">
 </div>
-<div>
-<div class="flex flex-wrap items-center gap-space-2xs mb-0.5">
-<span class="font-title-sm text-title-sm font-bold text-on-surface">Dune: Imperium – Levantamiento</span>
-<span class="font-code-sql text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">SKU: LDK-DUN-002</span>
-<span class="font-label-sm text-[10px] px-1.5 py-0.2 rounded bg-primary-fixed text-primary font-bold">Eurogame</span>
-</div>
-<div class="flex flex-wrap items-center gap-1.5 text-[12px] font-body-sm text-on-surface-variant">
-<span class="font-semibold text-on-surface">Andrés Monge R.</span>
-<span class="text-outline-variant">•</span>
-<span class="font-code-sql text-[11px]">Cédula 1-1920-0112</span>
-<span class="text-outline-variant">•</span>
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-code-sql bg-tertiary-fixed text-on-tertiary-fixed flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">verified</span>
-                  Compra Verificada (Pedido #LDK-2024-8889)
-                </span>
-</div>
-</div>
-</div>
-<div class="flex flex-col items-end gap-1 flex-shrink-0">
-<span class="px-2 py-0.5 rounded-full text-[11px] font-bold font-code-sql bg-secondary-fixed text-on-secondary-fixed flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
-              Pendiente de Aprobación
-            </span>
-<span class="font-code-sql text-[10px] text-outline">ID: #REV-2024-1049 • Hace 2 horas</span>
-</div>
-</div>
-<!-- Rating Stars & Review Title -->
-<div class="bg-surface-container-low rounded-lg p-space-sm mb-space-sm">
-<div class="flex items-center gap-2 mb-1">
-<div class="flex text-secondary-container">
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-</div>
-<span class="font-code-sql text-[11px] font-bold text-on-surface">5.0 / 5.0 (CHECK OK)</span>
-</div>
-<h3 class="font-title-sm text-title-sm text-on-surface font-bold mb-1">
-            "Una obra maestra que supera a su predecesor en todo sentido"
-          </h3>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-            El nuevo sistema de contratos y los gusanos gigantes le dan una profundidad táctica increíble. La calidad de los componentes de Devir es insuperable. Llegó en menos de 24 horas a Liberia por Correos de Costa Rica en perfecto estado con sellos originales.
-          </p>
-</div>
-<!-- Action Strip -->
-<div class="flex flex-wrap items-center justify-between gap-space-xs pt-space-xs">
-<div class="flex items-center gap-2">
-<span class="font-code-sql text-[11px] text-tertiary flex items-center gap-1 font-semibold">
-<span class="material-symbols-outlined text-[14px]">task_alt</span>
-              FK dbo.Pedidos validada (Estado: ENTREGADO)
-            </span>
-</div>
-<div class="flex items-center gap-space-xs">
-<button class="px-space-sm h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-[12px] font-semibold flex items-center gap-1 transition-colors">
-<span class="material-symbols-outlined text-[16px] text-outline">visibility_off</span>
-              Editar / Ocultar Spoiler
-            </button>
-<button class="px-space-sm h-8 rounded-lg bg-error-container hover:bg-error hover:text-on-error text-on-error-container font-title-sm text-[12px] font-bold flex items-center gap-1 transition-colors">
-<span class="material-symbols-outlined text-[16px]">close</span>
-              Rechazar
-            </button>
-<button class="px-space-md h-8 rounded-lg bg-tertiary-container text-on-tertiary-container hover:bg-tertiary hover:text-on-tertiary font-title-sm text-[12px] font-bold flex items-center gap-1 transition-colors shadow-sm">
-<span class="material-symbols-outlined text-[16px]">check_circle</span>
-              Aprobar (COMMIT)
-            </button>
-</div>
-</div>
-</div>
-<!-- Review Card 2 (Pending - Auto Spoiler Detection Flag) -->
-<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden transition-all hover:shadow-md">
-<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
-<div class="flex items-start justify-between gap-space-sm mb-space-xs">
-<div class="flex items-start gap-space-sm">
-<div class="w-14 h-14 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="Isla de Monstruos Abismo expansion box packaging illustration featuring mythical bioluminescent sea monsters and tactical exploration game cards with deep aquatic color grading." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDH5Miy-JG6kCyPu54xZuM1q3E2LuvEUF5y1aJDW_d9c79i958h_3IwWNUwjmOpkpN-Mj1Hi9l7Y2aKNgWqtf5sD_1-tyzjTp70_0iUXR-C1PUoE8sk0cjNbb-NdACQXaUiXGrAS4_qcsBEv0rqzmkferEW0Oc2DD6q__gik8vyb42LNQyoD7_39BTTmJsXtrao2Gl2rUFtipUybCkp2lUFzoeYPmpmqoGWdIr1wOY">
-</div>
-<div>
-<div class="flex flex-wrap items-center gap-space-2xs mb-0.5">
-<span class="font-title-sm text-title-sm font-bold text-on-surface">Isla de Monstruos: Abismo (Expansión)</span>
-<span class="font-code-sql text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">SKU: LDK-ISL-044</span>
-<span class="font-label-sm text-[10px] px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-bold">Expansión</span>
-</div>
-<div class="flex flex-wrap items-center gap-1.5 text-[12px] font-body-sm text-on-surface-variant">
-<span class="font-semibold text-on-surface">Valeria Chinchilla</span>
-<span class="text-outline-variant">•</span>
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-code-sql bg-tertiary-fixed text-on-tertiary-fixed flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">verified</span>
-                  Compra Verificada (Pedido #LDK-2024-8898)
-                </span>
-</div>
-</div>
-</div>
-<div class="flex flex-col items-end gap-1 flex-shrink-0">
-<span class="px-2 py-0.5 rounded-full text-[11px] font-bold font-code-sql bg-secondary-container text-on-secondary-fixed flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">warning</span>
-              Alerta Spoiler IA
-            </span>
-<span class="font-code-sql text-[10px] text-outline">ID: #REV-2024-1048 • Hace 5 horas</span>
-</div>
-</div>
-<div class="bg-surface-container-low rounded-lg p-space-sm mb-space-sm">
-<div class="flex items-center gap-2 mb-1">
-<div class="flex text-secondary-container">
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px] text-outline-variant">star</span>
-</div>
-<span class="font-code-sql text-[11px] font-bold text-on-surface">4.0 / 5.0</span>
-</div>
-<h3 class="font-title-sm text-title-sm text-on-surface font-bold mb-1">
-            "Gran expansión, pero ojo con la mecánica del jefe final"
-          </h3>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-            ¡Cuidado al abrir la caja 3! El jefe abisal tiene una carta de traición que revela que 
-            <span class="px-1.5 py-0.5 rounded bg-error-container/60 text-on-error-container font-mono text-[12px] font-bold">
-              [POSIBLE SPOILER DETECTADO POR IA: Revelación de desenlace narrativo de campaña]
-            </span>. 
-            La interacción entre facciones es brutal, aunque las miniaturas de plástico se sienten un poco más frágiles que el juego base.
-          </p>
-<!-- Warning Box -->
-<div class="mt-space-xs p-2 rounded bg-surface-container-highest/60 flex items-center gap-2 text-[11px] font-code-sql text-secondary">
-<span class="material-symbols-outlined text-[16px]">visibility</span>
-<span>Acción sugerida: Publicar aplicando la etiqueta colapsable <code class="bg-surface-container font-bold px-1">[Contiene Spoiler de Campaña]</code></span>
-</div>
-</div>
-<div class="flex flex-wrap items-center justify-between gap-space-xs pt-space-xs">
-<span class="font-code-sql text-[11px] text-outline">
-            Filtro: Regla Regex 'Caja 3 / Revela que / Jefe final'
-          </span>
-<div class="flex items-center gap-space-xs">
-<button class="px-space-sm h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-[12px] font-semibold flex items-center gap-1 transition-colors">
-              Ver detalle
-            </button>
-<button class="px-space-sm h-8 rounded-lg bg-error-container hover:bg-error hover:text-on-error text-on-error-container font-title-sm text-[12px] font-bold flex items-center gap-1 transition-colors">
-              Rechazar
-            </button>
-<button class="px-space-md h-8 rounded-lg bg-secondary-container text-on-secondary-fixed hover:bg-secondary hover:text-on-secondary font-title-sm text-[12px] font-bold flex items-center gap-1 transition-colors shadow-sm">
-<span class="material-symbols-outlined text-[16px]">visibility_off</span>
-              Aprobar con etiqueta Spoiler
-            </button>
-</div>
-</div>
-</div>
-<!-- Review Card 3 (Pending - Flagged as External Spam / Unverified) -->
-<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden transition-all hover:shadow-md">
-<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-error"></div>
-<div class="flex items-start justify-between gap-space-sm mb-space-xs">
-<div class="flex items-start gap-space-sm">
-<div class="w-14 h-14 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="Ark Nova board game Spanish edition box depicting modern zoo construction, enclosure cards, and colorful animal conservation tokens with rich saturated colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVa4MwCXNfCeZbqH5Hw1579fNzohKNdnc3bAKfhtcmcZrxVb7KUCCvKKmf_dokKbwodetILbEH85BKEQCc7rmL-JsOLP0UJrlscEBRm_bF_FlMvaT7-dUnocf3JRos1i-MYBMiPMW6uE40NWVPf4kZ9LE_rrn8_axCZwwU7yBW_HvQkyQZYd0bdVLER8P411xTAm6Po8zmY77rMzqJlYpqOi7eyD5oFwepkINn9pQ">
-</div>
-<div>
-<div class="flex flex-wrap items-center gap-space-2xs mb-0.5">
-<span class="font-title-sm text-title-sm font-bold text-on-surface">Ark Nova (Edición Español)</span>
-<span class="font-code-sql text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">SKU: LDK-ARK-101</span>
-</div>
-<div class="flex flex-wrap items-center gap-1.5 text-[12px] font-body-sm text-on-surface-variant">
-<span class="font-semibold text-error">Usuario Invitado (guest_9182@mail.com)</span>
-<span class="text-outline-variant">•</span>
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-code-sql bg-surface-container-high text-outline flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">link_off</span>
-                  Sin Compra Verificada (IP Externa)
-                </span>
-</div>
-</div>
-</div>
-<div class="flex flex-col items-end gap-1 flex-shrink-0">
-<span class="px-2 py-0.5 rounded-full text-[11px] font-bold font-code-sql bg-error-container text-on-error-container flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">gavel</span>
-              Flagged: Spam / Enlace externo
-            </span>
-<span class="font-code-sql text-[10px] text-outline">ID: #REV-2024-1047 • Hace 1 día</span>
-</div>
-</div>
-<div class="bg-error-container/20 rounded-lg p-space-sm mb-space-sm">
-<div class="flex items-center gap-2 mb-1">
-<div class="flex text-secondary-container">
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[18px] text-outline-variant">star</span>
-<span class="material-symbols-outlined text-[18px] text-outline-variant">star</span>
-<span class="material-symbols-outlined text-[18px] text-outline-variant">star</span>
-<span class="material-symbols-outlined text-[18px] text-outline-variant">star</span>
-</div>
-<span class="font-code-sql text-[11px] font-bold text-error">1.0 / 5.0 (Voto Malicioso Sospechoso)</span>
-</div>
-<h3 class="font-title-sm text-title-sm text-on-surface font-bold mb-1">
-            "Muy caro, lo vi más barato en otro sitio"
-          </h3>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-            No compren aquí, en la tienda de la esquina está a mitad de precio visiten <span class="text-error underline font-code-sql font-bold">mitienda-pirata.cr/ofertas</span> y usen mi código de afiliado para 20% extra. Estafadores!
-          </p>
-<div class="mt-space-xs p-2 rounded bg-surface-container-lowest text-[11px] font-code-sql text-on-surface-variant flex items-center justify-between">
-<span>Motivo Trigger: <strong class="text-error">Detección de URL &amp; Repetitive Bot pattern</strong></span>
-<span class="text-outline">IP: 190.113.88.24 (Heredia, CR)</span>
-</div>
-</div>
-<div class="flex flex-wrap items-center justify-between gap-space-xs pt-space-xs">
-<span class="font-code-sql text-[11px] text-error font-semibold flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">block</span>
-            Recomendación: Purgar con EXEC sp_Resenas_DescartarSpam
-          </span>
-<div class="flex items-center gap-space-xs">
-<button class="px-space-sm h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-[12px] font-semibold transition-colors">
-              Descartar
-            </button>
-<button class="px-space-md h-8 rounded-lg bg-error text-on-error hover:bg-error-container hover:text-on-error-container font-title-sm text-[12px] font-bold flex items-center gap-1 transition-colors shadow-sm">
-<span class="material-symbols-outlined text-[16px]">security</span>
-              Rechazar y Bloquear IP
-            </button>
-</div>
-</div>
-</div>
-<!-- Review Card 4 (Approved - Historic Audit Reference) -->
-<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden opacity-85 hover:opacity-100 transition-all">
-<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary"></div>
-<div class="flex items-start justify-between gap-space-sm mb-space-xs">
-<div class="flex items-start gap-space-sm">
-<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="Catan 25th anniversary deluxe briefcase edition board game components, wooden hex tiles, handcrafted miniature settlements, and golden dice in velvet tray." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0Kddao02BzUyG18_7haZAPsVjDi3-DaX3D7lGohdk7r5nmK-p0YSuD49wjB81qp7SZCtyEazgCtZ2CEGsQXi1Aweg6US1LTS3OSQs2TvO57ImfkaRSl3qU0jzTyADcRoWQAm496WaIlmV0FX7itE8LTTlwAkFH-4ydJHO622K7XQEhGlp2h_pMmSxuQKP-JTYmJoSdWEJsRxbxpQ2XWJ2lzZEfz7g3drrpr740l0">
-</div>
-<div>
-<div class="flex flex-wrap items-center gap-space-2xs mb-0.5">
-<span class="font-title-sm text-title-sm font-bold text-on-surface">Catan: El Maletín 25 Años</span>
-<span class="font-code-sql text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">SKU: LDK-CAT-001</span>
-</div>
-<div class="flex flex-wrap items-center gap-1.5 text-[12px] font-body-sm text-on-surface-variant">
-<span class="font-semibold text-on-surface">Esteban Barquero</span>
-<span class="text-outline-variant">•</span>
-<span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-code-sql bg-tertiary-fixed text-on-tertiary-fixed flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[12px]">verified</span>
-                  Compra Verificada (Pedido #LDK-2024-8902)
-                </span>
-</div>
-</div>
-</div>
-<div class="flex flex-col items-end gap-1 flex-shrink-0">
-<span class="px-2 py-0.5 rounded-full text-[11px] font-bold font-code-sql bg-tertiary-container text-on-tertiary-container flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">check</span>
-              Publicada en Tienda
-            </span>
-<span class="font-code-sql text-[10px] text-outline">ID: #REV-2024-1045 • Aprobada ayer</span>
-</div>
-</div>
-<div class="bg-surface-container-low rounded-lg p-space-sm">
-<div class="flex items-center gap-2 mb-1">
-<div class="flex text-secondary-container">
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
-</div>
-<span class="font-code-sql text-[11px] text-tertiary font-bold">5.0 / 5.0 • Impactó promedio de producto (+0.04)</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-            "El maletín de madera y las piezas personalizadas valen cada colón. Indispensable para coleccionistas. Las cartas tienen acabado linen de gran grosor."
-          </p>
+<!-- Paginación -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm px-space-md py-space-xs flex flex-wrap items-center justify-between gap-space-xs font-code-sql text-[11px] text-on-surface-variant">
+<div id="resenas-resumen">Mostrando 0 reseñas en esta página</div>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="resenasPagAnterior" type="button">Anterior</button>
+<span class="px-2 py-1 rounded bg-primary text-on-primary font-bold" id="resenasPagActual">1</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-50" id="resenasPagSiguiente" type="button">Siguiente</button>
 </div>
 </div>
 </div>
 <!-- RIGHT COLUMN: Inspector & Community Rating Metrics (5 cols) -->
 <div class="lg:col-span-5 flex flex-col gap-space-lg">
 <!-- Interactive Moderation Inspector Card -->
-<div class="bg-surface-container-lowest rounded-xl shadow-md p-space-md flex flex-col gap-space-md sticky top-20">
-<!-- Inspector Header -->
-<div class="flex items-center justify-between pb-space-xs">
-<div>
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary animate-ping"></span>
-<h3 class="font-title-md text-title-md font-bold text-on-surface">Inspector de Reseña Seleccionada</h3>
-</div>
-<span class="font-code-sql text-[11px] text-primary font-bold">REGISTRO ACTIVO: #REV-2024-1049</span>
-</div>
-<span class="px-2 py-0.5 rounded text-[11px] font-code-sql font-bold bg-surface-container-high text-on-surface">
-            READ_COMMITTED
-          </span>
-</div>
-<!-- Customer Profiler Box -->
-<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col gap-2">
-<div class="flex items-center justify-between text-[12px] font-body-sm">
-<span class="text-on-surface-variant">Cliente Evaluador:</span>
-<strong class="text-on-surface font-semibold">Andrés Monge R. (ID: #USR-7721)</strong>
-</div>
-<div class="flex items-center justify-between text-[12px] font-code-sql">
-<span class="text-on-surface-variant">Email registrado:</span>
-<span class="text-primary font-semibold">a.monge@gamingcr.com</span>
-</div>
-<div class="flex items-center justify-between text-[12px] font-body-sm">
-<span class="text-on-surface-variant">Historial en Ludikard:</span>
-<span class="px-2 py-0.5 rounded-full bg-tertiary-container/15 text-tertiary font-bold text-[11px]">
-              3 Pedidos Entregados (Historial Impecable)
-            </span>
-</div>
-<div class="flex items-center justify-between text-[12px] font-code-sql">
-<span class="text-on-surface-variant">Ticket Transacción:</span>
-<span class="text-on-surface font-bold">LDK-2024-8889-CR</span>
-</div>
-</div>
-<!-- Transactional Checkboxes & Flags -->
-<div class="flex flex-col gap-2.5">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">
-            Validaciones Transaccionales SQL
-          </span>
-<label class="flex items-center gap-2.5 p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox">
-<div class="flex flex-col">
-<span class="font-title-sm text-[13px] font-bold text-on-surface">Marcar como Compra Verificada</span>
-<span class="font-body-sm text-[11px] text-on-surface-variant">Asigna FK explícita a dbo.DetallePedidos para renderizar el badge verde</span>
-</div>
-</label>
-<label class="flex items-center gap-2.5 p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox">
-<div class="flex flex-col">
-<span class="font-title-sm text-[13px] font-bold text-on-surface">Advertencia de Spoiler visible en Storefront</span>
-<span class="font-body-sm text-[11px] text-on-surface-variant">Oculta el texto tras un botón de revelación voluntaria para el cliente</span>
-</div>
-</label>
-<label class="flex items-center gap-2.5 p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox">
-<div class="flex flex-col">
-<span class="font-title-sm text-[13px] font-bold text-on-surface">Destacar en Página de Producto (Showcase)</span>
-<span class="font-body-sm text-[11px] text-on-surface-variant">Prioriza esta reseña en el carrusel principal de Dune: Levantamiento</span>
-</div>
-</label>
-</div>
-<!-- Rejection Selector -->
-<div class="flex flex-col gap-1.5">
-<label class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">
-            Motivo de Rechazo / Descarte (Si aplica)
-          </label>
-<select class="w-full h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all">
-<option value="">-- No rechazar / Proceder con Aprobación --</option>
-<option>Lenguaje Ofensivo / Inapropiado</option>
-<option>Spam o Enlaces Publicitarios Externos</option>
-<option>Opinión sobre Logística/Envío y no sobre el Juego de Mesa</option>
-<option>Contenido Duplicado / Bot Scripting</option>
-<option>Conflicto de Intereses o Fabricante Competidor</option>
-</select>
-</div>
-<!-- Primary Execution Buttons -->
-<div class="flex flex-col gap-2 pt-space-xs">
-<button class="w-full h-11 rounded-xl bg-tertiary-container hover:bg-tertiary text-on-tertiary-container hover:text-on-tertiary font-title-sm text-[14px] font-bold flex items-center justify-center gap-2 shadow-md transition-all">
-<span class="material-symbols-outlined text-[20px]">database</span>
-            Confirmar Aprobación (EXEC sp_AprobarResena)
-          </button>
-<button class="w-full h-10 rounded-xl bg-surface-container hover:bg-error-container hover:text-on-error-container text-on-surface-variant font-title-sm text-[13px] font-semibold flex items-center justify-center gap-2 transition-all">
-<span class="material-symbols-outlined text-[18px]">mail</span>
-            Rechazar y Notificar por Correo al Cliente
-          </button>
-</div>
-<!-- Star Quality Distribution Mini-Widget -->
-<div class="pt-space-sm flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<span class="font-title-sm text-[13px] font-bold text-on-surface">Distribución de Calificaciones (Catálogo)</span>
-<span class="font-code-sql text-[11px] text-tertiary font-bold">AVG: 4.82 ★</span>
-</div>
-<!-- Progress bars -->
-<div class="flex flex-col gap-1.5 font-code-sql text-[11px]">
-<div class="flex items-center gap-2">
-<span class="w-6 text-on-surface-variant">5★</span>
-<div class="flex-1 bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-tertiary h-2 rounded-full" style="width: 72%"></div>
-</div>
-<span class="w-8 text-right font-bold text-on-surface">72%</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="w-6 text-on-surface-variant">4★</span>
-<div class="flex-1 bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-primary-container h-2 rounded-full" style="width: 18%"></div>
-</div>
-<span class="w-8 text-right font-bold text-on-surface">18%</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="w-6 text-on-surface-variant">3★</span>
-<div class="flex-1 bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-secondary-container h-2 rounded-full" style="width: 6%"></div>
-</div>
-<span class="w-8 text-right font-bold text-on-surface">6%</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="w-6 text-on-surface-variant">2★</span>
-<div class="flex-1 bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-outline h-2 rounded-full" style="width: 2%"></div>
-</div>
-<span class="w-8 text-right font-bold text-on-surface">2%</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="w-6 text-on-surface-variant">1★</span>
-<div class="flex-1 bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-error h-2 rounded-full" style="width: 2%"></div>
-</div>
-<span class="w-8 text-right font-bold text-on-surface">2%</span>
+<div class="bg-surface-container-lowest rounded-xl shadow-md p-space-md flex flex-col gap-space-md sticky top-20" id="resenasInspector">
 </div>
 </div>
 </div>
 </div>
-</div>
-</div>
-<!-- Bottom Technical RDBMS Architecture Specifications Console -->
-
-<!-- Inline Micro-interactions Script -->
-
-</div></main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
+</main><footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer></div>
 
 
 
 
 
-<script src="../js/resenas.js" defer></script></body></html>
+  <!-- Capa común: scripts clásicos, sin módulos ES -->
+  <script src="/shared/js/config.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/format.js" defer></script>
+  <script src="/shared/js/paginacion.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/header-admin.js" defer></script>
+
+  <script src="../js/resenas.js" defer></script></body></html>

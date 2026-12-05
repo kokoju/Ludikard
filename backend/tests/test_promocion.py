@@ -76,9 +76,38 @@ def test_obtener_promocion_inexistente(http: TestClient) -> None:
     assert respuesta.json()["code"] == "no_encontrado"
 
 
-def test_listar_cupones(http: TestClient) -> None:
-    """Camino feliz: el listado de cupones responde 200."""
-    respuesta = http.get(f"{API}/promociones/cupones/listar")
+def test_listar_cupones(http: TestClient, token_admin: str) -> None:
+    """Camino feliz: el listado de cupones responde 200 para el administrador."""
+    respuesta = http.get(f"{API}/promociones/cupones/listar", headers=cabecera(token_admin))
 
     assert respuesta.status_code == 200, respuesta.text
     assert isinstance(respuesta.json(), list)
+
+
+def test_listar_cupones_exige_token(http: TestClient) -> None:
+    """Error: sin token el listado de cupones responde 401."""
+    respuesta = http.get(f"{API}/promociones/cupones/listar")
+
+    assert respuesta.status_code == 401
+
+
+def test_listar_cupones_exige_admin(http: TestClient, token_cliente: str) -> None:
+    """Error: un cliente no puede listar el catálogo de cupones (403)."""
+    respuesta = http.get(
+        f"{API}/promociones/cupones/listar", headers=cabecera(token_cliente)
+    )
+
+    assert respuesta.status_code == 403
+    assert respuesta.json()["code"] == "permisos_insuficientes"
+
+
+def test_crear_cupon_exige_admin(http: TestClient, token_cliente: str) -> None:
+    """Error: un cliente no puede crear cupones (403)."""
+    respuesta = http.post(
+        f"{API}/promociones/cupones",
+        json={"code": "CLIENTE10", "discount": 0.1, "valid_until": "2027-12-31T00:00:00"},
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 403
+    assert respuesta.json()["code"] == "permisos_insuficientes"

@@ -117,14 +117,20 @@ def desactivar_promocion(
 @router.get(
     "/cupones/listar",
     response_model=list[CuponRespuesta],
-    summary="Lista los cupones",
+    summary="Lista los cupones (administración)",
 )
 def listar_cupones(
+    _administrador: Administrador,
     servicio: ServicioPromocion,
     connection: Conexion,
     solo_vigentes: bool = True,
 ) -> list[CuponRespuesta]:
-    """Lista los cupones de descuento registrados."""
+    """Lista los cupones de descuento registrados (solo administradores).
+
+    El catálogo de cupones **no es público**: expone los códigos y los
+    descuentos de todas las campañas. El checkout del cliente valida un
+    cupón con `POST /carrito/cupon`, que no necesita este listado.
+    """
     return servicio.listar_cupones(connection, solo_vigentes=solo_vigentes)
 
 

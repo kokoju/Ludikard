@@ -6,6 +6,7 @@ COMPOSE_FILE="docker-compose.yml"
 DB_SERVICE="LudikardDB"
 MIGRATION_SERVICE="flyway"
 BACKEND_SERVICE="backend"
+FRONTEND_SERVICE="frontend"
 HEALTH_URL="http://127.0.0.1:8000/health_router/health"
 RESET_DB=true   # true: borra la base de datos en cada deploy
 
@@ -28,3 +29,5 @@ dc run --rm -T "$MIGRATION_SERVICE"
 
 dc up -d --build "$BACKEND_SERVICE"
 curl -fsS --retry 15 --retry-delay 3 --retry-all-errors "$HEALTH_URL"
+
+dc up -d --force-recreate "$FRONTEND_SERVICE"

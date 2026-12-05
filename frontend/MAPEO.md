@@ -215,7 +215,7 @@ backend (`routers/usuario.py:202`), no como campo del body.
 | # | Pantalla | HTML | JS propio | Rol |
 |---|---|---|---|---|
 | A1 | Dashboard | `admin/html/dashboard.html` | *(sin JS propio)* | admin |
-| A2 | Productos | `admin/html/productos.html` | *(sin JS propio)* | admin |
+| A2 | Productos | `admin/html/productos.html` | `admin/js/productos.js` | admin |
 | A3 | Marcas | `admin/html/marcas.html` | `admin/js/marcas.js` | admin |
 | A4 | Categorías | `admin/html/categorias.html` | `admin/js/categorias.js` | admin |
 | A5 | Pedidos y despacho | `admin/html/pedidos.html` | `admin/js/pedidos.js` | admin |
@@ -227,9 +227,11 @@ backend (`routers/usuario.py:202`), no como campo del body.
 | A11 | Reportes | `admin/html/reportes.html` | *(sin JS propio)* | admin |
 
 > No existe `client/html/index.html` (home): el inventario real son 18 HTML
-> y 14 JS (`frontend/AGENTS.md`). Las **7** pantallas de cliente cargan la
+> y 15 JS (`frontend/AGENTS.md`). Las **7** pantallas de cliente cargan la
 > capa común de `frontend/shared/js/` (config → api → auth → format →
-> paginacion → ui → header-cliente) y su JS propio.
+> paginacion → ui → header-cliente) y su JS propio. Las **11** pantallas de
+> admin cargan la misma capa común, pero con `header-admin.js` en vez de
+> `header-cliente.js`.
 
 ---
 
@@ -307,7 +309,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 
 ## A2. Gestión de Productos y Catálogo Maestro
 
-**Archivos:** `frontend/admin/html/productos.html` · **sin JS propio** (no existe `admin/js/productos.js`)
+**Archivos:** `frontend/admin/html/productos.html` · `frontend/admin/js/productos.js`
 **Rol:** admin
 
 ### Datos quemados → endpoint
@@ -356,7 +358,44 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 4. **Ficha técnica lúdica** (jugadores, duración, edad) y **flag «Alerta Pre-Compra en Tienda»**: sin campos.
 5. **Existencias por fila** requieren composición de `productos/admin/listar` + `inventario/stock`.
 6. **«Punto Reorden»** en el alta del producto: `min_stock` se administra en inventario, no en el producto.
-7. La pantalla **no tiene JS propio** y sus formularios solo hacen `alert(...)`: no invocan nada.
+7. ~~La pantalla **no tiene JS propio**~~ ✅ **resuelto**: existe `admin/js/productos.js` (ronda 3a).
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/productos/admin/listar` con `busqueda`, `marca_id`,
+  `categoria_id`, `is_active`, `orden`, `offset` y `limit` (paginación con
+  `limit + 1`). La columna de identidad muestra el **GTIN real** y, cuando el
+  diseño pide un código con formato, se deriva del id con
+  `Ludikard.format.codigo()`.
+- Existencias: `GET /api/v1/inventario/stock` (el semáforo de cada fila se
+  compone con `quantity`/`min_stock`) y `GET /api/v1/inventario/bajo-minimo`
+  para el filtro de stock y el badge del menú.
+- Ficha: `GET /api/v1/productos/{id}` para el modal de edición (categorías e
+  imágenes actuales).
+- Alta: `POST /api/v1/productos` (`ProductoCrear`, con `category_ids` e
+  `image_urls`). Edición: `PUT /api/v1/productos/{id}` (`ProductoActualizar`,
+  **sin** `category_ids`: las categorías y las imágenes van por sus endpoints
+  dedicados). Baja lógica: `PUT /api/v1/productos/{id}/estado`.
+- Categorías del producto: `POST`/`DELETE /api/v1/productos/{id}/categorias/{categoria_id}`.
+- Imágenes: `POST /api/v1/productos/{id}/imagenes`.
+- Preventas: `GET /api/v1/preventas/productos/{id}` y
+  `POST /api/v1/preventas/{suscripcion_id}/notificar` (204: **solo registra**
+  el estado, no envía correo ni SMS; la pantalla lo advierte).
+- Auditoría: `GET /api/v1/auditoria?entidad=products` en un modal (la fila la
+  llena el trigger de precio, así que solo hay entradas si cambió el precio).
+- Conteos de títulos por marca y por categoría: composición con
+  `GET /api/v1/productos/admin/listar` (`brand`, `category_ids[]`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Exportación del catálogo (CSV/SQL), «Precio Neto» e impuestos, la ficha
+  lúdica (jugadores, duración, edad) y el «Punto Reorden» del producto (el
+  `min_stock` real vive en el inventario). El estado de preventa del producto
+  sí tiene campo: `is_preorder`.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -408,6 +447,25 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 7. Filtro por país y orden por facturación: sin soporte.
 8. Exportación de marcas y auditoría: sin endpoint.
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/marcas` con `busqueda`, `is_active`, `offset` y
+  `limit` (máximo 100, paginación con `limit + 1`).
+- Alta: `POST /api/v1/marcas` (`MarcaCrear`: `name`, `slug`, `web_url`,
+  `logo_url`, `description`). Edición: `PUT /api/v1/marcas/{id}`
+  (`MarcaActualizar`). Baja lógica: `PUT /api/v1/marcas/{id}/estado`.
+- Conteo de títulos por marca: composición en cliente con
+  `GET /api/v1/productos/admin/listar` (`brand`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- País de origen y sede, contacto B2B, «0 Conflictos» y la verificación de
+  integridad referencial, la exportación y el «Ver Auditoría».
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A4. Categorías y Mecánicas
@@ -456,6 +514,26 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 4. **Árbol de jerarquía**: sin endpoint.
 5. **Filtro por tipo**: sin parámetro.
 6. Exportación y auditoría: sin endpoint.
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/categorias` con `busqueda`, `is_active`, `offset` y
+  `limit` (máximo 100, paginación con `limit + 1`).
+- Alta: `POST /api/v1/categorias` (`CategoriaCrear`: solo `name`). Edición:
+  `PUT /api/v1/categorias/{id}` (`CategoriaActualizar`). Baja lógica:
+  `PUT /api/v1/categorias/{id}/estado`.
+- Conteo de títulos por categoría: composición en cliente con
+  `GET /api/v1/productos/admin/listar` (`category_ids[]`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Código, slug, tipo, padre/jerarquía, descripción, «Ejemplos» y los flags de
+  storefront (menú/home/filtro). El código que se ve en la tabla se deriva del
+  id real con `Ludikard.format.codigo()`.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -537,18 +615,54 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
    `cancelled`/`refunded` según `PUT /api/v1/pedidos/{id}/estado`; la devolución **no** cambia el estado
    del pedido (el reembolso económico se marca aparte).
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/pedidos/admin/listar` con `estado`, `cliente_id`, `desde`,
+  `hasta`, `offset` y `limit` (máximo 100, paginación con `limit + 1`).
+- Detalle: `GET /api/v1/pedidos/{id}` → líneas (`details[]`), envío (`shipping`), pago
+  (`payment`), historial (`status_history[]`), `subtotal`, `discount_amount` y
+  `shipping_cost`.
+- Estado del pedido: `PUT /api/v1/pedidos/{id}/estado` con `{ "status": … }`. El
+  selector de destino ofrece **solo** los estados válidos según
+  `dbo.order_status_transitions` (el mismo catálogo que valida
+  `sp_pedidos_cambiar_estado`): una transición no permitida responde **409** y se
+  muestra el mensaje del backend.
+- Comprobante: `GET /api/v1/pedidos/{id}/pdf` con `Ludikard.api.descargar` (manda el
+  token; un `<a href>` no serviría porque el PDF exige la cabecera `Authorization`).
+- Estado del envío: `PUT /api/v1/envios/{id}/estado` con
+  `{ "status": "pending|preparing|shipped|delivered|failed|returned" }`.
+- Devoluciones: `GET /api/v1/devoluciones/admin/listar` y
+  `PUT /api/v1/devoluciones/admin/{id}/resolver` con
+  `{ "status": "aprobada|rechazada|completada" }`.
+- Nombre del cliente: `GET /api/v1/clientes/{id}` (el listado de pedidos solo trae
+  `user_id`).
+- Búsqueda: `GET /api/v1/clientes?busqueda=` → `cliente_id`; un texto numérico se
+  filtra sobre la página cargada (el listado de pedidos **no** admite `busqueda`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Alta manual/B2B de pedidos, courier y número de guía, KPIs de despacho (tiempo
+  promedio, SLA, bultos, incidencias), rutas y ETAs, peso en kg, cédula del
+  cliente, «KARDEX DEDUCIDO», pasillo de bodega, pin Waze y manifiesto de pedidos.
+- El número de pedido que se ve en la tabla se deriva del id real con
+  `Ludikard.format.codigo()` (`LDK-0032`); no existe `#LDK-…` en la base.
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A6. Gestión de Promociones y Cupones
 
 **Archivos:** `frontend/admin/html/promociones-y-cupones.html` · `frontend/admin/js/promociones-y-cupones.js`
-**Rol:** admin (las lecturas de catálogo de promociones son públicas)
+**Rol:** admin (las lecturas del catálogo de promociones son públicas; **el catálogo de cupones es solo de admin** desde la ronda 3b)
 
 ### Datos quemados → endpoint
 
 | Dato en pantalla (valor literal) | Endpoint | Campos exactos de la respuesta |
 |---|---|---|
-| Código de campaña `BIENVENIDA-LDK`, `DUNE20`, `ENVIOGRATIS-GAM`, `DEVIR-FIESTA`, `BLACK-FRIDAY-24`, `EXPANSION-BOOST`, `HALLOWEEN24` | `GET /api/v1/promociones/cupones/listar` (`solo_vigentes`, default `true`) | `CuponRespuesta`: `id`, `code`, `discount`, `valid_until`, `created_at`, `updated_at` — **el `code` solo existe en los cupones, no en las promociones** |
+| Código de campaña `BIENVENIDA-LDK`, `DUNE20`, `ENVIOGRATIS-GAM`, `DEVIR-FIESTA`, `BLACK-FRIDAY-24`, `EXPANSION-BOOST`, `HALLOWEEN24` | `GET /api/v1/promociones/cupones/listar` (`solo_vigentes`, default `true`) — **solo admin** (ronda 3b) | `CuponRespuesta`: `id`, `code`, `discount`, `valid_until`, `created_at`, `updated_at` — **el `code` solo existe en los cupones, no en las promociones** |
 | Descripción «Bono 1ª Compra Nuevo Jugador», «Colección Dune: Imperium», «Logística GAM Exclusiva», … | `GET /api/v1/promociones` | `PromocionRespuesta`: `id`, `category_id`, `category_name`, `name`, `description`, `discount`, `start_date`, `end_date`, `is_active`, `created_at`, `updated_at` |
 | «10% OFF», «20% OFF», «15% OFF», «30% OFF», «25% OFF» | idem / `cupones/listar` | `discount` — **fracción 0..1** (`"0.10"` = 10 %); hay que ×100 para pintar el % |
 | «ENVÍO ₡0», «-₡5,000 CRC» | — | **sin endpoint**: el API solo admite una fracción de descuento; el monto fijo y el envío gratis no se pueden representar (el SP guarda `NUMERIC(3,2)`) |
@@ -610,6 +724,42 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 9. **Nombres de SP mostrados en la UI que no existen**: `sp_Promociones_CrearOModificar` (`js:183`) y `sp_CalcularCarritoDescuento` (`html:657`) — el segundo es un alias sin endpoint; el primero corresponde a `sp_promociones_crear` / `sp_promociones_actualizar`.
 10. **Precios**: la UI mezcla un valor **porcentual** (`15`) con el modelo de fracción (`0.15`); hay que convertir al enviar.
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Campañas: `GET /api/v1/promociones` (`categoria_id`, `offset`, `limit`=100, paginación
+  con `limit + 1`). Alta `POST /api/v1/promociones`, edición
+  `PUT /api/v1/promociones/{id}` y baja lógica `PUT /api/v1/promociones/{id}/desactivar`
+  (sin body).
+- Cupones: `GET /api/v1/promociones/cupones/listar?solo_vigentes=false` (**solo de
+  administración**) y alta `POST /api/v1/promociones/cupones`
+  (`code`, `discount`, `valid_until`).
+- Categorías del formulario y del filtro: `GET /api/v1/categorias`.
+- Descuentos: la API guarda una **fracción** `0..1`; la pantalla trabaja en porcentaje y
+  convierte con `Ludikard.format.porcentajeAFraccion()` y
+  `Ludikard.format.fraccionAPorcentaje()`.
+- Fechas: `start_date`, `end_date` y `valid_until` son fronteras de calendario (la base
+  las guarda a medianoche) y se muestran con `Ludikard.format.fechaCalendario()`, que no
+  mueve el día al convertir de zona horaria.
+- Estados deducidos de los datos reales: una campaña es **vigente** (`is_active` y dentro
+  de su período), **programada** (`start_date` futura), **vencida** (`end_date` pasada) o
+  **desactivada** (`is_active = false`); un cupón es **vigente** mientras `valid_until` no
+  haya pasado.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Edición y desactivación de cupones, redenciones, contadores de uso y cupos, compra
+  mínima, tipos de descuento distintos de fracción (monto fijo, envío gratis) y reglas de
+  acumulación / 1 uso por cédula / solo VIP.
+- El simulador de canje: el checkout del cliente valida su cupón con
+  `POST /api/v1/carrito/cupon` y el carrito del admin no existe, así que la pantalla no
+  puede calcular un descuento real.
+- KPIs de descuentos, redenciones, efectividad y alertas de cupo; exportación de
+  promociones/cupones y auditoría de cupones.
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A7. Control de Inventario y Movimientos
@@ -663,6 +813,35 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 8. **Costo unitario del movimiento** (`#form-cost`): `MovimientoCrear` no tiene campo de costo.
 9. `submitMovement()` **no lee** `#form-warehouse-orig`, `#form-warehouse-dest`, `#form-cost` ni `#form-doc`: hoy solo muestra un banner local.
 10. Semáforo («ÓPTIMO/CRÍTICO/AGOTADO»), el conteo «6 SKUs» y «Mostrando 6 de 142 SKUs» son composición de cliente; **la API no devuelve el total**.
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Existencias: `GET /api/v1/inventario/stock` (con `busqueda`, `bodega_id`,
+  `offset` y `limit`; máximo 100) y `GET /api/v1/inventario/stock/{producto_id}`
+  para el kardex de un producto.
+- Bodegas: `GET /api/v1/inventario/bodegas` (las del formulario y las del
+  filtro). Bajo mínimo: `GET /api/v1/inventario/bajo-minimo`.
+- Historial: `GET /api/v1/inventario/movimientos` (con `producto_id`,
+  `warehouse_id`, `desde`, `hasta`, `offset` y `limit`).
+- Movimiento: `POST /api/v1/inventario/movimientos` con `product_id`,
+  `warehouse_id`, `quantity`, `action` (`add`/`remove`) y `reason`
+  (`restock`/`sale`/`return`/`damage`/`theft`/`other`). La tabla de la UI
+  mapea **ENTRADA → add/restock**, **SALIDA → remove/sale** y
+  **MERMA → remove/damage**. Un 409 (stock insuficiente) se muestra con el
+  mensaje del backend.
+- El semáforo (ÓPTIMO/CRÍTICO/AGOTADO) y el filtro de situación se componen en
+  cliente con `quantity`/`min_stock`: la API no tiene ese parámetro.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- **Traspaso entre bodegas** (no existe: el movimiento es de una sola
+  bodega), bodega destino, stock reservado, TTL de Redis, ubicación física,
+  valuación FIFO, costo unitario, documento y referencia del movimiento, y la
+  exportación del kardex.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -739,11 +918,40 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 8. **Estado «pendiente»**: la BD solo tiene `is_active`, así que una reseña recién creada aparece
    como `aprobada` en la moderación; el conteo de «Pendientes 7» no tiene backing.
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado para moderar: `GET /api/v1/resenas/admin/listar` con `estado` (`aprobada` |
+  `descartada`), `puntuacion` (1..5), `producto_id`, `offset` y `limit` (50 por omisión,
+  paginación con `limit + 1`).
+- Aprobar: `PUT /api/v1/resenas/admin/{id}/aprobar` (sin body) → **200** con
+  `status = "aprobada"`. Si ya estaba aprobada → **409** `50032 [RESENA_YA_APROBADA]` y se
+  muestra el mensaje del backend.
+- Descartar: `PUT /api/v1/resenas/admin/{id}/descartar` (sin body) → **200** con
+  `status = "descartada"`. Si ya estaba descartada → **409** `50033 [RESENA_YA_DESCARTADA]`.
+- Ficha del cliente de la reseña seleccionada: `GET /api/v1/clientes/{user_id}` → `first_name`,
+  `last_name`, `email`, `total_pedidos` y `total_comprado`.
+- Todos los textos de las reseñas entran escapados (`Ludikard.ui.escapar`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- La pestaña y el contador de **«Pendientes»**: la BD solo tiene `reviews.is_active`, así que
+  solo existen `aprobada` y `descartada`.
+- Compra verificada y su filtro, el motivo de rechazo persistido, la etiqueta y la detección
+  de spoilers, el bloqueo de IP, «destacar en la ficha», la exportación y el «Configurar Reglas
+  de Filtro».
+- Las estadísticas de moderación que no tienen respaldo (tiempo de respuesta, reportes, % de
+  compra verificada). El único indicador que se conserva es el **histograma de calificaciones
+  de la página cargada**, que se calcula en cliente con los `score` reales.
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A9. Gestión y Mantenimiento de Clientes
 
-**Archivos:** `frontend/admin/html/clientes.html` · `frontend/admin/js/clientes.js` (solo resalta el enlace del sidebar)
+**Archivos:** `frontend/admin/html/clientes.html` · `frontend/admin/js/clientes.js` (directorio de clientes + usuarios y roles contra la API)
 **Rol:** admin
 
 ### Datos quemados → endpoint
@@ -766,7 +974,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | Pestaña «Seguridad» del inspector | — | **sin endpoint** |
 | Inputs del inspector («Cédula CR / ID», «Teléfono Móvil», «Correo Electrónico (Login Auth)») | `PUT /api/v1/clientes/{cliente_id}` | body `ClienteActualizar`: `first_name`, `last_name`, `phone_number` — **el correo no se puede editar aquí** y la cédula no existe |
 | Listado administrativo de usuarios (alternativa a `/clientes`, con filtro por `role` y `avatar_url`) | `GET /api/v1/usuarios` (`busqueda`, `role`, `is_active`, `offset`=0, `limit`=50) | `UsuarioRespuesta`: `id`, `username`, `first_name`, `last_name`, `email`, `phone_number`, `avatar_url`, `role`, `is_active`, `joined_at`, `last_login` |
-| Cambio de rol / bloqueo de la cuenta desde el panel de usuario (pestaña «Seguridad») | `PUT /api/v1/usuarios/{usuario_id}/rol` (sin body) · `PUT /api/v1/usuarios/{usuario_id}/estado` (body `UsuarioEstado`: `is_active`*, `motivo`) · `GET /api/v1/usuarios/roles` (`list[object]`) | `UsuarioRespuesta` |
+| Cambio de rol / bloqueo de la cuenta desde el panel de usuario (pestaña «Seguridad») | `PUT /api/v1/usuarios/{usuario_id}/rol` (**cuerpo JSON plano**: `"admin"` o `"client"` — **no** es `{"role": …}`; mandar el objeto es un **422**) · `PUT /api/v1/usuarios/{usuario_id}/estado` (body `UsuarioEstado`: `is_active`*, `motivo`) · `GET /api/v1/usuarios/roles` (`list[object]`) | `UsuarioRespuesta` |
 
 ### Acciones → endpoint
 
@@ -780,7 +988,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | 5 × «Ver Historial Pedidos» | `GET /api/v1/pedidos/admin/listar?cliente_id=` | — |
 | «lock_reset» (fila Bloqueada) / «Soft-Delete» | `PUT /api/v1/clientes/{cliente_id}/estado` | `{ "is_active": false, "motivo": … }` |
 | «Ajustar Puntos» | — | **sin endpoint** |
-| «+ Registrar Nuevo Cliente» (×2) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number`, `role` (`"client"`) → **201** `UsuarioRespuesta` |
+| «+ Registrar Nuevo Cliente» (×2) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number` → **201** `UsuarioRespuesta`. **El registro público solo crea clientes**: mandar `role` es un **422** y la cuenta no se crea. Para crear un **administrador**: se registra (nace cliente) y luego `PUT /api/v1/usuarios/{id}/rol` con el cuerpo JSON plano `"admin"` |
 | Bloqueo/desbloqueo de la cuenta (equivalente de administración de usuarios) | `PUT /api/v1/usuarios/{usuario_id}/estado` | `{ "is_active": false, "motivo": … }` |
 | «+ Agregar Dirección» | `POST /api/v1/direcciones` | body `DireccionCrear`: `province`*, `city`*, `zip_code`*, `line_1`*, `line_2`, `latitude`*, `longitude`* — **siempre es para el usuario autenticado** |
 | «Descargar Directorio (CSV / Excel)» (×2) | — | **sin endpoint**: solo hay exportación para R1–R10 (`GET /api/v1/reportes/{codigo}/csv`) |
@@ -799,6 +1007,58 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 8. **Segmentación «VIP»**: no hay endpoint (parcial con `GET /api/v1/reportes/r1/top-clientes`).
 9. **Editar el correo del cliente**: `ClienteActualizar` solo admite `first_name`, `last_name` y `phone_number` (`PUT /api/v1/usuarios/{usuario_id}` sí acepta `email`, pero es de administración de usuarios, no de clientes).
 10. La pantalla **no tiene JS de datos**: `clientes.js` solo marca el enlace activo del sidebar ⇒ los 5 clientes son HTML estático.
+
+### Estado actual (frontend conectado a la API)
+
+**Directorio de clientes (dos fuentes distintas, a propósito):**
+
+- Listado: `GET /api/v1/clientes` con `busqueda` (nombre, `username` o correo), `is_active`,
+  `offset` y `limit` (paginación con `limit + 1`). La búsqueda del backend **no** cubre el
+  teléfono ni el id, y el collation de SQL Server distingue acentos (`María` sí coincide,
+  `Maria` no).
+- Ficha: `GET /api/v1/clientes/{id}` → `id`, `username`, `first_name`, `last_name`, `email`,
+  `phone_number`, `is_active`, `joined_at`, `last_login`, `total_pedidos`, `total_comprado`.
+- Editar: `PUT /api/v1/clientes/{id}` con `{first_name, last_name, phone_number}`; un **422**
+  se pinta campo a campo con `Ludikard.ui.pintarErroresValidacion`.
+- Activar / desactivar: `PUT /api/v1/clientes/{id}/estado` con `{is_active, motivo?}`
+  (el `motivo` es opcional y solo se manda al desactivar), con confirmación previa.
+- Pedidos del cliente: `GET /api/v1/pedidos/admin/listar?cliente_id={id}`.
+- **Ojo**: `sp_clientes_listar` y `sp_clientes_obtener_por_id` filtran por
+  `role = 'client'`, así que un cliente promovido a administrador **sale del directorio**
+  (y su ficha pasa a dar 404).
+
+**Usuarios y roles (panel aparte):**
+
+- Listado: `GET /api/v1/usuarios` con `busqueda`, `role`, `is_active`, `offset` y `limit`
+  (aquí sí aparecen los administradores, con su `role`).
+- Rol de un usuario: `GET /api/v1/usuarios/{id}`; cambiarlo:
+  `PUT /api/v1/usuarios/{id}/rol` con el cuerpo JSON **plano** `"admin"` o `"client"`
+  (mandar `{"role": …}` es un **422**).
+- Alta: `POST /api/v1/usuarios/registro` (nace **cliente**). La pantalla tiene una casilla
+  «Crear como administrador»: si se marca, después del 201 se promueve la cuenta con
+  `PUT /api/v1/usuarios/{id}/rol` (dos llamadas; si la segunda falla se avisa). Un correo
+  repetido es un **409** con el mensaje del backend; un dato inválido, un **422** pintado
+  campo a campo.
+
+**Top de clientes:** `GET /api/v1/reportes/r1/top-clientes` → `cliente_id`, `cliente_nombre`,
+`monto_comprado`, `cantidad_pedidos`, `productos_diferentes` (alimenta el KPI «Top cliente (R1)»
+y la lista «Top Clientes por Monto»).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- La **cédula/DIMEX** (el campo no existe) y la búsqueda «por Cédula/DIMEX».
+- Los **Ludipuntos**, los **tiers** (Oro/Plata/Bronce/Diamante), «1pt=₡10» y «Membresía/Experta».
+- La **reputación**, los contracargos, los *lockouts* y las disputas.
+- La **auditoría por cliente** y la **exportación del directorio** (CSV/Excel): el botón
+  «Auditoría» quedó como enlace a la pantalla global de auditoría (`auditoria.html`).
+- Las **direcciones de otro cliente**: las cinco rutas de `/direcciones` son «mis direcciones»,
+  así que la pestaña «Direcciones» se quitó.
+- La pestaña «Seguridad» (sin endpoint): su lugar lo ocupa la pestaña «Estado»
+  (`is_active` + `motivo`), que sí tiene contrato.
+- «Últ: Hace 2h» (última **compra**): `ClienteRespuesta` solo trae `last_login`; la tabla
+  muestra «Últ. acceso» y los pedidos reales van en la pestaña «Pedidos».
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -950,8 +1210,8 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | «CONTRASEÑA» (`#login-password`) | idem | `password`* |
 | Banner «COMMIT TRAN: Credenciales validadas para … Sesión iniciada.» | idem | el mensaje real debe construirse con `usuario.email` y `usuario.role` |
 | Banner «@Email = '…', @HashExpected = 0x8F90… [Rol: client]» / «[Rol: admin]» | idem | `usuario.role` (`admin`\|`client`) — el hash **no** se expone |
-| Formulario de registro: «NOMBRE COMPLETO» (`#reg-nombre` = `Mariana Quesada`), «TELÉFONO (SINPE / CONTACTO)» (`#reg-telefono`), «CORREO ELECTRÓNICO» (`#reg-email` = `mquesada@ejemplo.cr`), «CONTRASEÑA NUEVA» (`#reg-pwd`), «CONFIRMAR CONTRASEÑA» (`#reg-pwd-confirm`) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number`, `role` (default `client`) → `UsuarioRespuesta` |
-| «Rol asignado por default: VARCHAR(15) 'client'» | idem | `role` = `client` |
+| Formulario de registro: «NOMBRE COMPLETO» (`#reg-nombre` = `Mariana Quesada`), «TELÉFONO (SINPE / CONTACTO)» (`#reg-telefono`), «CORREO ELECTRÓNICO» (`#reg-email` = `mquesada@ejemplo.cr`), «CONTRASEÑA NUEVA» (`#reg-pwd`), «CONFIRMAR CONTRASEÑA» (`#reg-pwd-confirm`) | `POST /api/v1/usuarios/registro` | body `UsuarioCrear`: `username`*, `first_name`*, `last_name`*, `email`*, `password`*, `phone_number` → `UsuarioRespuesta`. **Sin `role`**: el registro público solo crea clientes (mandar `role` es un **422**) |
+| «Rol asignado por default: VARCHAR(15) 'client'» | idem | `role` = `client` (fijo: el registro no acepta `role`) |
 | KPIs «500+ Juegos en Catálogo», «120+ Expansiones Oficiales», «45+ Próximos Lanzamientos» | `GET /api/v1/productos?limit=50` (el total hay que calcularlo) | `id`, `is_expansion`, `is_preorder`, `release_date` — **no hay endpoint de conteo por tipo** |
 | «Más de 500 títulos con inventario relacional sincronizado en tiempo real» | idem | `stock_total` |
 | «Catan», «Ticket to Ride» (texto de marketing) | `GET /api/v1/productos?busqueda=Catan` | `name`, `gtin`, `price`, `image_urls[]` |
@@ -966,7 +1226,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | Control | Endpoint | Body esperado |
 |---|---|---|
 | `#form-login` (`onsubmit`) + `#btn-submit-login` | `POST /api/v1/usuarios/login` | `{ "email": <#login-email>, "password": <#login-password> }` → guardar `access_token` y mandar `Authorization: Bearer <access_token>` |
-| `#form-register` (`onsubmit`) + `#btn-submit-register` | `POST /api/v1/usuarios/registro` | `{ "username": …, "first_name": …, "last_name": …, "email": …, "password": …, "phone_number": …, "role": "client" }` |
+| `#form-register` (`onsubmit`) + `#btn-submit-register` | `POST /api/v1/usuarios/registro` | `{ "username": …, "first_name": …, "last_name": …, "email": …, "password": …, "phone_number": … }` (**sin `role`**) |
 | `#tab-login`, `#tab-register` | — | UI |
 | `#toggle-password` / `#eye-icon` | — | UI |
 | `#reg-pwd-confirm` | — | local: no hay campo de confirmación en el contrato |
@@ -1566,13 +1826,14 @@ seguimiento del envío (no hay courier ni número de guía).
 
 ## 9.1 Los 5 bloqueos que más pesan
 
-> **Actualizado tras la ronda 2 del frontend de cliente (2026-12-04).** Las **7**
-> pantallas de cliente (C1–C7) ya hablan con la API real; lo que queda por
-> delante es el **área de administrador**.
+> **Actualizado tras la ronda 3a del frontend de admin (2026-12-05).** Las **7**
+> pantallas de cliente (C1–C7) y **4** de admin (A2, A3, A4, A7) ya hablan con
+> la API real; lo que queda por delante es el resto del **área de
+> administrador**.
 
-1. **Las 4 pantallas admin sin JS propio** (`dashboard.html`, `productos.html`, `auditoria.html`, `reportes.html`)
-   y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy **7 de las 18**
-   pantallas (todas las de cliente) hablan con el backend.
+1. **Las 3 pantallas admin sin JS propio** (`dashboard.html`, `auditoria.html`, `reportes.html`)
+   y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy **11 de las 18**
+   pantallas (las 7 de cliente y A2/A3/A4/A7) hablan con el backend.
    → Ahora la API **sí** ofrece bitácora (`GET /api/v1/auditoria`) para A10, pero el HTML no tiene ni un `id`.
 2. ~~**Reseñas**~~ ✅ **resuelto**: listar, aprobar y descartar reseñas ya tienen endpoint
    (`GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar|descartar`).

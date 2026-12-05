@@ -13,6 +13,32 @@ from fastapi.testclient import TestClient
 
 from tests.conftest import API, cabecera
 
+# Datos de la semilla usados por el checkout.
+# - producto 1: «Dados de Poliedro (set 5)», ₡6 500, 27 unidades en bodega 1;
+# - dirección 1: del cliente 2 (cliente01@correo.cr), Heredia/Heredia.
+PRODUCTO_CHECKOUT = 1
+DIRECCION_CHECKOUT = 1
+CANTIDAD_CHECKOUT = 2
+
+
+def _stock(conexion: pyodbc.Connection, producto_id: int) -> int:
+    """Existencias del producto en la bodega central."""
+    cursor = conexion.execute(
+        "SELECT quantity FROM dbo.stock WHERE product_id = ? AND warehouse_id = 1;",
+        (producto_id,),
+    )
+    fila = cursor.fetchone()
+    assert fila is not None
+    return int(fila[0])
+
+
+def _pedidos_de(conexion: pyodbc.Connection, usuario_id: int) -> int:
+    """Cantidad de pedidos del cliente (para comprobar que no se creó ninguno)."""
+    cursor = conexion.execute(
+        "SELECT COUNT(*) FROM dbo.[order] WHERE user_id = ?;", (usuario_id,)
+    )
+    return int(cursor.fetchone()[0])
+
 
 def test_detalle_pedido(http: TestClient, token_admin: str) -> None:
     """Camino feliz: el detalle devuelve líneas, envío, pago e historial."""
@@ -88,7 +114,7 @@ def test_devolucion_reintegra_el_stock(
 ) -> None:
     """Camino feliz: la devolución reintegra existencias y deja rastro.
 
-    Es la corrección del hallazgo H8, resuelta en la migración V9.
+    Es la corrección del hallazgo H8, resuelta en la migración V8.
     """
     cursor = conexion.cursor()
     cursor.execute(
@@ -128,3 +154,110 @@ def test_cambiar_estado_rechaza_estado_desconocido(
     )
 
     assert respuesta.status_code == 422
+
+
+def test_confirmar_pedido_camino_feliz(
+    http: TestClient, token_cliente: str, conexion: pyodbc.Connection
+) -> None:
+    """Camino feliz: el checkout crea el pedido, descuenta stock y vacía el carrito."""
+    agregado = http.post(
+        f"{API}/carrito/items",
+        json={"product_id": PRODUCTO_CHECKOUT, "quantity": CANTIDAD_CHECKOUT},
+        headers=cabecera(token_cliente),
+    )
+    assert agregado.status_code == 201, agregado.text
+    stock_antes = _stock(conexion, PRODUCTO_CHECKOUT)
+
+    respuesta = http.post(
+        f"{API}/pedidos/confirmar",
+        json={
+            "address_id": DIRECCION_CHECKOUT,
+            "method": "cash_on_delivery",
+            "reference": "REF-TEST-CHECKOUT",
+        },
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 201, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["user_id"] == 2
+    assert cuerpo["status"] == "confirmed"
+    assert cuerpo["total_price"] > 0
+    assert cuerpo["subtotal"] == 6500 * CANTIDAD_CHECKOUT
+    assert cuerpo["shipping_cost"] > 0
+
+    # El detalle trae la línea confirmada con el precio histórico.
+    assert len(cuerpo["details"]) == 1
+    linea = cuerpo["details"][0]
+    assert linea["product_id"] == PRODUCTO_CHECKOUT
+    assert linea["quantity"] == CANTIDAD_CHECKOUT
+    assert linea["price"] == 6500
+
+    # El pago y el envío se crean dentro de la misma transacción.
+    assert cuerpo["payment"] is not None
+    assert cuerpo["payment"]["reference"] == "REF-TEST-CHECKOUT"
+    assert cuerpo["payment"]["status"] == "approved"
+    assert cuerpo["shipping"] is not None
+    assert cuerpo["shipping"]["address_id"] == DIRECCION_CHECKOUT
+
+    # El historial deja los dos estados del checkout.
+    estados = [entrada["status"] for entrada in cuerpo["status_history"]]
+    assert estados == ["pending", "confirmed"]
+
+    # Las existencias bajan y el carrito queda vacío.
+    assert _stock(conexion, PRODUCTO_CHECKOUT) == stock_antes - CANTIDAD_CHECKOUT
+    carrito = http.get(f"{API}/carrito", headers=cabecera(token_cliente))
+    assert carrito.status_code == 200, carrito.text
+    assert carrito.json()["items"] == []
+
+
+def test_confirmar_pedido_sin_stock(
+    http: TestClient, token_cliente: str, conexion: pyodbc.Connection
+) -> None:
+    """Error: sin existencias suficientes el checkout responde 409 y no crea nada."""
+    agregado = http.post(
+        f"{API}/carrito/items",
+        json={"product_id": PRODUCTO_CHECKOUT, "quantity": 999},
+        headers=cabecera(token_cliente),
+    )
+    assert agregado.status_code == 201, agregado.text
+    stock_antes = _stock(conexion, PRODUCTO_CHECKOUT)
+    pedidos_antes = _pedidos_de(conexion, 2)
+
+    respuesta = http.post(
+        f"{API}/pedidos/confirmar",
+        json={
+            "address_id": DIRECCION_CHECKOUT,
+            "method": "cash_on_delivery",
+            "reference": "REF-TEST-SIN-STOCK",
+        },
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 409, respuesta.text
+    assert respuesta.json()["code"] == "stock_insuficiente"
+
+    # Ni pedido, ni descuento de existencias: la transacción se revierte.
+    assert _pedidos_de(conexion, 2) == pedidos_antes
+    assert _stock(conexion, PRODUCTO_CHECKOUT) == stock_antes
+
+
+def test_confirmar_pedido_con_carrito_vacio(
+    http: TestClient, token_cliente: str
+) -> None:
+    """Error: confirmar sin líneas en el carrito responde 409 (código 50026)."""
+    http.delete(f"{API}/carrito", headers=cabecera(token_cliente))
+
+    respuesta = http.post(
+        f"{API}/pedidos/confirmar",
+        json={
+            "address_id": DIRECCION_CHECKOUT,
+            "method": "cash_on_delivery",
+            "reference": "REF-TEST-VACIO",
+        },
+        headers=cabecera(token_cliente),
+    )
+
+    assert respuesta.status_code == 409, respuesta.text
+    assert respuesta.json()["code"] == "carrito_vacio"
+

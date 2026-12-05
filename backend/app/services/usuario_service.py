@@ -27,6 +27,10 @@ from app.core.security import (
 from app.repositories.usuario_repo import UsuarioRepository
 from app.schemas.usuario_schema import UsuarioCrear
 
+# Rol con el que nace **siempre** una cuenta creada por el registro público.
+# El administrador se convierte en tal con `PUT /usuarios/{id}/rol`.
+ROLE_CLIENTE_REGISTRO = "client"
+
 
 class UsuarioService:
     """Orquesta las operaciones de usuario y autenticación."""
@@ -35,7 +39,12 @@ class UsuarioService:
         self.repo = repo
 
     def registrar(self, connection: pyodbc.Connection, datos: UsuarioCrear) -> dict[str, Any]:
-        """Registra un usuario nuevo con la contraseña hasheada."""
+        """Registra un usuario nuevo con la contraseña hasheada.
+
+        El registro es **público y siempre crea un cliente**: el rol lo
+        asigna después un administrador con `PUT /usuarios/{id}/rol`. Por eso
+        el rol no se toma del cuerpo de la petición, sino que se fija aquí.
+        """
         password_hash = hash_password(datos.password)
         with translating_sql_errors():
             usuario_id = self.repo.registrar(
@@ -46,7 +55,7 @@ class UsuarioService:
                 email=str(datos.email),
                 phone_number=datos.phone_number,
                 password_hash=password_hash,
-                role=datos.role,
+                role=ROLE_CLIENTE_REGISTRO,
             )
             usuario = self.repo.obtener_por_id(connection, usuario_id)
         if usuario is None:
