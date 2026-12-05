@@ -205,7 +205,7 @@ backend (`routers/usuario.py:202`), no como campo del body.
 | C1 | Iniciar sesión / Registro | `client/html/login.html` | `client/js/login.js` | público |
 | C2 | Catálogo | `client/html/catalogo.html` | `client/js/catalogo.js` | público |
 | C3 | Detalle de producto | `client/html/detalle-producto.html` | `client/js/detalle-producto.js` | público |
-| C4 | Carrito | `client/html/carrito.html` | *(sin JS propio)* | cliente |
+| C4 | Carrito | `client/html/carrito.html` | `client/js/carrito.js` | cliente |
 | C5 | Checkout | `client/html/checkout.html` | `client/js/checkout.js` | cliente |
 | C6 | Mis pedidos | `client/html/mis-pedidos.html` | `client/js/mis-pedidos.js` | cliente |
 | C7 | Mi perfil | `client/html/mi-perfil.html` | `client/js/mi-perfil.js` | cliente |
@@ -226,8 +226,10 @@ backend (`routers/usuario.py:202`), no como campo del body.
 | A10 | Auditoría | `admin/html/auditoria.html` | *(sin JS propio)* | admin |
 | A11 | Reportes | `admin/html/reportes.html` | *(sin JS propio)* | admin |
 
-> No existe `client/html/index.html` (home) ni `client/html/carrito.js`: el inventario real son 18 HTML
-> y 13 JS (`frontend/AGENTS.md`).
+> No existe `client/html/index.html` (home): el inventario real son 18 HTML
+> y 14 JS (`frontend/AGENTS.md`). Las **7** pantallas de cliente cargan la
+> capa común de `frontend/shared/js/` (config → api → auth → format →
+> paginacion → ui → header-cliente) y su JS propio.
 
 ---
 
@@ -1196,7 +1198,7 @@ implementó; su card quedó oculta.
 
 ## C4. Carrito
 
-**Archivos:** `frontend/client/html/carrito.html` · **sin JS propio** (no existe `client/js/carrito.js`)
+**Archivos:** `frontend/client/html/carrito.html` · `frontend/client/js/carrito.js`
 **Rol:** cliente
 
 ### Datos quemados → endpoint
@@ -1238,6 +1240,38 @@ implementó; su card quedó oculta.
 5. **La línea de IVA `₡9 060` contradice la política de la BD** (no hay IVA); el carrito real devuelve solo `subtotal`, `discount_amount`, `shipping_cost`, `total`.
 6. `GTIN`/`SKU` no están en `CarritoItemRespuesta`: hay que resolverlos por `product_id`.
 7. **Inconsistencias**: `₡58 800` (header) vs `₡78 760` (total); `Subtotal ₡90 400` vs `₡85 200` en checkout.
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Carrito: `GET /api/v1/carrito`; cada línea se pinta desde una `<template>` con
+  `items[].product_name`, `quantity`, `current_price` y `subtotal`. Como
+  `CarritoItemRespuesta` **no trae imágenes, GTIN ni stock**, por cada línea se
+  pide `GET /api/v1/productos/{product_id}` y, si falla, se muestra el
+  marcador de imagen (`Ludikard.ui.imagenRespaldo`).
+- Cantidades: `PUT /api/v1/carrito/items/{producto_id}` con `{ "quantity": <1..999> }`
+  (el `−` en 1 elimina la línea). Eliminar línea:
+  `DELETE /api/v1/carrito/items/{producto_id}`. Vaciar:
+  `DELETE /api/v1/carrito` (con confirmación previa).
+- Cupón: `POST /api/v1/carrito/cupon` con **cuerpo JSON plano** (`"BIENVENIDA10"`)
+  y `DELETE /api/v1/carrito/cupon` para quitarlo. **No** se usa
+  `GET /api/v1/promociones/cupones/listar`: el descuento lo calcula el backend.
+- Resumen: `subtotal`, `discount_amount`, `shipping_cost` y `total` **siempre**
+  del backend; el cliente no recalcula ni suma nada. Con el carrito vacío la API
+  devuelve `total` = costo de envío, así que la pantalla muestra ₡0.
+- Cross-sell: `GET /api/v1/productos/destacados` + `POST /api/v1/carrito/items`.
+- «Proceder al checkout»: lleva a `checkout.html`. Estados de carga / vacío /
+  error; el vacío ofrece un enlace al catálogo.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Línea de **IVA** (la BD no aplica IVA), «Stock reservado (14:38 min)»,
+  «Ahorro Total», «Envío gratis por compra > ₡35 000», el motivo textual del
+  descuento, los **medios de pago** y el «Paso 1 de 3».
+
+**Pendiente:** ninguno funcional; queda fuera de esta ronda la Reason Key
+(pasarela real) y la reserva de stock con temporizador.
 
 ---
 
@@ -1291,6 +1325,44 @@ implementó; su card quedó oculta.
 7. **Conflictos de stock entre pantallas**: «Stock: 4 disp.» (checkout) vs «En Stock: 14 unidades» (detalle) vs «STOCK: 8 UNID.» (cross-sell); «¡Solo 1 unidad!» vs «¡Solo 2 disponibles!».
 8. **Formato de id de pedido incompatible**: el modal muestra `#LK-2024-9102` y mis-pedidos `#LDK-2024-XXXX`, pero el API devuelve un `id` numérico.
 9. **Sin estado vacío** de «carrito vacío» ni de «sin dirección registrada».
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Resumen del pedido: `GET /api/v1/carrito`; `subtotal`, `discount_amount`,
+  `shipping_cost` y `total` son **los del backend** (no hay aritmética en
+  cliente). Las líneas se completan con `GET /api/v1/productos/{product_id}`
+  (imagen y stock); si fallan, marcador de imagen. Con el carrito vacío se
+  pinta el estado vacío «Tu carrito está vacío» (con enlace al carrito) y el
+  total se muestra como ₡0 (la API devuelve solo el costo de envío).
+- Direcciones: `GET /api/v1/direcciones`. **«Predeterminada» = la primera** de la
+  lista (el contrato no tiene ese campo). Alta en línea con
+  `POST /api/v1/direcciones` (`province`, `city`, `zip_code`, `line_1`,
+  `line_2`, `latitude`, `longitude`); estado vacío «sin direcciones».
+- Costo de envío: `GET /api/v1/envios/costo?provincia=&ciudad=`. Un **409**
+  (`ENVIO_SIN_ZONA`) se muestra en un aviso y **bloquea** la confirmación del
+  pedido.
+- Pago **simulado**: la sección se rotula «Pago simulado» y el radio de método
+  se mapea al enum del backend (`SINPE Móvil→bank_transfer`, `PayPal→paypal`,
+  `Contra entrega→cash_on_delivery`, `Tarjeta→credit_card`). La referencia la
+  genera el cliente con el formato `SIM-<AAAAMMDD>-<aleatorio>`.
+- Confirmación: `POST /api/v1/pedidos/confirmar` con
+  `{ "address_id", "method", "reference", "coupon_code" }` → **201**: modal de
+  éxito con los datos reales del `PedidoDetalle` (`id` formateado con
+  `Ludikard.format.codigo`, `status`, `total_price` y número de `details[]`) y
+  refresco del badge del carrito. Un **409** abre el modal de conflicto con
+  `error.mensaje` y el enlace «Volver al carrito».
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- **IVA**, el **stepper** («Guardado / Aprobado / Activo»), la pasarela real
+  («MOCK_GATEWAY_V2», «AUTH_TOKEN: OK», tarjeta `4242`), los **tiempos de
+  entrega** y las zonas de envío con nombre. El «Pago simulado» se rotula así
+  para no simular una pasarela que no existe.
+
+**Pendiente:** la integración real de pagos (no hay endpoint de pasarela) y el
+tiempo estimado de entrega (no hay campo).
 
 ---
 
@@ -1346,6 +1418,45 @@ implementó; su card quedó oculta.
    El admin resuelve con `PUT /api/v1/devoluciones/admin/{id}/resolver` y el reembolso económico del
    pedido se marca aparte con `PUT /api/v1/pedidos/{id}/estado` (`status="refunded"`).
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado: `GET /api/v1/pedidos` con filtro de estado
+  (`Pendiente→pending`, `Confirmado→confirmed`, `En preparación→processing`,
+  `Enviado→shipped`, `Entregado→delivered`, `Cancelado→cancelled`) y rango
+  `desde`/`hasta` **leído de los inputs**. Paginación con `limit + 1` (la API
+  no devuelve el total). Estado vacío por filtro. Los contadores se rotulan
+  como cálculo sobre lo cargado.
+- Detalle: `GET /api/v1/pedidos/{id}` → líneas (`details[]`), envío, pago,
+  historial (`status_history[]`) y resumen (`subtotal`, `discount_amount`,
+  `shipping_cost`, `total_price`). El GTIN de cada línea sale de
+  `GET /api/v1/productos/{product_id}`; si no está, «GTIN: no disponible». La
+  columna «Líneas» del listado queda «—» hasta que se carga el detalle.
+- Cancelar: `PUT /api/v1/pedidos/{id}/cancelar` con `{ "motivo": … }` desde un
+  modal con campo de motivo (el SP lo acepta vacío, pero la UI lo pide). Al
+  confirmar se repinta el detalle y se recarga el listado; el **409**
+  (`CANCELACION_YA_APLICADA` / transición inválida) se muestra con
+  `error.mensaje`.
+- Devoluciones: `POST /api/v1/devoluciones` con
+  `{ "order_id", "reason" (3..500), "detail": [{ "product_id", "quantity" }] }`
+  desde un modal que permite elegir líneas y cantidades (solo en pedidos
+  `delivered`/`completed`). El estado se muestra con `GET /api/v1/devoluciones`.
+- Comprobante: `GET /api/v1/pedidos/{id}/pdf` se descarga con
+  `Ludikard.api.descargar` (el PDF exige cabecera `Authorization`; un `<a href>`
+  no la envía).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- **IVA 13%** y los **decimales** (`₡44 070,80`): la BD no aplica IVA y el
+  dinero es entero en colones.
+- RUT/cédula, «Consumidor Frecuente», «Facturación: DGT Electrónica Activa»,
+  «Regla de Negocio RN-LDK-08», el «COMMIT TRAN» decorativo y el modal que
+  nombraba el procedimiento almacenado.
+
+**Pendiente:** el contador real de pedidos por estado (la API no agrega) y el
+seguimiento del envío (no hay courier ni número de guía).
+
 ---
 
 ## C7. Mi perfil
@@ -1395,6 +1506,39 @@ implementó; su card quedó oculta.
    `Carlos Mora Valverde` (mis-pedidos); correos `carlos.mora@correo.cr` vs `carlos.mora@ludikard.cr`.
 7. **Sin estado vacío** («aún no tenés direcciones guardadas», «sin foto de perfil»).
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Perfil: `GET /api/v1/usuarios/perfil` rellena los campos; `username` es de
+  **solo lectura** (no está en `UsuarioActualizar`).
+- Guardar: `PUT /api/v1/usuarios/perfil` con `{ "first_name", "last_name",
+  "email", "phone_number", "avatar_url" }`. El teléfono se muestra **sin
+  prefijo** con la insignia `+506` y se recompone a `+506<dígitos>` al guardar
+  (la BD lo guarda con prefijo). Si cambia el correo se avisa que ese pasa a
+  ser el de inicio de sesión; la sesión y la cabecera se actualizan con
+  `Ludikard.auth.actualizarUsuario()` + `Ludikard.headerCliente.pintarUsuario()`.
+- Contraseña: `POST /api/v1/usuarios/perfil/password` con
+  `Ludikard.auth.cambiarPassword(actual, nuevo)` (204). La UI pide **actual,
+  nueva y confirmación**. Un **401** (clave actual incorrecta) se marca en el
+  campo **sin cerrar la sesión** (`manejar401: false`).
+- Direcciones: `GET /api/v1/direcciones` (listado; la primera se rotula
+  «PREDETERMINADA»), `POST /api/v1/direcciones` (alta),
+  `PUT /api/v1/direcciones/{id}` (edición) y `DELETE /api/v1/direcciones/{id}`
+  (baja, 204). Un **409** (la dirección está referenciada por un envío) se
+  muestra con `error.mensaje`.
+- `latitude` y `longitude` son **NOT NULL** en la BD (`V1__structureBDLudikard.sql`),
+  así que el formulario los captura con el valor por defecto de San José
+  (`9.9281`, `-84.0907`), editable.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- «Membresía Lúdikard San José», los **tiempos de entrega** («24 - 48h») y el
+  canal de envío, el «COMMIT TRAN» decorativo y el badge de usuario
+  verificado.
+
+**Pendiente:** la cédula/RUT y la facturación DGT-CR (no hay endpoint).
+
 ---
 
 # 9. Resumen de cobertura por pantalla
@@ -1415,31 +1559,37 @@ implementó; su card quedó oculta.
 | C1 | Login / Registro | alta | `POST /api/v1/usuarios/login`, `POST /api/v1/usuarios/registro` | Recuperación de contraseña, «olvidé mi contraseña» y banner de commit (bug de ids) |
 | C2 | Catálogo | media-alta | `GET /api/v1/productos`, `/destacados`, `/ofertas`, `GET /api/v1/categorias`, `/marcas`, `GET /api/v1/carrito`, `POST /api/v1/carrito/items`, `POST /api/v1/preventas` | Filtros de jugadores/tiempo/stock, conteos por faceta, logout y `data-sku`→`product_id` |
 | C3 | Detalle de producto | media-alta | `GET /api/v1/productos/{id}`, `GET /api/v1/resenas/producto/{id}`, `POST /api/v1/resenas`, `POST/PUT /api/v1/carrito/items` | Combos, specs lúdicas, histograma de estrellas, compra verificada y garantía |
-| C4 | Carrito | alta (API) / **nula (UI)** | `GET /api/v1/carrito`, `POST/PUT/DELETE /api/v1/carrito/items/{id}`, `POST/DELETE /api/v1/carrito/cupon`, `DELETE /api/v1/carrito` | La pantalla **no tiene JS**: todas las acciones son inertes; falta estado vacío |
-| C5 | Checkout | media | `GET /api/v1/carrito`, `GET/POST /api/v1/direcciones`, `POST /api/v1/pedidos/confirmar`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo` | Pasarela de pago, `address_id`/`method`/`reference`, `latitude`/`longitude`, modal ROLLBACK inaccesible, tiempo de entrega |
-| C6 | Mis pedidos | alta | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/cancelar`, `GET /api/v1/pedidos/{id}/pdf`, `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`, `GET /api/v1/devoluciones/{id}` | IVA y decimales que contradicen la BD, `motivo` de cancelación, filtros sin leer, botón de devolución en la UI |
-| C7 | Mi perfil | media-alta | `GET/PUT /api/v1/usuarios/perfil`, `POST /api/v1/usuarios/perfil/password`, `GET/POST/PUT/DELETE /api/v1/direcciones` | UI de contraseña y de direcciones inerte, `latitude`/`longitude`, dirección «predeterminada» |
+| C4 | Carrito | **alta** | `GET /api/v1/carrito`, `POST/PUT/DELETE /api/v1/carrito/items/{id}`, `POST/DELETE /api/v1/carrito/cupon`, `DELETE /api/v1/carrito`, `GET /api/v1/productos/destacados` | Sin pasarela real ni reserva de stock con temporizador (ocultos) |
+| C5 | Checkout | **alta** | `GET /api/v1/carrito`, `GET/POST /api/v1/direcciones`, `GET /api/v1/envios/costo`, `POST /api/v1/pedidos/confirmar` | El pago es **simulado** (no hay pasarela) y no hay tiempo de entrega |
+| C6 | Mis pedidos | **alta** | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/cancelar`, `GET /api/v1/pedidos/{id}/pdf`, `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones` | El contador real por estado (la API no agrega) y el seguimiento del envío |
+| C7 | Mi perfil | **alta** | `GET/PUT /api/v1/usuarios/perfil`, `POST /api/v1/usuarios/perfil/password`, `GET/POST/PUT/DELETE /api/v1/direcciones` | Cédula/RUT y facturación DGT-CR (sin endpoint) |
 
 ## 9.1 Los 5 bloqueos que más pesan
 
-> **Actualizado tras la ampliación `V8` (2026-12-03).** Los bloqueos 2, 3 y 4 ya tienen contrato;
-> lo que queda por delante es **cablear la UI**, que sigue siendo 100 % estática.
+> **Actualizado tras la ronda 2 del frontend de cliente (2026-12-04).** Las **7**
+> pantallas de cliente (C1–C7) ya hablan con la API real; lo que queda por
+> delante es el **área de administrador**.
 
 1. **Las 4 pantallas admin sin JS propio** (`dashboard.html`, `productos.html`, `auditoria.html`, `reportes.html`)
-   y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy 0 de las 18 pantallas hablan con el backend.
+   y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy **7 de las 18**
+   pantallas (todas las de cliente) hablan con el backend.
    → Ahora la API **sí** ofrece bitácora (`GET /api/v1/auditoria`) para A10, pero el HTML no tiene ni un `id`.
 2. ~~**Reseñas**~~ ✅ **resuelto**: listar, aprobar y descartar reseñas ya tienen endpoint
    (`GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar|descartar`).
    Falta el botón y el motivo de rechazo.
 3. ~~**Auditoría**~~ ✅ **resuelto**: `GET /api/v1/auditoria` devuelve la bitácora con diff de valor.
    Falta el render (la pantalla es estática) y las métricas ACID/hash.
-4. ~~**Devoluciones**~~ ✅ **resuelto**: cliente (`POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`,
+4. ~~**Devoluciones**~~ ✅ **resuelto y cableado**: cliente (`POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`,
    `GET /api/v1/devoluciones/{id}`) y admin (`GET /api/v1/devoluciones/admin/listar`,
-   `PUT /api/v1/devoluciones/admin/{id}/resolver`). Falta el botón en «Mis pedidos».
-5. **Identificadores**: el frontend usa `data-sku`/`#LDK-2024-XXXX`/`#CLI-XXXX`/SKU `LDK-…` donde la API
-   exige `product_id`, `id` y `gtin` numéricos — hay que resolver un mapa antes de conectar cualquier botón.
+   `PUT /api/v1/devoluciones/admin/{id}/resolver`). «Mis pedidos» ya tiene el botón
+   con selección de líneas, cantidades y motivo.
+5. ~~**Identificadores**~~ ✅ **resuelto en cliente**: el frontend ya usa `product_id`/`id`
+   numéricos y `Ludikard.format.codigo` para mostrar los códigos. En el área de
+   admin todavía quedan `data-sku`/`#LDK-2024-XXXX` sin traducir.
 6. **Envíos**: zonas, tarifa y estado ya tienen endpoint; faltan **courier y número de guía**
    (ni el modelo ni la BD los tienen).
+7. **Pagos**: no hay pasarela. El checkout rotula la sección «Pago simulado» y
+   genera una referencia `SIM-<fecha>-<aleatorio>`.
 
 ## 9.2 Cómo usar este documento
 

@@ -24,7 +24,8 @@
     producto: null,
     cantidad: 1,
     calificacion: 5,
-    imagenes: []
+    imagenes: [],
+    preventa: null
   };
 
   /* ------------------------------------------------------------------ */
@@ -88,13 +89,12 @@
   var charCounter = document.getElementById('charCounter');
   var submitReviewBtn = document.getElementById('submitReviewBtn');
 
-  var usuarioNombre = document.getElementById('usuario-nombre');
-  var usuarioNombreMenu = document.getElementById('usuario-nombre-menu');
-  var usuarioRol = document.getElementById('usuario-rol');
-  var usuarioRolMenu = document.getElementById('usuario-rol-menu');
-  var carritoCantidad = document.getElementById('carrito-cantidad');
-  var carritoTotal = document.getElementById('carrito-total');
-  var cerrarSesion = document.getElementById('cerrar-sesion');
+  var avisoPreventa = document.getElementById('aviso-preventa');
+  var preventaTitulo = document.getElementById('preventa-titulo');
+  var preventaDetalle = document.getElementById('preventa-detalle');
+  var btnNotificarme = document.getElementById('btn-notificarme');
+  var btnNotificarmeLabel = document.getElementById('btn-notificarme-label');
+
   var buscador = document.getElementById('busqueda-header');
 
   /* ------------------------------------------------------------------ */
@@ -189,52 +189,103 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Sesión (header)                                                     */
+  /* Preventa: botón «Notificarme»                                        */
   /* ------------------------------------------------------------------ */
 
-  function pintarSesion() {
-    var usuario = L.auth.getUsuario();
-    if (usuario) {
-      var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ') || usuario.email;
-      var rol = usuario.role === 'admin' ? 'Rol: Administrador' : 'Rol: Cliente';
-      texto(usuarioNombre, nombre);
-      texto(usuarioNombreMenu, nombre);
-      texto(usuarioRol, rol);
-      texto(usuarioRolMenu, rol);
-    } else {
-      texto(usuarioNombre, 'Invitado');
-      texto(usuarioNombreMenu, 'Invitado');
-      texto(usuarioRol, 'Sin sesión');
-      texto(usuarioRolMenu, 'Sin sesión');
+  /**
+   * El producto admite preventa cuando el backend lo marca como
+   * `is_preorder` o cuando su lanzamiento es futuro.
+   */
+  function admitePreventa(producto) {
+    if (!producto) {
+      return false;
     }
+    if (producto.is_preorder) {
+      return true;
+    }
+    if (producto.release_date) {
+      var lanzamiento = new Date(producto.release_date + 'Z');
+      return !isNaN(lanzamiento.getTime()) && lanzamiento.getTime() > Date.now();
+    }
+    return false;
   }
 
-  function cargarCarrito() {
-    if (!esCliente()) {
-      texto(carritoCantidad, '0');
-      texto(carritoTotal, format.dinero(0));
+  function pintarEstadoPreventa(suscripcion) {
+    if (!avisoPreventa) {
       return;
     }
-    L.api.request('GET', '/carrito').then(function (carrito) {
-      var items = (carrito && carrito.items) || [];
-      var unidades = items.reduce(function (suma, item) {
-        return suma + (numero(item.quantity) || 0);
-      }, 0);
-      texto(carritoCantidad, format.numero(unidades));
-      // con el carrito vacío el API devuelve solo el envío (₡2 000): se muestra ₡0
-      var total = items.length && carrito && carrito.total !== undefined ? carrito.total : 0;
-      texto(carritoTotal, format.dinero(total));
+    if (suscripcion) {
+      texto(preventaTitulo, 'Ya estás en la lista de este lanzamiento');
+      texto(preventaDetalle, 'Estado: ' + (suscripcion.estado || 'pendiente') +
+        (suscripcion.fecha_registro ? ' · ' + format.fecha(suscripcion.fecha_registro) : '') +
+        '. Te avisamos cuando salga.');
+      texto(btnNotificarmeLabel, 'Ya estás suscrito');
+      if (btnNotificarme) {
+        btnNotificarme.disabled = true;
+      }
+      return;
+    }
+    texto(preventaTitulo, '¿Quieres que te avisemos cuando salga?');
+    texto(preventaDetalle, 'Déjanos tu correo y te notificamos el lanzamiento.');
+    texto(btnNotificarmeLabel, 'Notificarme');
+    if (btnNotificarme) {
+      btnNotificarme.disabled = false;
+    }
+  }
+
+  /** `GET /preventas/mias`: ya inscrito → se muestra el estado. */
+  function cargarEstadoPreventa(productoId) {
+    if (!esCliente()) {
+      return Promise.resolve(null);
+    }
+    return L.api.request('GET', '/preventas/mias').then(function (preventas) {
+      var lista = Array.isArray(preventas) ? preventas : [];
+      var suscripcion = lista.filter(function (preventa) {
+        return Number(preventa.product_id) === Number(productoId);
+      })[0] || null;
+      estado.preventa = suscripcion;
+      pintarEstadoPreventa(suscripcion);
+      return suscripcion;
     }).catch(function () {
-      texto(carritoCantidad, '0');
-      texto(carritoTotal, format.dinero(0));
+      return null;
     });
   }
 
-  if (cerrarSesion) {
-    cerrarSesion.addEventListener('click', function (evento) {
-      evento.preventDefault();
-      L.auth.logout();
+  function notificarme() {
+    if (!estado.producto) {
+      return;
+    }
+    if (!esCliente()) {
+      ui.fallo('Inicia sesión para recibir el aviso de la preventa.');
+      return;
+    }
+    var usuario = L.auth.getUsuario() || {};
+    if (btnNotificarme) {
+      btnNotificarme.disabled = true;
+    }
+    L.api.request('POST', '/preventas', {
+      body: {
+        product_id: estado.producto.id,
+        canal_preferido: 'correo',
+        correo: usuario.email || null
+      }
+    }).then(function () {
+      ui.exito('Te avisaremos cuando salga el producto.');
+      return cargarEstadoPreventa(estado.producto.id);
+    }).catch(function (error) {
+      if (error && error.status === 409) {
+        ui.toast('Ya estás suscrito a esta preventa.', 'info');
+        return cargarEstadoPreventa(estado.producto.id);
+      }
+      ui.fallo(mensajeError(error, 'No se pudo registrar la preventa.'));
+      if (btnNotificarme) {
+        btnNotificarme.disabled = false;
+      }
     });
+  }
+
+  if (btnNotificarme) {
+    btnNotificarme.addEventListener('click', notificarme);
   }
 
   if (buscador) {
@@ -273,7 +324,7 @@
     mainGalleryImg.setAttribute('alt', estado.producto ? estado.producto.name : '');
     mainGalleryImg.setAttribute('data-alt', estado.producto ? estado.producto.name : '');
     mainGalleryImg.onerror = function () {
-      this.classList.add('hidden');
+      ui.imagenRespaldo(this);
     };
 
     if (!galeriaThumbs || !plantillaMiniatura) {
@@ -289,7 +340,7 @@
       imagen.setAttribute('alt', (estado.producto ? estado.producto.name : '') + ' (imagen ' + (indice + 1) + ')');
       imagen.setAttribute('data-alt', estado.producto ? estado.producto.name : '');
       imagen.onerror = function () {
-        this.classList.add('hidden');
+        ui.imagenRespaldo(this);
       };
       if (indice === 0) {
         boton.classList.remove('opacity-70');
@@ -459,6 +510,21 @@
       }
       texto(addBtnLabel, 'Agotado');
     }
+
+    // Preventa / lanzamiento futuro: botón «Notificarme».
+    if (avisoPreventa) {
+      if (admitePreventa(producto)) {
+        avisoPreventa.classList.remove('hidden');
+        avisoPreventa.classList.add('flex');
+        pintarEstadoPreventa(estado.preventa);
+        if (!estado.preventa) {
+          cargarEstadoPreventa(producto.id);
+        }
+      } else {
+        avisoPreventa.classList.add('hidden');
+        avisoPreventa.classList.remove('flex');
+      }
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -474,7 +540,9 @@
       body: {product_id: Number(productoId), quantity: Number(cantidad) || 1}
     }).then(function () {
       ui.exito('Producto agregado al carrito.');
-      cargarCarrito();
+      if (L.headerCliente) {
+        L.headerCliente.refrescarCarrito();
+      }
     }).catch(function (error) {
       ui.fallo(mensajeError(error, 'No se pudo agregar al carrito.'));
     });
@@ -508,10 +576,10 @@
       imagen.setAttribute('alt', producto.name);
       imagen.setAttribute('data-alt', producto.name);
       imagen.onerror = function () {
-        this.classList.add('hidden');
+        ui.imagenRespaldo(this);
       };
     } else {
-      imagen.classList.add('hidden');
+      ui.imagenRespaldo(imagen);
     }
 
     texto(clon.querySelector('[data-etiqueta-relacionado]'), etiqueta || 'RELACIONADO');
@@ -889,8 +957,6 @@
   /* Arranque                                                             */
   /* ------------------------------------------------------------------ */
 
-  pintarSesion();
-  cargarCarrito();
   marcarCalificacion();
   cargarProducto();
 })();

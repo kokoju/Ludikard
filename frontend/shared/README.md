@@ -6,12 +6,13 @@ publican **un único global**:
 
 ```js
 window.Ludikard = {
-  config,     // configuración (config.js)
-  api,        // cliente HTTP (api.js)
-  auth,       // sesión, token y guardas (auth.js)
-  format,     // dinero, fechas, porcentajes, códigos (format.js)
-  paginacion, // offset/limit con la técnica limit+1 (paginacion.js)
-  ui          // carga/vacío/error, toasts, errores de validación (ui.js)
+  config,         // configuración (config.js)
+  api,            // cliente HTTP (api.js)
+  auth,           // sesión, token y guardas (auth.js)
+  format,         // dinero, fechas, porcentajes, códigos (format.js)
+  paginacion,     // offset/limit con la técnica limit+1 (paginacion.js)
+  ui,             // carga/vacío/error, toasts, errores de validación (ui.js)
+  headerCliente   // cabecera de las pantallas de cliente (header-cliente.js)
 };
 ```
 
@@ -33,6 +34,7 @@ así que los scripts se referencian con rutas absolutas desde esa raíz
   <script src="/shared/js/format.js" defer></script>
   <script src="/shared/js/paginacion.js" defer></script>
   <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/header-cliente.js" defer></script>
 
   <!-- JS propio de la pantalla (defer) -->
   <script src="../js/catalogo.js" defer></script>
@@ -51,11 +53,11 @@ antes de cargarlo:
   <script src="/shared/js/config.js" defer></script>
 ```
 
-> Este archivo describe la capa común. Las pantallas que ya la usan son
-> `client/html/login.html`, `client/html/catalogo.html` y
-> `client/html/detalle-producto.html` (las tres cargan los seis scripts en el
-> orden de arriba y usan `Ludikard.api`, `Ludikard.auth`, `Ludikard.format`,
-> `Ludikard.paginacion` y `Ludikard.ui`).
+> Este archivo describe la capa común. Las **siete** pantallas de cliente
+> (`login`, `catalogo`, `detalle-producto`, `carrito`, `checkout`,
+> `mis-pedidos` y `mi-perfil`) cargan los siete scripts en el orden de arriba.
+> `header-cliente.js` solo pinta la cabecera donde los ids existen: en
+> `login.html` no hay cabecera de cliente y el script no hace nada.
 
 ## `Ludikard.config`
 
@@ -87,6 +89,19 @@ const datos = await Ludikard.api.request('GET', '/productos', {
 | `manejar401` | boolean | `false` = un 401 no cierra la sesión ni redirige (por defecto `true`) |
 
 Atajos: `api.get`, `api.post`, `api.put`, `api.delete`.
+
+### Descargar un archivo (`api.descargar`)
+
+```js
+await Ludikard.api.descargar('/pedidos/17/pdf', 'comprobante-pedido-17.pdf');
+```
+
+`descargar(ruta, nombreArchivo)` hace un `GET` **con la cabecera
+`Authorization`** y dispara la descarga del binario (un `Blob` con un
+`URL.createObjectURL`). Hace falta porque el PDF de
+`GET /pedidos/{id}/pdf` exige token: un `<a href>` no lleva la cabecera, así
+que el enlace directo no funciona. Un 401 limpia la sesión y redirige al
+login; los demás errores se lanzan como `ApiError`.
 
 - **Token:** se manda `Authorization: Bearer <token>` **siempre** que haya
   sesión vigente. No hay lista de rutas "públicas": el backend ignora la
@@ -149,6 +164,9 @@ Ludikard.auth.esAdmin();           // true / false
 - **`registro(datos)`** nunca manda `role`: el backend siempre crea clientes.
 - **`cambiarPassword(actual, nuevo)`** usa `manejar401: false`: una clave
   actual incorrecta devuelve el error sin cerrar la sesión.
+- **`actualizarUsuario(datos)`** reemplaza los campos del usuario guardados en
+  la sesión (por ejemplo después de `PUT /usuarios/perfil`); la cabecera se
+  repinta con `Ludikard.headerCliente.pintarUsuario()`.
 - **Guardas:** `requerirAdmin()` / `requerirCliente()` se llaman al inicio de
   cada pantalla protegida. Sin sesión válida o con rol incorrecto van a
   `/client/html/login.html` (un admin sin sesión también). Antes de validar
@@ -225,6 +243,37 @@ así que no hay que tocar la configuración de Tailwind.
 que usar para meter en `innerHTML` cualquier texto que venga de la API (los
 estados de carga/vacío/error ya lo usan por dentro). Para los nodos de texto
 normal basta con `textContent`.
+
+`imagenRespaldo(img)` sustituye una imagen que no se pudo cargar por un
+marcador con las mismas clases del `<img>` (fondo `surface-container-high` y
+un ícono `image_not_supported`): no se inventan URLs de reemplazo, solo se
+marca que no hay imagen.
+
+## `Ludikard.headerCliente`
+
+Cabecera compartida por las siete pantallas de cliente.
+
+```js
+Ludikard.headerCliente.iniciar();        // pinta usuario + carrito y enlaza «Cerrar Sesión»
+Ludikard.headerCliente.pintarUsuario();  // repinta nombre y rol (tras editar el perfil)
+Ludikard.headerCliente.pintarCarrito(c); // badge de unidades y total con un carrito ya cargado
+Ludikard.headerCliente.refrescarCarrito(); // GET /carrito → vuelve a pintar el badge
+```
+
+El script se llama solo al cargarse (los scripts van con `defer`, así que el
+DOM ya está listo). Pinta **solo** los ids que la pantalla tenga:
+
+| id | qué pinta |
+|----|-----------|
+| `usuario-nombre`, `usuario-nombre-menu` | nombre del usuario de la sesión |
+| `usuario-rol`, `usuario-rol-menu` | «Rol: Cliente» / «Sin sesión» |
+| `carrito-cantidad` | unidades en el carrito (`GET /carrito`) |
+| `carrito-total` | total del carrito (`GET /carrito`) |
+| `cerrar-sesion` | cierra la sesión (no hay endpoint de logout) |
+
+El badge y el total salen de `GET /carrito`: nunca de un valor quemado en el
+HTML. Con el carrito vacío la API devuelve solo el costo de envío, así que se
+muestra ₡0.
 
 ## CORS
 

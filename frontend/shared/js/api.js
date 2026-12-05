@@ -20,6 +20,7 @@
    | `body`       | objeto  | cuerpo JSON (se manda `Content-Type: application/json`) |
    | `auth`       | boolean | `false` = no mandar la cabecera `Authorization` (por defecto `true`) |
    | `manejar401` | boolean | `false` = un 401 no cierra la sesión ni redirige (por defecto `true`) |
+   | `descargar(ruta, nombreArchivo)` | descarga un binario (PDF) mandando `Authorization` |
 
    **Token.** Se manda `Authorization: Bearer <token>` en **toda** petición
    que tenga sesión vigente. No hay lista de rutas "públicas": el backend
@@ -324,6 +325,63 @@
     return datos;
   }
 
+  /**
+   * Descarga un archivo binario (por ejemplo el PDF de un pedido) mandando
+   * la cabecera `Authorization`: como el PDF exige token, no sirve como
+   * enlace directo (`<a href>` no lleva la cabecera).
+   *
+   * @param {string} ruta           relativa a `API_BASE` (o URL absoluta).
+   * @param {string} [nombreArchivo] nombre con el que se guarda.
+   * @returns {Promise<boolean>} `true` cuando se disparó la descarga.
+   * @throws {ApiError} si la API responde un error o si falla la red.
+   */
+  async function descargar(ruta, nombreArchivo) {
+    var url = construirUrl(ruta);
+    var cabeceras = {Accept: 'application/pdf, application/octet-stream, */*'};
+    var token = tokenVigente();
+    if (token) {
+      cabeceras.Authorization = 'Bearer ' + token;
+    }
+
+    var respuesta;
+    try {
+      respuesta = await fetch(url, {
+        method: 'GET',
+        headers: cabeceras,
+        mode: 'cors'
+      });
+    } catch (error) {
+      throw new ApiError(MENSAJES_POR_ESTADO[0], {
+        status: 0,
+        code: 'error_red',
+        detalle: {mensaje: String(error && error.message ? error.message : error)}
+      });
+    }
+
+    if (!respuesta.ok) {
+      var datos = await leerCuerpo(respuesta);
+      if (respuesta.status === 401 && token) {
+        cerrarSesion();
+        window.location.href = Config.RUTAS.LOGIN;
+      }
+      throw normalizarError(respuesta.status, datos);
+    }
+
+    var blob = await respuesta.blob();
+    var urlArchivo = URL.createObjectURL(blob);
+    var enlace = document.createElement('a');
+    enlace.href = urlArchivo;
+    enlace.download = nombreArchivo || 'documento.pdf';
+    enlace.style.display = 'none';
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    window.setTimeout(function () {
+      URL.revokeObjectURL(urlArchivo);
+    }, 2000);
+    return true;
+  }
+
   /** Borra la sesión guardada (lo usa también `auth.logout`). */
   function cerrarSesion() {
     try {
@@ -345,6 +403,7 @@
       return request('PUT', ruta, ajustes);
     },
     delete: function (ruta, opciones) { return request('DELETE', ruta, opciones); },
+    descargar: descargar,
     construirUrl: construirUrl,
     construirQuery: construirQuery,
     ApiError: ApiError

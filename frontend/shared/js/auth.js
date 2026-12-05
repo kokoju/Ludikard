@@ -11,6 +11,7 @@
    | `login(email, password)` | `POST /usuarios/login`; guarda token, usuario y expiración |
    | `registro(datos)` | `POST /usuarios/registro` **sin `role`** (el backend siempre crea clientes) |
    | `cambiarPassword(actual, nuevo)` | `POST /usuarios/perfil/password` (204); un 401 no cierra la sesión |
+   | `actualizarUsuario(datos)` | actualiza el usuario guardado en la sesión |
    | `logout(opciones)` | borra la sesión y vuelve al login (`{redirigir: false}` para no redirigir) |
    | `getSesion()` | sesión vigente o `null` (si expiró, la borra) |
    | `getUsuario()` | usuario de la sesión o `null` |
@@ -260,6 +261,25 @@
     });
   }
 
+  /**
+   * Actualiza los datos del usuario **guardados en la sesión** (por
+   * ejemplo después de `PUT /usuarios/perfil`) y devuelve el usuario ya
+   * actualizado. La cabecera de la pantalla se repinta con
+   * `Ludikard.headerCliente.pintarUsuario()`.
+   *
+   * @param {object} datos campos a reemplazar (`first_name`, `email`…).
+   * @returns {object|null} el usuario de la sesión o `null` si no hay sesión.
+   */
+  function actualizarUsuario(datos) {
+    var sesion = getSesion();
+    if (!sesion) {
+      return null;
+    }
+    sesion.usuario = Object.assign({}, sesion.usuario || {}, datos || {});
+    guardarSesion(sesion);
+    return sesion.usuario;
+  }
+
   /** Cierra la sesión. Por defecto redirige al login. */
   function logout(opciones) {
     var ajustes = opciones || {};
@@ -307,6 +327,7 @@
     login: login,
     registro: registro,
     cambiarPassword: cambiarPassword,
+    actualizarUsuario: actualizarUsuario,
     logout: logout,
     getSesion: getSesion,
     getUsuario: getUsuario,

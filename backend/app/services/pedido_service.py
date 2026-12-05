@@ -37,7 +37,7 @@ class PedidoService:
                 usuario_id,
                 direccion_id=datos.address_id,
                 metodo_pago=datos.method,
-                referencia=datos.referencia,
+                referencia=datos.reference,
                 codigo_cupon=datos.coupon_code,
             )
             pedido = self.repo.obtener_detalle(connection, pedido_id, usuario_id)

@@ -34,7 +34,7 @@ frontend/
 │       └── <slug>.js          # JS propio de la pantalla (solo si existe)
 ├── shared/                    # capa común compartida por las 18 pantallas
 │   ├── README.md              # contrato de la capa común (orden de carga, API, errores)
-│   └── js/                    # config · api · auth · format · paginacion · ui
+│   └── js/                    # config · api · auth · format · paginacion · ui · header-cliente
 └── docs/screens/{client,admin}/  # screen.png de cada pantalla, renombrados con su slug
 ```
 
@@ -46,11 +46,12 @@ no romper los `onclick=` en línea) que publican **un único global `Ludikard`**
 | Namespace | Qué resuelve |
 |---|---|
 | `Ludikard.config` | `API_BASE`, rutas de redirección, clave de `localStorage` |
-| `Ludikard.api` | `request(método, ruta, {query, body, auth, manejar401})` y `ApiError` |
-| `Ludikard.auth` | `login`, `registro`, `logout`, sesión, `requerirAdmin()` / `requerirCliente()` |
+| `Ludikard.api` | `request(método, ruta, {query, body, auth, manejar401})`, `descargar(ruta, nombreArchivo)` y `ApiError` |
+| `Ludikard.auth` | `login`, `registro`, `logout`, `actualizarUsuario`, sesión, `requerirAdmin()` / `requerirCliente()` |
 | `Ludikard.format` | `dinero`, `porcentajeAFraccion`, `fraccionAPorcentaje`, `fecha`, `fechaHora`, `codigo` |
 | `Ludikard.paginacion` | `offset`/`limit` con la técnica `limit + 1` |
-| `Ludikard.ui` | estados de carga/vacío/error, toasts, `escapar` y errores de validación (422) |
+| `Ludikard.ui` | estados de carga/vacío/error, toasts, `escapar`, `imagenRespaldo` y errores de validación (422) |
+| `Ludikard.headerCliente` | cabecera de las 7 pantallas de cliente: nombre desde la sesión, badge del carrito (`GET /carrito`) y «Cerrar Sesión» |
 
 **Orden de carga** (justo antes del `</body>` y **antes** del JS propio de la
 pantalla; con `defer` el orden de ejecución es el del documento):
@@ -62,6 +63,7 @@ pantalla; con `defer` el orden de ejecución es el del documento):
   <script src="/shared/js/format.js" defer></script>
   <script src="/shared/js/paginacion.js" defer></script>
   <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/header-cliente.js" defer></script>
   <script src="../js/<slug>.js" defer></script>
 ```
 

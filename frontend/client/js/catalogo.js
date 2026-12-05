@@ -73,14 +73,6 @@
   var btnSiguiente = document.getElementById('pagina-siguiente');
   var contenedorNumeros = document.getElementById('pagina-numeros');
 
-  var usuarioNombre = document.getElementById('usuario-nombre');
-  var usuarioNombreMenu = document.getElementById('usuario-nombre-menu');
-  var usuarioRol = document.getElementById('usuario-rol');
-  var usuarioRolMenu = document.getElementById('usuario-rol-menu');
-  var carritoCantidad = document.getElementById('carrito-cantidad');
-  var carritoTotal = document.getElementById('carrito-total');
-  var cerrarSesion = document.getElementById('cerrar-sesion');
-
   var ofertaTitulo = document.getElementById('oferta-titulo');
   var ofertaVigencia = document.getElementById('oferta-vigencia');
   var ofertaDescuento = document.getElementById('oferta-descuento');
@@ -88,7 +80,9 @@
   var preventaTitulo = document.getElementById('preventa-titulo');
   var preventaDescripcion = document.getElementById('preventa-descripcion');
   var preventaPrecio = document.getElementById('preventa-precio');
+  var preventaMiniatura = document.getElementById('preventa-miniatura-nombre');
   var preventaProductoId = null;
+  var preventaSuscrito = null;
 
   /* ------------------------------------------------------------------ */
   /* Utilidades                                                           */
@@ -155,55 +149,6 @@
       return error.mensaje;
     }
     return porDefecto || 'Ocurrió un error inesperado.';
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Sesión (header)                                                     */
-  /* ------------------------------------------------------------------ */
-
-  function pintarSesion() {
-    var usuario = L.auth.getUsuario();
-    if (usuario) {
-      var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ') || usuario.email;
-      var rol = usuario.role === 'admin' ? 'Rol: Administrador' : 'Rol: Cliente';
-      texto(usuarioNombre, nombre);
-      texto(usuarioNombreMenu, nombre);
-      texto(usuarioRol, rol);
-      texto(usuarioRolMenu, rol);
-    } else {
-      texto(usuarioNombre, 'Invitado');
-      texto(usuarioNombreMenu, 'Invitado');
-      texto(usuarioRol, 'Sin sesión');
-      texto(usuarioRolMenu, 'Sin sesión');
-    }
-  }
-
-  function cargarCarrito() {
-    if (!esCliente()) {
-      texto(carritoCantidad, '0');
-      texto(carritoTotal, format.dinero(0));
-      return;
-    }
-    L.api.request('GET', '/carrito').then(function (carrito) {
-      var items = (carrito && carrito.items) || [];
-      var unidades = items.reduce(function (suma, item) {
-        return suma + (numero(item.quantity) || 0);
-      }, 0);
-      texto(carritoCantidad, format.numero(unidades));
-      // con el carrito vacío el API devuelve solo el envío (₡2 000): se muestra ₡0
-      var total = items.length && carrito && carrito.total !== undefined ? carrito.total : 0;
-      texto(carritoTotal, format.dinero(total));
-    }).catch(function () {
-      texto(carritoCantidad, '0');
-      texto(carritoTotal, format.dinero(0));
-    });
-  }
-
-  if (cerrarSesion) {
-    cerrarSesion.addEventListener('click', function (evento) {
-      evento.preventDefault();
-      L.auth.logout();
-    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -293,11 +238,10 @@
       imagen.setAttribute('alt', producto.name);
       imagen.setAttribute('data-alt', producto.name);
       imagen.onerror = function () {
-        this.classList.add('hidden');
+        ui.imagenRespaldo(this);
       };
     } else {
-      imagen.removeAttribute('src');
-      imagen.classList.add('hidden');
+      ui.imagenRespaldo(imagen);
     }
 
     var descuento = fraccionDescuento(producto);
@@ -611,9 +555,11 @@
         var preventa = lista.filter(function (producto) { return producto.is_preorder; })[0];
         if (!preventa) {
           preventaProductoId = null;
+          preventaSuscrito = null;
           texto(preventaTitulo, 'Sin preventas por ahora');
           texto(preventaDescripcion, 'No hay preventas disponibles en este momento.');
           texto(preventaPrecio, 'no disponible');
+          texto(preventaMiniatura, '—');
           if (btnPreventa) {
             btnPreventa.disabled = true;
           }
@@ -621,6 +567,7 @@
         }
         preventaProductoId = preventa.id;
         texto(preventaTitulo, preventa.name);
+        texto(preventaMiniatura, preventa.name);
         texto(preventaDescripcion, preventa.description || 'Reserva este título antes de su lanzamiento.');
         texto(preventaPrecio, format.dinero(precioFinal(preventa)));
         if (preventa.release_date) {
@@ -630,15 +577,52 @@
         if (btnPreventa) {
           btnPreventa.disabled = false;
         }
+        cargarEstadoPreventa(preventa.id);
       })
       .catch(function () {
         preventaProductoId = null;
+        preventaSuscrito = null;
         texto(preventaTitulo, 'Preventas no disponibles');
         texto(preventaPrecio, 'no disponible');
+        texto(preventaMiniatura, '—');
         if (btnPreventa) {
           btnPreventa.disabled = true;
         }
       });
+  }
+
+  /** `GET /preventas/mias`: si ya estás suscrito, se muestra el estado. */
+  function cargarEstadoPreventa(productoId) {
+    if (!esCliente()) {
+      return Promise.resolve(null);
+    }
+    return L.api.request('GET', '/preventas/mias').then(function (preventas) {
+      var lista = Array.isArray(preventas) ? preventas : [];
+      preventaSuscrito = lista.filter(function (preventa) {
+        return Number(preventa.product_id) === Number(productoId);
+      })[0] || null;
+      pintarEstadoPreventa();
+      return preventaSuscrito;
+    }).catch(function () {
+      return null;
+    });
+  }
+
+  function pintarEstadoPreventa() {
+    if (!btnPreventa) {
+      return;
+    }
+    var etiqueta = document.getElementById('preventa-btn-label');
+    if (preventaSuscrito) {
+      texto(etiqueta, 'Ya estás suscrito');
+      btnPreventa.disabled = true;
+      texto(preventaDescripcion, 'Ya estás en la lista de preventa. Estado: ' +
+        (preventaSuscrito.estado || 'pendiente') +
+        (preventaSuscrito.fecha_registro ? ' · ' + format.fecha(preventaSuscrito.fecha_registro) : '') + '.');
+    } else {
+      texto(etiqueta, 'Notificarme');
+      btnPreventa.disabled = !preventaProductoId;
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -654,7 +638,9 @@
       body: {product_id: Number(productoId), quantity: Number(cantidad) || 1}
     }).then(function () {
       ui.exito('Producto agregado al carrito.');
-      cargarCarrito();
+      if (L.headerCliente) {
+        L.headerCliente.refrescarCarrito();
+      }
     }).catch(function (error) {
       ui.fallo(mensajeError(error, 'No se pudo agregar al carrito.'));
     });
@@ -666,7 +652,7 @@
       return;
     }
     if (!esCliente()) {
-      ui.fallo('Inicia sesión para reservar una preventa.');
+      ui.fallo('Inicia sesión para recibir el aviso de la preventa.');
       return;
     }
     var usuario = L.auth.getUsuario() || {};
@@ -678,7 +664,12 @@
       }
     }).then(function () {
       ui.exito('Preventa reservada. Te avisaremos por correo.');
+      return cargarEstadoPreventa(preventaProductoId);
     }).catch(function (error) {
+      if (error && error.status === 409) {
+        ui.toast('Ya estás suscrito a esta preventa.', 'info');
+        return cargarEstadoPreventa(preventaProductoId);
+      }
       ui.fallo(mensajeError(error, 'No se pudo registrar la preventa.'));
     });
   }
@@ -861,8 +852,6 @@
   /* Arranque                                                             */
   /* ------------------------------------------------------------------ */
 
-  pintarSesion();
-  cargarCarrito();
   leerParametros();
   marcarChipActivo();
   cargarCategorias();

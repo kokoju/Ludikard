@@ -16,6 +16,7 @@
     | `escapar(texto)` | escapa `& < > " '` para insertar texto en `innerHTML` |
    | `pintarErroresValidacion(error, campos)` | marca los inputs inválidos de un 422 |
    | `limpiarErroresValidacion(campos)` | quita las marcas de error |
+   | `imagenRespaldo(img, opciones)` | cambia una imagen que falló por un marcador |
 
    `contenedor` puede ser un elemento o un selector/id (por ejemplo
    `'#lista-productos'` o `'lista-productos'`).
@@ -309,6 +310,45 @@
     return limpiados;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Respaldo de imágenes                                                */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Sustituye una imagen que no se pudo cargar por un marcador de
+   * respaldo (con las clases del propio `<img>`, para no alterar el
+   * diseño). No se inventan URLs: si la imagen falla, se marca.
+   *
+   * @param {Element|string} imagen elemento `<img>` (o selector).
+   * @param {object} [opciones] `{icono, texto}`.
+   * @returns {Element|null} el marcador insertado.
+   */
+  function imagenRespaldo(imagen, opciones) {
+    var elemento = resolverContenedor(imagen);
+    if (!elemento || !elemento.parentNode) {
+      return null;
+    }
+    var ajustes = opciones || {};
+    var icono = ajustes.icono || 'image_not_supported';
+
+    var marcador = document.createElement('div');
+    var clases = (elemento.className || '').split(/\s+/).filter(Boolean);
+    var conservadas = clases.filter(function (clase) {
+      return clase !== 'object-cover' && clase !== 'object-contain';
+    });
+    marcador.className = conservadas.join(' ') +
+      ' flex items-center justify-center bg-surface-container-high text-outline';
+    marcador.setAttribute('role', 'img');
+    marcador.setAttribute('aria-label', ajustes.texto || 'Imagen no disponible');
+    var iconoElemento = document.createElement('span');
+    iconoElemento.className = 'material-symbols-outlined text-[24px]';
+    iconoElemento.textContent = icono;
+    marcador.appendChild(iconoElemento);
+
+    elemento.parentNode.replaceChild(marcador, elemento);
+    return marcador;
+  }
+
   Raiz.ui = {
     escapar: escapar,
     cargando: cargando,
@@ -317,6 +357,7 @@
     toast: toast,
     exito: exito,
     fallo: fallo,
+    imagenRespaldo: imagenRespaldo,
     pintarErroresValidacion: pintarErroresValidacion,
     limpiarErroresValidacion: limpiarErroresValidacion
   };

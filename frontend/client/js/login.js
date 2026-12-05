@@ -254,6 +254,19 @@
     }).catch(function (error) {
       btnRegister.disabled = false;
       var mensaje = error && error.mensaje ? error.mensaje : 'No se pudo crear la cuenta.';
+      if (error && error.status === 409) {
+        // El backend responde 409 cuando el correo o el nombre de usuario
+        // ya están registrados: se marca el campo que corresponde.
+        var esCorreo = String(mensaje).toLowerCase().indexOf('correo') !== -1;
+        var texto409 = esCorreo
+          ? 'Ya existe una cuenta registrada con ese correo. Iniciá sesión o usá otro correo.'
+          : 'Ese nombre de usuario ya está en uso. Probá con otro.';
+        mensaje = texto409;
+        L.ui.pintarErroresValidacion(
+          {errores: [{campo: esCorreo ? 'body.email' : 'body.username', mensaje: texto409}]},
+          esCorreo ? {'body.email': '#reg-email'} : {'body.username': '#reg-nombre'}
+        );
+      }
       mostrarBanner(mensaje);
       L.ui.fallo(mensaje);
       if (error && error.status === 422) {
