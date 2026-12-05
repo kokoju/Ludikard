@@ -9,6 +9,7 @@ on:
       - "docker-compose.yml"
       - "deploy.sh"
       - ".github/workflows/deploy-db.yml"
+      - ".env.example"
   workflow_dispatch:
 
 env:

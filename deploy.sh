@@ -9,6 +9,7 @@ BACKEND_SERVICE="backend"
 FRONTEND_SERVICE="frontend"
 HEALTH_URL="http://127.0.0.1:8000/health_router/health"
 RESET_DB=true   # true: borra la base de datos en cada deploy
+SYNC_ENV=true
 
 cd "$(dirname "$0")"
 
@@ -21,6 +22,15 @@ dc() { docker compose -f "$COMPOSE_FILE" "$@"; }
 
 if [[ "$RESET_DB" == "true" ]]; then
   dc down -v --remove-orphans
+fi
+
+if [[ "$SYNC_ENV" == "true" ]]; then
+  cp .env.example .env
+fi
+
+if [[ ! -f .env ]]; then
+  echo "Falta el archivo .env en $(pwd)" >&2
+  exit 1
 fi
 
 dc up -d "$DB_SERVICE"
