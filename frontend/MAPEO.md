@@ -918,6 +918,35 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 8. **Estado «pendiente»**: la BD solo tiene `is_active`, así que una reseña recién creada aparece
    como `aprobada` en la moderación; el conteo de «Pendientes 7» no tiene backing.
 
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Listado para moderar: `GET /api/v1/resenas/admin/listar` con `estado` (`aprobada` |
+  `descartada`), `puntuacion` (1..5), `producto_id`, `offset` y `limit` (50 por omisión,
+  paginación con `limit + 1`).
+- Aprobar: `PUT /api/v1/resenas/admin/{id}/aprobar` (sin body) → **200** con
+  `status = "aprobada"`. Si ya estaba aprobada → **409** `50032 [RESENA_YA_APROBADA]` y se
+  muestra el mensaje del backend.
+- Descartar: `PUT /api/v1/resenas/admin/{id}/descartar` (sin body) → **200** con
+  `status = "descartada"`. Si ya estaba descartada → **409** `50033 [RESENA_YA_DESCARTADA]`.
+- Ficha del cliente de la reseña seleccionada: `GET /api/v1/clientes/{user_id}` → `first_name`,
+  `last_name`, `email`, `total_pedidos` y `total_comprado`.
+- Todos los textos de las reseñas entran escapados (`Ludikard.ui.escapar`).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- La pestaña y el contador de **«Pendientes»**: la BD solo tiene `reviews.is_active`, así que
+  solo existen `aprobada` y `descartada`.
+- Compra verificada y su filtro, el motivo de rechazo persistido, la etiqueta y la detección
+  de spoilers, el bloqueo de IP, «destacar en la ficha», la exportación y el «Configurar Reglas
+  de Filtro».
+- Las estadísticas de moderación que no tienen respaldo (tiempo de respuesta, reportes, % de
+  compra verificada). El único indicador que se conserva es el **histograma de calificaciones
+  de la página cargada**, que se calcula en cliente con los `score` reales.
+
+**Pendiente:** ninguno funcional de esta pantalla.
+
 ---
 
 ## A9. Gestión y Mantenimiento de Clientes
