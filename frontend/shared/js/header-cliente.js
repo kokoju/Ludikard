@@ -25,8 +25,8 @@
    | `cerrar-sesion` | cierra la sesión (no hay endpoint de logout) |
 
    El **badge y el total salen de `GET /carrito`**: nunca de un valor
-   quemado en el HTML. Con el carrito vacío el API devuelve solo el costo
-   de envío, así que se muestra ₡0.
+   quemado en el HTML. Con el carrito vacío el API devuelve envío y total
+   en ₡0.
 
    Se carga después de `ui.js` y antes del JS de la pantalla:
 
@@ -93,7 +93,7 @@
       return suma + (numero(item.quantity) || 0);
     }, 0);
     texto(elemento(IDS.carritoCantidad), Raiz.format.numero(unidades));
-    // Con el carrito vacío el API devuelve solo el costo de envío: se muestra ₡0.
+    // Con el carrito vacío el API devuelve envío y total en ₡0.
     var total = items.length && carrito && carrito.total !== undefined ? carrito.total : 0;
     texto(elemento(IDS.carritoTotal), Raiz.format.dinero(total));
   }

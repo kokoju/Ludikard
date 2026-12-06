@@ -7,8 +7,8 @@ Tienda en línea de juegos de mesa y cartas, pensada para Costa Rica. El proyect
 
 | Componente | Estado |
 |---|---|
-| Base de datos | SQL Server 2022 con Flyway: esquema en `V1…V9`, **30 tablas** de aplicación, **117 procedimientos almacenados** y semilla de datos |
-| Backend | FastAPI + pyodbc: **84 rutas / 105 operaciones** en `openapi.json`, JWT con roles `admin` y `client`, errores normalizados |
+| Base de datos | SQL Server 2022 con Flyway: esquema en `V1…V11`, **31 tablas** de aplicación, **119 procedimientos almacenados** y semilla de datos |
+| Backend | FastAPI + pyodbc: **85 rutas / 106 operaciones** en `openapi.json`, JWT con roles `admin` y `client`, errores normalizados |
 | Frontend | **18 de 18 pantallas conectadas a la API real** (7 de cliente + 11 de admin), cada una con su JS propio y la capa común `Ludikard` |
 
 El contrato exacto de cada pantalla (qué dato viene de qué endpoint y qué se

@@ -176,9 +176,9 @@
     texto(resumenSubtotal, format.dinero(carrito.subtotal));
     texto(resumenDescuento, '-' + format.dinero(carrito.discount_amount));
     texto(resumenEnvio, format.dinero(carrito.shipping_cost));
-    // Con el carrito vacío la API devuelve `total` = costo de envío: no hay
-    // nada que pagar, así que se muestra ₡0 (los montos no se recalculan).
-    texto(resumenTotal, format.dinero(items.length ? carrito.total : 0));
+    // El envío y el total los calcula el backend con la regla de envío; con
+    // el carrito vacío ambos son ₡0.
+    texto(resumenTotal, format.dinero(carrito.total));
     texto(resumenCupon, carrito.coupon_code ? 'Cupón ' + carrito.coupon_code : 'Sin cupón');
 
     if (btnCheckout) {

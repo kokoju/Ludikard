@@ -56,6 +56,7 @@ no romper los `onclick=` en línea) que publican **un único global `Ludikard`**
 | `Ludikard.ui` | estados de carga/vacío/error, toasts, `escapar`, `imagenRespaldo` y errores de validación (422) |
 | `Ludikard.headerCliente` | cabecera de las 7 pantallas de cliente: nombre desde la sesión, badge del carrito (`GET /carrito`) y «Cerrar Sesión» |
 | `Ludikard.headerAdmin` | cabecera de las 11 pantallas de admin: nombre desde la sesión, «Cerrar Sesión», pantalla activa del menú, badges respaldados por la API (p. ej. bajo-mínimo de inventario) y estado real de la API (`GET /health_router/health`) |
+| `Ludikard.politicasCliente` | modal de «Políticas & Ayuda» del cliente: términos del servicio (texto del proyecto) y tiempos/tarifas de envío (regla y ejemplos que trae la API) |
 
 **Orden de carga** (justo antes del `</body>` y **antes** del JS propio de la
 pantalla; con `defer` el orden de ejecución es el del documento):
@@ -68,6 +69,7 @@ pantalla; con `defer` el orden de ejecución es el del documento):
   <script src="/shared/js/paginacion.js" defer></script>
   <script src="/shared/js/ui.js" defer></script>
   <script src="/shared/js/header-cliente.js" defer></script>
+  <script src="/shared/js/politicas-cliente.js" defer></script>
   <script src="../js/<slug>.js" defer></script>
 ```
 

@@ -4,7 +4,7 @@ Mapeo por pantalla de los **datos quemados** y las **acciones** del frontend exp
 contra el **contrato real** del backend FastAPI.
 
 - **Fuente de verdad del contrato:** `http://localhost:8000/openapi.json` (Ludikard API v1.0.0,
-  **84 paths / 105 operaciones**, descargado el 2026-12-03) y el contrato BD↔backend en
+  **85 paths / 106 operaciones**, descargado el 2026-12-03) y el contrato BD↔backend en
   `database/AUDITORIA_CONTRATO.md` / `database/CONTRACT_PROCEDURES.md`.
 - **Fuente de verdad del frontend:** `frontend/client/html/*.html` (7 pantallas) y
   `frontend/admin/html/*.html` (11 pantallas), más su JS propio en `frontend/{client,admin}/js/`.
@@ -196,6 +196,7 @@ Todos los listados usan **offset/limit**, sin metadatos de página:
 | Moderación de reseñas | **admin** | `GET /resenas/admin/listar`, `PUT /resenas/admin/{id}/aprobar`, `PUT /resenas/admin/{id}/descartar` |
 | Auditoría | **admin** | `GET /auditoria` |
 | Envíos (consulta) | **cualquier autenticado** | `GET /envios/zonas`, `GET /envios/costo` |
+| Regla de envío | **público** | `GET /envios/regla` (tasa, base, redondeo y ejemplos calculados por la BD) |
 | Envíos (estado) | **admin** | `PUT /envios/{id}/estado` |
 | Devoluciones del cliente | **cliente** | `POST /devoluciones`, `GET /devoluciones`, `GET /devoluciones/{id}` |
 | Devoluciones (admin) | **admin** | `GET /devoluciones/admin/listar`, `PUT /devoluciones/admin/{id}/resolver` |
@@ -260,7 +261,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | ~~**Auditoría / bitácora**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/auditoria` (admin) consulta `dbo.audit_log` con filtros `entidad`, `entidad_id`, `desde`, `hasta` y paginación `offset`/`limit`. Respuesta: `id`, `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at`. La tabla la siguen llenando los triggers y `sp_auditoria_registrar`. | `GET /api/v1/auditoria` |
 | ~~**Devoluciones**~~ ✅ **cubierto** | **Desde V8:** `POST /api/v1/devoluciones` (cliente) registra el motivo y las **líneas parciales** a devolver; `GET /api/v1/devoluciones` y `GET /api/v1/devoluciones/{id}` listan/consultan las propias; `GET /api/v1/devoluciones/admin/listar` y `PUT /api/v1/devoluciones/admin/{id}/resolver` son del admin. El reintegro al inventario ocurre al **aprobar** (solo las líneas devueltas, una sola vez). Sigue vigente `PUT /api/v1/pedidos/{id}/estado` con `status = "refunded"` para el reembolso económico del pedido. | `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `PUT /api/v1/pedidos/{id}/estado` |
 | ~~**Moderación de reseñas**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/resenas/admin/listar` (admin) lista **todas** las reseñas con filtros `estado` (`aprobada`/`descartada`), `puntuacion`, `producto_id` y paginación; `PUT /api/v1/resenas/admin/{id}/aprobar` y `PUT /api/v1/resenas/admin/{id}/descartar` moderan. El estado se deriva de `reviews.is_active`. | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar` |
-| ~~**Logística de envío**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/envios/zonas` lista zonas con su tarifa; `GET /api/v1/envios/costo?provincia=&ciudad=` devuelve el costo; `PUT /api/v1/envios/{id}/estado` (admin) cambia el estado del envío. **Sigue sin endpoint**: courier y número de guía. | `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `PUT /api/v1/envios/{id}/estado` |
+| ~~**Logística de envío**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/envios/zonas` lista la cobertura geográfica (desde V11 **sin tarifa**: la regla de envío es única); `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=` devuelve el costo aplicando la regla de la BD (**8 % del subtotal**, redondeado al colón); `GET /api/v1/envios/regla` (público) devuelve la tasa y ejemplos; `PUT /api/v1/envios/{id}/estado` (admin) cambia el estado del envío. **Sigue sin endpoint**: courier y número de guía. | `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/envios/regla`, `PUT /api/v1/envios/{id}/estado` |
 | **Cupones: edición, borrado y auditoría** | `POST /api/v1/promociones/cupones` crea y `GET /api/v1/promociones/cupones/listar` lista; **no hay** `PUT`/`DELETE` de cupón, ni historial de redenciones (`dbo.CuponesUsados`), ni contadores de usos, ni límite por cédula, ni compra mínima. | `POST /api/v1/promociones/cupones`, `GET /api/v1/promociones/cupones/listar` |
 | **Promociones: tipos de descuento** | `PromocionCrear` solo admite `discount` (fracción 0..1) + `category_id` + fechas. **No** hay monto fijo en CRC, ni 2x1, ni envío gratis, ni alcance por SKU, ni reglas de acumulación/VIP/exclusión TCG. | `POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar` |
 | **Cupos de campaña y zonas VIP** | No hay endpoints de redemption counters por cupón, ni de cupones VIP / Ludikard Club, ni de zonas de envío, ni del contador de «cupos» de las tarjetas KPI del admin de promociones. | — |
@@ -606,8 +607,8 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | «MOOV-CR-899182» (guía) / «Firma receptor OK» | — | **sin endpoint**: ni courier ni guía son campos de la API |
 | «Subtotal ₡49,823» | `GET /api/v1/pedidos/{pedido_id}` | `subtotal` |
 | «Tarifa Envío (GAM Express) ₡2,500» | idem | `shipping_cost` |
-| Tarifa por provincia/ciudad (para el select de envío del despacho) | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `cost`, `is_active` |
-| Costo de envío a un destino | `GET /api/v1/envios/costo?provincia=&ciudad=` (cualquier autenticado) | `CostoEnvioRespuesta`: `provincia`, `ciudad`, `costo` — destino sin zona ⇒ **409** `50023 [ENVIO_SIN_ZONA]` |
+| Cobertura por provincia/ciudad (para el select de envío del despacho) | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `is_active` (desde V11 la zona **no** trae tarifa) |
+| Costo de envío a un destino | `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=` (cualquier autenticado) | `CostoEnvioRespuesta`: `provincia`, `ciudad`, `subtotal`, `costo` — destino sin cobertura ⇒ **409** `50023 [ENVIO_SIN_ZONA]` |
 | «Impuestos incluidos en el precio (sin IVA por separado) —» | — | **sin endpoint y sin campo**: la BD no tiene IVA (política de precios, §3) |
 | «Total Orden ₡52,323» | idem | `total_price` |
 | «1x ₡38,000» / «1x ₡20,800» | idem | `details[].price` (precio histórico congelado por línea) |
@@ -1623,8 +1624,8 @@ implementó; su card quedó oculta.
   y `DELETE /api/v1/carrito/cupon` para quitarlo. **No** se usa
   `GET /api/v1/promociones/cupones/listar`: el descuento lo calcula el backend.
 - Resumen: `subtotal`, `discount_amount`, `shipping_cost` y `total` **siempre**
-  del backend; el cliente no recalcula ni suma nada. Con el carrito vacío la API
-  devuelve `total` = costo de envío, así que la pantalla muestra ₡0.
+  del backend; el cliente no recalcula ni suma nada. El envío es la regla de la
+  BD (8 % del subtotal, redondeado al colón) y con el carrito vacío vale ₡0.
 - Cross-sell: `GET /api/v1/productos/destacados` + `POST /api/v1/carrito/items`.
 - «Proceder al checkout»: lleva a `checkout.html`. Estados de carga / vacío /
   error; el vacío ofrece un enlace al catálogo.
@@ -1651,9 +1652,9 @@ implementó; su card quedó oculta.
 |---|---|---|
 | 2 direcciones: «Casa - San José, San Pedro (Predeterminada)» (`Condominio Los Sauces, Casa 14B`), «Oficina - Heredia, San Francisco» (`Torre Empresarial Sigma, Piso 4, Oficina 402`) | `GET /api/v1/direcciones` | `DireccionRespuesta`: `id`, `user_id`, `province`, `city`, `zip_code`, `line_1`, `line_2`, `latitude`, `longitude`, `created_at`, `updated_at` — **«predeterminada» no es un campo**: hay que deducirla (p. ej. la primera) |
 | «Postal: 11501», «San José, Montes de Oca, San Pedro» | idem | `zip_code`, `province`, `city`, `line_1` |
-| «Cobertura GAM Inmediata (Correos de CR)», «24 a 48 hrs» | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `cost`, `is_active` — **el tiempo de entrega («24 a 48 hrs») no existe** |
+| «Cobertura GAM Inmediata (Correos de CR)», «24 a 48 hrs» | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `is_active` — **el tiempo de entrega («24 a 48 hrs») no existe** |
 | 3 artículos (`Ark Nova: Edición Fauna` `Stock: 8 disp.` `₡45 900`; `Isla de Monstruos` `Stock: 4 disp.` `₡20 800`; `Duelo de Tabernas` `¡Solo 1 unidad!` `₡18 500`) | `GET /api/v1/carrito` + `GET /api/v1/productos/{product_id}` | `items[].product_name`, `items[].quantity`, `items[].current_price`; `stock_total` |
-| «Subtotal Artículos (3) ₡85 200», «Descuentos Aplicados −₡11 640», «Envío GAM (Correos de CR) ₡0 (Gratis)», «Total Final a Pagar ₡78 760» | `GET /api/v1/carrito` | `subtotal`, `discount_amount`, `shipping_cost`, `total` — la tarifa de la zona sale de `GET /api/v1/envios/costo?provincia=&ciudad=` → `costo` |
+| «Subtotal Artículos (3) ₡85 200», «Descuentos Aplicados −₡11 640», «Envío GAM (Correos de CR) ₡0 (Gratis)», «Total Final a Pagar ₡78 760» | `GET /api/v1/carrito` | `subtotal`, `discount_amount`, `shipping_cost`, `total` — los montos y el envío (8 % del subtotal) los calcula la BD |
 | «IVA Incluido (13% DGT-CR) ₡9 060» | — | **sin endpoint y sin campo** (política de la BD: sin IVA) |
 | «Visa •••• 4242», «Número Simulado Enmascarado •••• •••• •••• 4242», «Referencia de Sandbox #TX-SIM-89301-CR», «AUTH_TOKEN: OK», «MOCK_GATEWAY_V2» | — | **sin endpoint**: no hay pasarela ni tarjetas. `POST /api/v1/pedidos/confirmar` solo recibe `method` y `reference` |
 | Stepper: Paso 1 «Guardado», Paso 2 «Aprobado», Paso 3 «Activo» (`sp_ConfirmarPedido`) | idem | `method`, `reference`, `status` del `PedidoPago` (`id`, `method`, `amount`, `reference`, `status`, `created_at`) |
@@ -1667,7 +1668,7 @@ implementó; su card quedó oculta.
 | Control | Endpoint | Body esperado |
 |---|---|---|
 | `#toggle-address-selector` («Cambiar dirección») | `GET /api/v1/direcciones` | — |
-| Select de envío (provincia/ciudad) | `GET /api/v1/envios/zonas` + `GET /api/v1/envios/costo?provincia=&ciudad=` | — (cualquier autenticado; sin zona ⇒ **409** `50023 [ENVIO_SIN_ZONA]`) |
+| Select de envío (provincia/ciudad) | `GET /api/v1/envios/zonas` + `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=` | — (cualquier autenticado; sin cobertura ⇒ **409** `50023 [ENVIO_SIN_ZONA]`) |
 | Radios `name="delivery_address"` (2) | `POST /api/v1/pedidos/confirmar` | `{ "address_id": <id del radio>, "method": <valor del enum>, "reference": <string>, "coupon_code": <string\|null> }` |
 | «+ Agregar nueva dirección de entrega» | `POST /api/v1/direcciones` | `{ "province": …, "city": …, "zip_code": …, "line_1": …, "line_2": …, "latitude": …, "longitude": … }` — **`latitude` y `longitude` son obligatorios y la UI no los captura** |
 | `#btn-primary-checkout` («Confirmar Pedido y Procesar Transacción») | `POST /api/v1/pedidos/confirmar` | idem cuerpo de arriba; **201** `PedidoDetalle` |
@@ -1684,8 +1685,9 @@ implementó; su card quedó oculta.
    ni mapea el método de pago al enum.
 3. `POST /api/v1/direcciones` exige `latitude*` y `longitude*`: la UI **no captura coordenadas**.
 4. **Pasarela de pago**: `MOCK_GATEWAY_V2`, `AUTH_TOKEN: OK`, tarjeta `4242`, referencia de sandbox → sin endpoint.
-5. **Tiempo estimado de entrega** («24 a 48 hrs») → sin endpoint; las **zonas y su tarifa** sí están
-   cubiertas desde V8 (`GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`).
+5. **Tiempo estimado de entrega** («24 a 48 hrs») → sin endpoint; la **cobertura** y la
+   **regla de envío** sí están cubiertas desde V8/V11 (`GET /api/v1/envios/zonas`,
+   `GET /api/v1/envios/costo`, `GET /api/v1/envios/regla`).
 6. **La aritmética no cuadra**: `85 200 − 11 640 + 9 060 = 82 620 ≠ 78 760`.
 7. **Conflictos de stock entre pantallas**: «Stock: 4 disp.» (checkout) vs «En Stock: 14 unidades» (detalle) vs «STOCK: 8 UNID.» (cross-sell); «¡Solo 1 unidad!» vs «¡Solo 2 disponibles!».
 8. **Formato de id de pedido incompatible**: el modal muestra `#LK-2024-9102` y mis-pedidos `#LDK-2024-XXXX`, pero el API devuelve un `id` numérico.
@@ -1700,12 +1702,14 @@ implementó; su card quedó oculta.
   cliente). Las líneas se completan con `GET /api/v1/productos/{product_id}`
   (imagen y stock); si fallan, marcador de imagen. Con el carrito vacío se
   pinta el estado vacío «Tu carrito está vacío» (con enlace al carrito) y el
-  total se muestra como ₡0 (la API devuelve solo el costo de envío).
+  envío y el total se muestran en ₡0 (la regla de envío da 0 sobre subtotal 0).
 - Direcciones: `GET /api/v1/direcciones`. **«Predeterminada» = la primera** de la
   lista (el contrato no tiene ese campo). Alta en línea con
   `POST /api/v1/direcciones` (`province`, `city`, `zip_code`, `line_1`,
   `line_2`, `latitude`, `longitude`); estado vacío «sin direcciones».
-- Costo de envío: `GET /api/v1/envios/costo?provincia=&ciudad=`. Un **409**
+- Costo de envío: `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=`
+  (el subtotal es el del carrito). La tarifa la aplica la BD (8 % del subtotal,
+  redondeada al colón); el frontend no replica la fórmula. Un **409**
   (`ENVIO_SIN_ZONA`) se muestra en un aviso y **bloquea** la confirmación del
   pedido.
 - Pago **simulado**: la sección se rotula «Pago simulado» y el radio de método
@@ -1914,7 +1918,7 @@ seguimiento del envío (no hay courier ni número de guía).
 | A2 | Productos | buena | conectada (3a) | `GET/POST /api/v1/productos…`, `PUT /api/v1/productos/{id}`, `PUT /api/v1/productos/{id}/estado`, `POST/DELETE /api/v1/productos/{id}/categorias/{categoria_id}`, `POST /api/v1/productos/{id}/imagenes`, `GET /api/v1/inventario/stock` | SKU, ficha lúdica, precio neto/IVA, flag de alerta y exportación |
 | A3 | Marcas | media | conectada (3a) | `GET/POST /api/v1/marcas`, `PUT /api/v1/marcas/{id}`, `PUT /api/v1/marcas/{id}/estado` | País/sede, contacto B2B, títulos por marca, exportación y auditoría |
 | A4 | Categorías | baja | conectada (3a) | `GET/POST /api/v1/categorias`, `PUT /api/v1/categorias/{id}`, `PUT /api/v1/categorias/{id}/estado` | Código, slug, tipo, jerarquía, descripción, flags de storefront y `DELETE` |
-| A5 | Pedidos | alta | conectada (3b) | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf`, `PUT /api/v1/envios/{id}/estado`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `GET /api/v1/auditoria` | Alta manual/B2B, courier y número de guía, KPIs de despacho |
+| A5 | Pedidos | alta | conectada (3b) | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf`, `PUT /api/v1/envios/{id}/estado`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/envios/regla`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `GET /api/v1/auditoria` | Alta manual/B2B, courier y número de guía, KPIs de despacho |
 | A6 | Promociones y cupones | media | conectada (3b) | `GET/POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar`, `GET/POST /api/v1/promociones/cupones…` | Editar/desactivar cupón, redenciones, cupos, tipos de descuento y auditoría |
 | A7 | Inventario | media-alta | conectada (3a) | `GET /api/v1/inventario/stock`, `/stock/{producto_id}`, `/bodegas`, `/bajo-minimo`, `GET/POST /api/v1/inventario/movimientos` | SKU, reservado, ubicación, valuación FIFO, capacidad y exportación |
 | A8 | Reseñas | media (API) / **nula (UI)** | conectada (3b) | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar`, `GET /api/v1/resenas/producto/{id}` | Compra verificada, motivo de rechazo, spoiler, estado «pendiente», estadísticas y bloqueo de IP |
@@ -1952,7 +1956,7 @@ seguimiento del envío (no hay courier ni número de guía).
 5. ~~**Identificadores**~~ ✅ **resuelto**: el frontend usa `product_id`/`id` numéricos y
    `Ludikard.format.codigo` para mostrar los códigos; ya no quedan `data-sku` ni
    `#LDK-2024-XXXX` quemados en el área de admin.
-6. **Envíos**: zonas, tarifa y estado ya tienen endpoint; faltan **courier y número de guía**
+6. **Envíos**: zonas (cobertura), regla de envío y estado ya tienen endpoint; faltan **courier y número de guía**
    (ni el modelo ni la BD los tienen).
 7. **Pagos**: no hay pasarela. El checkout rotula la sección «Pago simulado» y
    genera una referencia `SIM-<fecha>-<aleatorio>`.

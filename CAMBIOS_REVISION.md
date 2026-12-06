@@ -70,3 +70,51 @@ La marca del cliente se representa únicamente con texto. Se eliminó la imagen 
 ### Pendiente
 
 Ninguno de la tarea 3.
+
+## Tarea 4 · Footer de políticas, términos y regla única de envío
+
+### Qué cambió
+
+**Base de datos (`V11__regla_envio_porcentaje.sql`)**
+
+- Se creó `dbo.shipping_rule` (una sola fila: `envio_subtotal`, `rate = 0.0800`, `base = subtotal`, `rounding = entero`) y la función `dbo.fn_envio_costo(@subtotal)`, que es la **autoridad única** del cálculo: `ROUND(subtotal × tasa, 0)` convertido a `BIGINT` (colones enteros; cuando el resultado queda en .5, el redondeo es hacia arriba, comportamiento de `ROUND` en SQL Server).
+- `sp_carrito_obtener`, `sp_pedidos_confirmar` y `sp_envios_calcular_costo` se redefinen para usar esa función. `sp_envios_calcular_costo` ahora recibe `@subtotal` y valida la cobertura del destino; la zona ya no define precio.
+- Se eliminó la columna `shipping_zones.cost` (y su `CHECK`): la tabla queda solo como cobertura geográfica y **no existe una segunda fuente de tarifa**.
+- Se corrigieron **los 32 pedidos sembrados** de V2 (`shipping_cost`, `total_price`), y en cascada la copia de `dbo.shipping` y el importe de `dbo.payment`. Los estados de pedido, pago y envío no se tocaron.
+- Nuevos procedimientos para el rol limitado: `sp_envios_regla_obtener` (tasa, base, redondeo y ejemplos calculados por la misma función) y `sp_envios_auditar_regla` (conteos de inconsistencias). Todos con `GRANT EXECUTE` a `LudikardAppRole`.
+
+**Backend**
+
+- `GET /api/v1/envios/regla` (nuevo, **público**): devuelve `tasa`, `base`, `redondeo` y `ejemplos[]` calculados por la BD.
+- `GET /api/v1/envios/costo` ahora recibe `subtotal` y devuelve `subtotal` + `costo`; sigue respondiendo **409 `ENVIO_SIN_ZONA`** cuando el destino no tiene cobertura.
+- `GET /api/v1/envios/zonas` ya **no** devuelve `cost` (`ZonaEnvioRespuesta` actualizado).
+- El backend no replica la fórmula: solo consulta el resultado de la BD.
+
+**Frontend**
+
+- Se eliminaron de las 7 pantallas del cliente «Garantía de Componentes», «Preguntas Frecuentes» y «Canales de Soporte» (21 enlaces).
+- «Tiempos y Tarifas de Envío» y «Términos del Servicio» quedan como enlaces reales (`href="#politicas-envio"` / `#terminos-servicio`) que abren un modal real servido por el nuevo script compartido `frontend/shared/js/politicas-cliente.js` (cargado en las 7 páginas).
+- El modal de términos redacta los términos del proyecto (uso del sitio, cuentas, precios en colones con IVA incluido, pedidos y pagos, cancelaciones, preventas, privacidad y modificaciones).
+- El modal de tarifas muestra la tasa que llega de `GET /envios/regla` (nunca un `8` escrito a mano), los ejemplos numéricos calculados por la BD y los plazos de entrega. Todo texto de la API entra con `textContent`.
+- Carrito y checkout muestran el envío que devuelve la API; el checkout ahora manda el `subtotal` del carrito a `/envios/costo` y vuelve a consultarlo cuando el carrito termina de cargar (antes se consultaba en paralelo y podía quedar en ₡0).
+- «Expansiones Oficiales» y «Preventas y Reservas» (que también eran `href="#"`) apuntan a `catalogo.html`, que es donde la API muestra expansiones y preventas: no quedan enlaces muertos en el pie.
+
+### Decisiones
+
+- **La regla vive en la BD y en un solo lugar**: `dbo.fn_envio_costo`. El frontend y el backend la consumen; ninguno la reimplementa. Por eso se borró `shipping_zones.cost` en vez de dejarla como tarifa «legacy».
+- **La base del envío es el subtotal bruto** (antes de descuentos): el cupón reduce lo que se paga, no la base del envío. La regla queda documentada en `CAMBIOS_REVISION.md`, en el modal y en `frontend/MAPEO.md`.
+- **La zona sigue validando cobertura**: un destino sin zona sigue bloqueando el checkout con 409 `ENVIO_SIN_ZONA`; la tarifa ya no depende de la zona.
+- **`GET /envios/regla` es público** porque el footer (y por tanto el modal de tarifas) aparece también en login, catálogo y detalle de producto, sin sesión.
+- **No se editaron V1…V10**: la corrección va en una migración nueva, como exige Flyway.
+
+### Verificación
+
+- `docker compose up -d --build`: Flyway aplicó **11 migraciones** (V1…V11) sin errores; la migración V11 es idempotente y su guard aborta si algún pedido, envío o pago queda fuera de la regla.
+- Auditoría en la BD: 32 pedidos, 0 inconsistencias de envío, 0 de total, 0 de copia de envío, 0 de pagos; regla configurada = 1.
+- `python -m pytest -q -W error`: **240 passed**, 0 warnings (231 previos + 9 nuevos).
+- API viva: `/envios/regla` → tasa 0.08 con ejemplos 12 347→988, 39 000→3 120, 58 000→4 640; `/envios/costo?subtotal=39000` → 3 120; carrito vacío → envío 0 y total 0.
+- Navegador real (Edge headless + CDP) en `catalogo.html` y `login.html`: el footer no muestra los tres enlaces eliminados, el modal de tarifas muestra el 8 % y los ejemplos de la API, el modal de términos muestra los ocho apartados y la consola solo reporta el 404 del favicon.
+
+### Pendiente
+
+Ninguno de la tarea 4.

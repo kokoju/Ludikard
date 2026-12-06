@@ -95,9 +95,9 @@ Flyway desde `database/sql/migrations/` (`V1…V10`). El estado vigente es:
 
 | Dato | Valor |
 |---|---|
-| OpenAPI | **84 paths / 105 operaciones** |
+| OpenAPI | **85 paths / 106 operaciones** |
 | Llamadas a la base | **101** procedimientos distintos (91 literales + los 10 de reportes) |
-| Objetos en la base | 117 procedimientos, 7 vistas, 4 triggers, 30 tablas de aplicación |
+| Objetos en la base | 119 procedimientos, 1 función escalar, 7 vistas, 4 triggers, 31 tablas de aplicación |
 | Pruebas | `backend/tests/` — **229 pruebas** contra la base real |
 
 El detalle procedimiento por procedimiento (firma, columnas, códigos de error

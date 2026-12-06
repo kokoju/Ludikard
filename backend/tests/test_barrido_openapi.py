@@ -402,7 +402,11 @@ QUERY: dict[str, dict[str, Any]] = {
     "/api/v1/reportes/r9/comparacion-temporal": {"anio": 2026},
     "/api/v1/reportes/{codigo}/csv": {"codigo": "r1"},
     "/api/v1/reportes/{codigo}/excel": {"codigo": "r1"},
-    "/api/v1/envios/costo": {"provincia": "San José"},
+    "/api/v1/envios/costo": {
+        "provincia": "San José",
+        "ciudad": "Escazú",
+        "subtotal": 39000,
+    },
 }
 
 # Cuerpos que no son objetos sino escalares planos.

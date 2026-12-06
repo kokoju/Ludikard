@@ -13,7 +13,8 @@ window.Ludikard = {
   paginacion,     // offset/limit con la técnica limit+1 (paginacion.js)
   ui,             // carga/vacío/error, toasts, errores de validación (ui.js)
   headerCliente,  // cabecera de las pantallas de cliente (header-cliente.js)
-  headerAdmin     // cabecera de las pantallas de admin (header-admin.js)
+  headerAdmin,    // cabecera de las pantallas de admin (header-admin.js)
+  politicasCliente // modal de políticas y ayuda del cliente (politicas-cliente.js)
 };
 ```
 
@@ -36,6 +37,7 @@ así que los scripts se referencian con rutas absolutas desde esa raíz
   <script src="/shared/js/paginacion.js" defer></script>
   <script src="/shared/js/ui.js" defer></script>
   <script src="/shared/js/header-cliente.js" defer></script>
+  <script src="/shared/js/politicas-cliente.js" defer></script>
 
   <!-- JS propio de la pantalla (defer) -->
   <script src="../js/catalogo.js" defer></script>
