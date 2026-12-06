@@ -187,14 +187,12 @@
       .then(function (marcas) {
         var lista = Array.isArray(marcas) ? marcas : [];
         listaMarcas.innerHTML = '';
-        lista.forEach(function (marca) {
+        [{id: "", name: "Todas"}].concat(lista).forEach(function (marca) {
           var clon = plantillaMarca.content.cloneNode(true);
           var etiqueta = clon.querySelector('label');
           var input = clon.querySelector('input');
           input.setAttribute('data-marca-id', marca.id);
-          if (estado.filtros.marca_id && Number(estado.filtros.marca_id) === Number(marca.id)) {
-            input.checked = true;
-          }
+          input.checked = String(marca.id) === estado.filtros.marca_id;
           texto(clon.querySelector('[data-marca-nombre]'), marca.name);
           etiqueta.setAttribute('title', marca.name);
           listaMarcas.appendChild(clon);
@@ -381,10 +379,7 @@
           inputPrecioMax.value = '';
         }
         if (etiqueta.clave === 'marca_id') {
-          var entrada = document.querySelector('#marcas-lista input[data-marca-id="' + etiqueta.valor + '"]');
-          if (entrada) {
-            entrada.checked = false;
-          }
+          listaMarcas.querySelector('[data-marca-id=""]').checked = true;
         }
         marcarChipActivo();
         recargar();
@@ -499,6 +494,14 @@
   }
 
   function recargar() {
+    var url = new URL(window.location.href);
+    url.searchParams.delete('marca_id');
+    if (estado.filtros.marca_id) {
+      url.searchParams.set('marca', estado.filtros.marca_id);
+    } else {
+      url.searchParams.delete('marca');
+    }
+    window.history.replaceState(null, '', url);
     paginacion.reiniciar();
     estado.paginaMaximaConocida = 1;
     cargarProductos();
@@ -711,7 +714,7 @@
       if (!input) {
         return;
       }
-      estado.filtros.marca_id = input.checked ? input.getAttribute('data-marca-id') : '';
+      estado.filtros.marca_id = input.getAttribute('data-marca-id');
       recargar();
     });
   }
@@ -763,7 +766,7 @@
         selectOrden.value = 'nombre_asc';
       }
       listaMarcas.querySelectorAll('input[data-marca-id]').forEach(function (input) {
-        input.checked = false;
+        input.checked = input.getAttribute('data-marca-id') === '';
       });
       marcarChipActivo();
       recargar();
@@ -825,7 +828,7 @@
     var parametros = new URLSearchParams(window.location.search);
     var busqueda = parametros.get('busqueda');
     var categoria = parametros.get('categoria_id');
-    var marca = parametros.get('marca_id');
+    var marca = parametros.get('marca') || parametros.get('marca_id');
     var orden = parametros.get('orden');
 
     if (busqueda) {
@@ -837,7 +840,7 @@
     if (categoria) {
       estado.filtros.categoria_id = categoria;
     }
-    if (marca) {
+    if (/^[1-9]\d{0,14}$/.test(marca || '')) {
       estado.filtros.marca_id = marca;
     }
     if (orden && ['nombre_asc', 'nombre_desc', 'precio_asc', 'precio_desc'].indexOf(orden) !== -1) {
