@@ -234,7 +234,7 @@
       offset: paginacion.query().offset,
       limit: paginacion.query().limit
     };
-    return L.api.request('GET', '/pedidos', {query: query}).then(function (pedidos) {
+    return L.api.request('GET', '/pedidos', {query: query, timeoutMs: 12000}).then(function (pedidos) {
       var lista = Array.isArray(pedidos) ? pedidos : [];
       var visibles = paginacion.aplicar(lista);
       estado.pedidos = visibles;
@@ -491,6 +491,7 @@
       motivoCancelacion.value = '';
     }
     mostrar(modalCancelacion);
+    motivoCancelacion.focus();
   }
 
   function confirmarCancelacion() {
@@ -506,11 +507,14 @@
     if (btnConfirmarCancelacion) {
       btnConfirmarCancelacion.disabled = true;
     }
-    L.api.request('PUT', '/pedidos/' + encodeURIComponent(estado.pedidoAbierto.id) + '/cancelar', {body: cuerpo})
+    L.api.request('PUT', '/pedidos/' + encodeURIComponent(estado.pedidoAbierto.id) + '/cancelar', {body: cuerpo, timeoutMs: 12000})
       .then(function (pedido) {
         ocultar(modalCancelacion);
         ui.exito('Pedido cancelado.');
         pintarDetalle(pedido);
+        if (estado.filtros.estado && estado.filtros.estado !== pedido.status) {
+          seleccionarEstado(pedido.status);
+        }
         return cargarPedidos();
       })
       .catch(function (error) {
@@ -522,7 +526,11 @@
           ui.pintarErroresValidacion(error, {'body.motivo': '#motivo-cancelacion'});
           ui.fallo(mensajeError(error, 'El motivo no es válido.'));
         } else {
-          ui.fallo(mensajeError(error, 'No se pudo cancelar el pedido.'));
+          var detalle = error && error.code === 'tiempo_agotado'
+            ? 'La API tardó demasiado. Revisa el estado del pedido antes de volver a intentar.'
+            : mensajeError(error, 'No se pudo cancelar el pedido.');
+          texto(cancelacionError, detalle);
+          ui.fallo(detalle);
         }
       })
       .finally(function () {
@@ -713,16 +721,23 @@
     cargarPedidos();
   }
 
+  function seleccionarEstado(nuevoEstado) {
+    document.querySelectorAll('[data-filter-estado]').forEach(function (boton) {
+      var activo = boton.getAttribute('data-filter-estado') === nuevoEstado;
+      ['bg-primary', 'text-on-primary', 'shadow-sm'].forEach(function (clase) {
+        boton.classList.toggle(clase, activo);
+      });
+      ['bg-surface-container', 'text-on-surface-variant'].forEach(function (clase) {
+        boton.classList.toggle(clase, !activo);
+      });
+    });
+    estado.filtros.estado = nuevoEstado;
+    paginacion.reiniciar();
+  }
+
   document.querySelectorAll('[data-filter-estado]').forEach(function (boton) {
     boton.addEventListener('click', function () {
-      document.querySelectorAll('[data-filter-estado]').forEach(function (otro) {
-        otro.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
-        otro.classList.add('bg-surface-container', 'text-on-surface-variant');
-      });
-      boton.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
-      boton.classList.remove('bg-surface-container', 'text-on-surface-variant');
-      estado.filtros.estado = boton.getAttribute('data-filter-estado') || '';
-      paginacion.reiniciar();
+      seleccionarEstado(boton.getAttribute('data-filter-estado') || '');
       cargarPedidos();
     });
   });

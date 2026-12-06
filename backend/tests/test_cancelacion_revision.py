@@ -55,3 +55,14 @@ def test_cancelacion_rechaza_pedidos_en_estado_terminal_o_enviados(
     pedido = resultado.json()[0]
     respuesta = http.put(f"{API}/pedidos/{pedido['id']}/cancelar", headers=headers, json={})
     assert respuesta.status_code == 409, respuesta.text
+
+
+def test_cancelar_otro_pedido_pendiente_aparece_en_el_historial(http: TestClient, token_cliente: str) -> None:
+    headers = cabecera(token_cliente)
+    pedido = http.get(f"{API}/pedidos/17", headers=headers).json()
+    assert pedido["status"] == "pending"
+    respuesta = http.put(f"{API}/pedidos/17/cancelar", headers=headers, json={})
+    assert respuesta.status_code == 200, respuesta.text
+    assert respuesta.json()["status"] == "cancelled"
+    historial = http.get(f"{API}/pedidos", headers=headers, params={"estado": "cancelled"})
+    assert any(fila["id"] == 17 for fila in historial.json())

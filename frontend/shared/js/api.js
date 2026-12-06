@@ -295,22 +295,30 @@
     }
 
     var respuesta;
+    var datos;
+    var signal = ajustes.timeoutMs ? AbortSignal.timeout(ajustes.timeoutMs) : undefined;
     try {
       respuesta = await fetch(url, {
         method: String(metodo || 'GET').toUpperCase(),
         headers: cabeceras,
         body: cuerpo,
-        mode: 'cors'
+        mode: 'cors',
+        signal: signal
       });
+      datos = await leerCuerpo(respuesta);
+      if (signal) {
+        signal.throwIfAborted();
+      }
     } catch (error) {
+      if (signal && signal.aborted) {
+        throw new ApiError('La API tardó demasiado en responder.', {status: 0, code: 'tiempo_agotado'});
+      }
       throw new ApiError(MENSAJES_POR_ESTADO[0], {
         status: 0,
         code: 'error_red',
         detalle: {mensaje: String(error && error.message ? error.message : error)}
       });
     }
-
-    var datos = await leerCuerpo(respuesta);
 
     if (!respuesta.ok) {
       // 401: solo se cierra la sesión si la petición **era** autenticada

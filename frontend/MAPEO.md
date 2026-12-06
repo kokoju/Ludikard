@@ -1753,7 +1753,9 @@ tiempo estimado de entrega (no hay campo).
 ## C6. Mis pedidos
 
 Al cancelar, la API devuelve el estado `cancelled` y la pantalla actualiza
-el detalle y el listado. Un 409 muestra el motivo junto al campo de cancelación.
+el detalle y el listado. Si el filtro excluye el pedido, se selecciona Cancelados.
+La solicitud de cancelación tiene un límite de 12 segundos. Un 409 muestra el
+motivo junto al campo de cancelación.
 
 **Archivos:** `frontend/client/html/mis-pedidos.html` · `frontend/client/js/mis-pedidos.js`
 **Rol:** cliente
