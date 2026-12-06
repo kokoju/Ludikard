@@ -80,6 +80,31 @@
     texto(elemento(IDS.usuarioNombreMenu), nombre);
     texto(elemento(IDS.usuarioRol), rol);
     texto(elemento(IDS.usuarioRolMenu), rol);
+    document.querySelectorAll('header [data-avatar-cliente]').forEach(function (avatar) {
+      if (avatar.dataset.avatarCliente === 'sesion') {
+        avatar.hidden = !usuario;
+      }
+      if (!avatar.hidden) {
+        Raiz.avatarCliente.pintar(avatar, usuario && usuario.avatar_url, usuario ? nombre : '');
+      }
+    });
+  }
+
+  function sincronizarAvatar() {
+    var sesionInicial = Raiz.auth.getSesion();
+    if (!sesionInicial || !Raiz.auth.esCliente()) {
+      return;
+    }
+    var avatarInicial = sesionInicial.usuario.avatar_url;
+    Raiz.api.request('GET', '/usuarios/perfil', {timeoutMs: 8000}).then(function (perfil) {
+      var ahora = Raiz.auth.getSesion();
+      if (ahora && ahora.token === sesionInicial.token &&
+          ahora.usuario.avatar_url === avatarInicial && perfil.avatar_url !== avatarInicial) {
+        Raiz.auth.actualizarUsuario({avatar_url: perfil.avatar_url});
+      }
+    }).catch(function () {
+      // El avatar que ya estaba en la sesión sigue disponible si falla el refresco.
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -119,6 +144,7 @@
 
   function iniciar() {
     pintarUsuario();
+    sincronizarAvatar();
 
     var cerrar = elemento(IDS.cerrarSesion);
     if (cerrar && !cerrar.__ludikardHeader) {
@@ -139,6 +165,17 @@
     cargarCarrito: cargarCarrito,
     refrescarCarrito: cargarCarrito
   };
+
+  window.addEventListener('ludikard:usuario', pintarUsuario);
+  window.addEventListener('storage', function (evento) {
+    if (evento.key === Raiz.config.STORAGE_KEY || evento.key === null) pintarUsuario();
+  });
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted) {
+      pintarUsuario();
+      sincronizarAvatar();
+    }
+  });
 
   // Los scripts se cargan con `defer`: el DOM ya está listo aquí.
   iniciar();

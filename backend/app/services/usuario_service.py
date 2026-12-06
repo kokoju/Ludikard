@@ -135,6 +135,10 @@ class UsuarioService:
         with translating_sql_errors():
             return self.repo.obtener_por_id(connection, usuario_id)
 
+    def listar_avatares(self, connection: pyodbc.Connection, usuario_id: int) -> list[dict[str, Any]]:
+        with translating_sql_errors():
+            return self.repo.listar_avatares(connection, usuario_id)
+
     def obtener_perfil(self, connection: pyodbc.Connection, usuario_id: int) -> dict[str, Any]:
         """Obtiene el perfil del usuario autenticado."""
         usuario = self.obtener_por_id(connection, usuario_id)

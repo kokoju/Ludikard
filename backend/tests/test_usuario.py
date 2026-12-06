@@ -298,3 +298,27 @@ def test_avatar_por_url_se_puede_reemplazar(
         assert respuesta.json()["avatar_url"] == url
         assert http.get(ruta, headers=headers).json()["avatar_url"] == url
     assert consultadas == urls
+
+
+def test_login_perfil_e_historial_reflejan_el_avatar_activo(
+    http: TestClient, token_cliente: str, token_admin: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tests.conftest import CLIENTE_EMAIL, CLIENTE_PASSWORD
+
+    monkeypatch.setattr("app.services.usuario_service.tamano_avatar", lambda _: 0)
+    perfil = f"{API}/usuarios/perfil"
+    headers = cabecera(token_cliente)
+    anterior = "https://images.example/primero.jpg"
+    actual = "https://images.example/actual.png"
+    for url in (anterior, actual):
+        assert http.put(perfil, headers=headers, json={"avatar_url": url}).status_code == 200
+
+    assert http.get(perfil, headers=headers).json()["avatar_url"] == actual
+    login = http.post(f"{API}/usuarios/login", json={"email": CLIENTE_EMAIL, "password": CLIENTE_PASSWORD})
+    assert login.json()["usuario"]["avatar_url"] == actual
+
+    historial = http.get(perfil + "/avatares", headers=headers).json()
+    assert [(a["avatar_url"], a["is_active"]) for a in historial] == [(actual, True), (anterior, False)]
+    de_admin = http.get(perfil + "/avatares", headers=cabecera(token_admin)).json()
+    assert all(a["avatar_url"] not in (anterior, actual) for a in de_admin)
+    assert http.get(perfil + "/avatares").status_code == 401

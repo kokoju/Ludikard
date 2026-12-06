@@ -1764,7 +1764,8 @@ tiempo estimado de entrega (no hay campo).
 
 Mi lista de espera usa `GET /preventas/mias?solo_en_espera=true` y quita una
 suscripción propia con `DELETE /preventas/{id}`. SQL omite los juegos lanzados
-y las suscripciones canceladas.
+y las suscripciones canceladas. Mis avatares usa `GET /usuarios/perfil/avatares`
+y distingue el avatar activo del historial.
 
 Al cancelar, la API devuelve el estado `cancelled` y la pantalla actualiza
 el detalle y el listado. Si el filtro excluye el pedido, se selecciona Cancelados.
@@ -1863,6 +1864,9 @@ seguimiento del envío (no hay courier ni número de guía).
 ---
 
 ## C7. Mi perfil
+
+La cabecera usa `avatar_url` de la ficha autenticada. El campo de avatar
+muestra una vista previa independiente antes de guardar.
 
 Mis reseñas usa `GET /resenas/mias` con `offset` y `limit`, orden por actividad
 reciente y solo filas activas propias. Incluye imagen y ficha del producto.

@@ -254,3 +254,17 @@ Ninguno de la tarea 4.
 - V20 filtra desde SQL los productos sin lanzar y las suscripciones vigentes. Se usa `GET /preventas/mias?solo_en_espera=true` para esperar y conservar el contrato anterior del listado sin el filtro.
 - Quitar mueve la suscripción propia a `cancelado`. El procedimiento valida el dueño bajo bloqueo y una nueva suscripción reactiva la misma fila. La notificación de administración respeta la cancelación.
 - Mis pedidos muestra los datos del juego y confirma la acción dentro de la tarjeta. Tras quitarlo se refresca la sección. Detalle y catálogo consultan el mismo filtro de espera para permitir suscribirse de nuevo.
+
+
+## Tarea 24 · Avatar del cliente
+
+- Edge comprobó que la API y la sesión guardaban la URL mientras la cabecera seguía sirviendo una imagen fija. Mis pedidos mostraba iniciales sin consultar el avatar.
+- El renderizador compartido muestra `avatar_url` de la ficha autenticada y conserva iniciales o el icono cuando la imagen falla. La cabecera escucha los cambios de sesión y del almacenamiento entre pestañas. Perfil muestra una vista previa separada con estado de carga y error antes de guardar.
+- V21 agrega un historial propio de avatares usando `avatars`, `files` y `users.avatar_id`. Mis pedidos distingue Activo de Anterior. Los endpoints de login y perfil conservan la URL del avatar activo que devuelve SQL.
+
+### Cierre de la tercera ronda
+
+- Edge verificó la gestión de reseñas en el perfil, el ancla y resaltado en la ficha, la confirmación y la reinscripción en la lista de espera, la vista previa del avatar y el respaldo con iniciales. Mis pedidos se actualizó incluso en otra pestaña abierta. Una recarga con una URL de avatar desactualizada en sesión la sustituyó por el valor vigente de la API.
+- Una prueba SQL con rollback comprobó que una suscripción pendiente desaparece de la lista al cambiar el producto a `lanzado`.
+- Se revisaron las siete páginas del cliente a 1440 px y 390 px. Los flujos probados no registraron excepciones JavaScript.
+- Flyway aplicó V1 a V21 desde cero y pytest aprobó 266 pruebas con advertencias tratadas como errores. Se restauró la semilla después de las comprobaciones de navegador.

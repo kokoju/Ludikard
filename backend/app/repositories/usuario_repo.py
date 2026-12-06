@@ -63,6 +63,9 @@ class UsuarioRepository:
         )
         return resultado.filas[0] if resultado.filas else None
 
+    def listar_avatares(self, connection: pyodbc.Connection, usuario_id: int) -> list[dict[str, Any]]:
+        return call_procedure(connection, "sp_usuarios_listar_avatares", {"usuario_id": usuario_id}).filas
+
     def obtener_por_id(self, connection: pyodbc.Connection, usuario_id: int) -> dict[str, Any] | None:
         """Obtiene un usuario por id. Llama a `sp_usuarios_obtener_por_id`."""
         resultado = call_procedure(

@@ -277,6 +277,7 @@
     }
     sesion.usuario = Object.assign({}, sesion.usuario || {}, datos || {});
     guardarSesion(sesion);
+    window.dispatchEvent(new Event('ludikard:usuario'));
     return sesion.usuario;
   }
 

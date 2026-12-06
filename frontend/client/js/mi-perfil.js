@@ -38,7 +38,10 @@
   /* ------------------------------------------------------------------ */
 
   var avatarDisplay = document.getElementById('avatarDisplay');
-  var avatarIniciales = document.getElementById('avatarIniciales');
+  var contenedorPrevio = document.getElementById('avatar-vista-previa');
+  var imagenPrevia = document.getElementById('avatar-imagen-previa');
+  var estadoPrevio = document.getElementById('avatar-estado-previa');
+  var esperaPrevia;
   var perfilNombre = document.getElementById('perfil-nombre');
   var perfilRol = document.getElementById('perfil-rol');
   var perfilUltimoIngreso = document.getElementById('perfil-ultimo-ingreso');
@@ -108,16 +111,6 @@
     }
   }
 
-  function iniciales(nombre) {
-    var partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
-    if (!partes.length) {
-      return '—';
-    }
-    var primera = partes[0].charAt(0);
-    var segunda = partes.length > 1 ? partes[1].charAt(0) : '';
-    return (primera + segunda).toUpperCase();
-  }
-
   /** El backend guarda el teléfono con prefijo (+506…): se separa para mostrarlo. */
   function telefonoSinPrefijo(valor) {
     var textoTel = String(valor || '').trim();
@@ -128,33 +121,6 @@
       return textoTel.slice(3);
     }
     return textoTel;
-  }
-
-  function pintarAvatar(url, nombre) {
-    var hayUrl = Boolean(url);
-    if (avatarDisplay) {
-      if (hayUrl) {
-        avatarDisplay.setAttribute('src', url);
-        avatarDisplay.classList.remove('hidden');
-        avatarDisplay.onerror = function () {
-          ui.imagenRespaldo(this);
-          if (avatarIniciales) {
-            avatarIniciales.classList.remove('hidden');
-          }
-        };
-      } else {
-        avatarDisplay.removeAttribute('src');
-        avatarDisplay.classList.add('hidden');
-      }
-    }
-    if (avatarIniciales) {
-      texto(avatarIniciales, iniciales(nombre));
-      if (hayUrl) {
-        avatarIniciales.classList.add('hidden');
-      } else {
-        avatarIniciales.classList.remove('hidden');
-      }
-    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -189,7 +155,8 @@
       inputAvatar.value = perfil.avatar_url || '';
     }
     estado.correoOriginal = perfil.email || '';
-    pintarAvatar(perfil.avatar_url, nombre);
+    cancelarPreviaAvatar();
+    L.avatarCliente.pintar(avatarDisplay, perfil.avatar_url, nombre);
   }
 
   function cargarPerfil() {
@@ -237,9 +204,6 @@
     L.api.request('PUT', '/usuarios/perfil', {body: cuerpo}).then(function (perfil) {
       pintarPerfil(perfil);
       L.auth.actualizarUsuario(perfil);
-      if (L.headerCliente) {
-        L.headerCliente.pintarUsuario();
-      }
       if (perfil.email !== estado.correoOriginal) {
         ui.exito('Perfil actualizado. Tu correo de inicio de sesión ahora es ' + perfil.email + '.');
       } else {
@@ -267,18 +231,37 @@
     });
   }
 
+  function cancelarPreviaAvatar() {
+    window.clearTimeout(esperaPrevia);
+    contenedorPrevio.classList.add('hidden');
+    contenedorPrevio.classList.remove('flex');
+    imagenPrevia.replaceChildren();
+    texto(estadoPrevio, '');
+  }
+
   function vistaPrevia() {
-    var url = inputAvatar ? inputAvatar.value.trim() : '';
+    cancelarPreviaAvatar();
+    var url = inputAvatar.value.trim();
     if (!url) {
-      ui.fallo('Escribe la URL de la imagen para verla.');
       return;
     }
+    contenedorPrevio.classList.remove('hidden');
+    contenedorPrevio.classList.add('flex');
+    var usuario = estado.perfil || {};
+    var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ');
     if (!avatarValido(url)) {
-      ui.fallo(mensajeAvatar);
-      inputAvatar.focus();
+      L.avatarCliente.pintar(imagenPrevia, null, nombre);
+      texto(estadoPrevio, mensajeAvatar);
       return;
     }
-    pintarAvatar(url, estado.perfil ? [estado.perfil.first_name, estado.perfil.last_name].join(' ') : '');
+    L.avatarCliente.pintar(imagenPrevia, url, nombre, function (estadoImagen) {
+      var mensajes = {
+        carga: 'Cargando vista previa…',
+        lista: 'Vista previa del avatar',
+        error: 'No se pudo cargar la vista previa del avatar.'
+      };
+      texto(estadoPrevio, mensajes[estadoImagen]);
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -512,6 +495,10 @@
   }
   if (btnVistaPrevia) {
     btnVistaPrevia.addEventListener('click', vistaPrevia);
+    inputAvatar.addEventListener('input', function () {
+      cancelarPreviaAvatar();
+      esperaPrevia = window.setTimeout(vistaPrevia, 250);
+    });
   }
   if (inputEmail) {
     inputEmail.addEventListener('input', function () {

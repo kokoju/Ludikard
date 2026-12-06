@@ -79,7 +79,10 @@
   /* ------------------------------------------------------------------ */
 
   var clienteNombre = document.getElementById('cliente-nombre');
-  var clienteIniciales = document.getElementById('cliente-iniciales');
+  var clienteAvatar = document.getElementById('cliente-avatar');
+  var historialAvatares = document.getElementById('pedidos-avatares');
+  var plantillaAvatar = document.getElementById('pedidos-avatar-plantilla');
+  var consultaAvatar = 0;
   var clienteId = document.getElementById('cliente-id');
   var clienteEmail = document.getElementById('cliente-email');
 
@@ -179,16 +182,6 @@
     return METODOS_PAGO[metodo] || (metodo ? String(metodo) : '—');
   }
 
-  function iniciales(nombre) {
-    var partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
-    if (!partes.length) {
-      return '—';
-    }
-    var primera = partes[0].charAt(0);
-    var segunda = partes.length > 1 ? partes[1].charAt(0) : '';
-    return (primera + segunda).toUpperCase();
-  }
-
   /* ------------------------------------------------------------------ */
   /* Cliente (encabezado)                                                 */
   /* ------------------------------------------------------------------ */
@@ -197,9 +190,46 @@
     var usuario = L.auth.getUsuario() || {};
     var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ') || usuario.email || 'Cliente';
     texto(clienteNombre, nombre);
-    texto(clienteIniciales, iniciales(nombre));
+    L.avatarCliente.pintar(clienteAvatar, usuario.avatar_url, nombre);
     texto(clienteId, 'ID: ' + format.codigo(usuario.id, {prefijo: 'CLI', digitos: 0}));
     texto(clienteEmail, usuario.email || '—');
+  }
+
+  async function cargarAvatares() {
+    var consulta = ++consultaAvatar;
+    var usuario = L.auth.getUsuario();
+    pintarCliente();
+    if (!usuario) {
+      historialAvatares.replaceChildren();
+      return;
+    }
+    L.ui.cargando(historialAvatares, {mensaje: 'Cargando avatares…'});
+    try {
+      var filas = await L.api.request('GET', '/usuarios/perfil/avatares', {timeoutMs: 12000});
+      if (consulta !== consultaAvatar) {
+        return;
+      }
+      historialAvatares.replaceChildren();
+      if (!filas.length) {
+        L.ui.vacio(historialAvatares, {mensaje: 'Aún no has guardado ningún avatar'});
+        return;
+      }
+      var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ');
+      filas.forEach(function (avatar) {
+        var clon = plantillaAvatar.content.cloneNode(true);
+        var figura = clon.firstElementChild;
+        figura.dataset.avatarActivo = String(avatar.is_active);
+        if (avatar.is_active) figura.classList.add('ring-2', 'ring-primary');
+        texto(clon.querySelector('[data-historial-estado]'), avatar.is_active ? 'Activo' : 'Anterior');
+        texto(clon.querySelector('[data-historial-fecha]'), format.fechaHora(avatar.uploaded_at));
+        historialAvatares.appendChild(clon);
+        L.avatarCliente.pintar(figura.querySelector('[data-historial-avatar]'), avatar.avatar_url, nombre);
+      });
+    } catch (error) {
+      if (consulta === consultaAvatar) {
+        L.ui.error(historialAvatares, {mensaje: mensajeError(error, 'No se pudieron cargar tus avatares.'), reintentar: cargarAvatares});
+      }
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -788,7 +818,14 @@
   if (!L.auth.requerirCliente()) {
     return;
   }
-  pintarCliente();
+  cargarAvatares();
+  window.addEventListener('ludikard:usuario', cargarAvatares);
+  window.addEventListener('storage', function (evento) {
+    if (evento.key === L.config.STORAGE_KEY || evento.key === null) cargarAvatares();
+  });
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted) cargarAvatares();
+  });
   cargarPedidos();
   cargarDevoluciones();
 })();

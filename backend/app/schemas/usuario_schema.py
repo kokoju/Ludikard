@@ -87,6 +87,13 @@ class UsuarioEstado(BaseModel):
     motivo: Annotated[str | None, Field(max_length=500)] = None
 
 
+class AvatarUsuario(BaseModel):
+    id: int
+    avatar_url: str
+    uploaded_at: datetime
+    is_active: bool
+
+
 class UsuarioRespuesta(BaseModel):
     """Representación pública de un usuario (nunca incluye el hash)."""
 

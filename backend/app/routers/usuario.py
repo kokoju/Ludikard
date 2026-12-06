@@ -15,6 +15,7 @@ from app.core.dependencies import (
 from app.schemas.usuario_schema import (
     CambioPassword,
     TokenRespuesta,
+    AvatarUsuario,
     UsuarioActualizar,
     UsuarioCrear,
     UsuarioEstado,
@@ -71,6 +72,13 @@ def perfil(
 ) -> UsuarioRespuesta:
     """Devuelve los datos del usuario autenticado."""
     return servicio.obtener_perfil(connection, int(usuario_actual["id"]))
+
+
+@router.get("/perfil/avatares", response_model=list[AvatarUsuario])
+def listar_avatares(
+    usuario_actual: UsuarioActual, servicio: ServicioUsuario, connection: Conexion,
+) -> list[AvatarUsuario]:
+    return servicio.listar_avatares(connection, int(usuario_actual["id"]))
 
 
 @router.put(

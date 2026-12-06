@@ -36,6 +36,7 @@ así que los scripts se referencian con rutas absolutas desde esa raíz
   <script src="/shared/js/format.js" defer></script>
   <script src="/shared/js/paginacion.js" defer></script>
   <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/avatar-cliente.js" defer></script>
   <script src="/shared/js/header-cliente.js" defer></script>
   <script src="/shared/js/busqueda-cliente.js" defer></script>
   <script src="/shared/js/politicas-cliente.js" defer></script>
