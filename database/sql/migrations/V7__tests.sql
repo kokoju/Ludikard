@@ -11,7 +11,7 @@
    y con ella se perderían las tablas temporales de trabajo de este
    script.
 
-   10 casos de prueba con veredicto PASS/FAIL. Cada caso es independiente
+   11 casos de prueba con veredicto PASS/FAIL. Cada caso es independiente
    y deja la base en el mismo estado en que la encontró:
 
    · Las fases positivas se ejecutan dentro de una transacción que se
@@ -184,6 +184,7 @@ GO
    ===================================================================== */
 DECLARE @carrito_id BIGINT = NULL;
 DECLARE @items NVARCHAR(MAX), @subtotal BIGINT, @descuento BIGINT, @envio BIGINT, @total BIGINT, @lineas INT;
+DECLARE @producto_catan BIGINT, @producto_pandemic BIGINT;
 DECLARE @ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
 DECLARE @veredicto CHAR(4) = 'FAIL';
@@ -191,8 +192,14 @@ DECLARE @veredicto CHAR(4) = 'FAIL';
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = 1, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
-    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = 5, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
+    SELECT @producto_catan = id FROM dbo.products WHERE name = N'Catan: El juego';
+    SELECT @producto_pandemic = id FROM dbo.products WHERE name = N'Pandemic';
+
+    IF @producto_catan IS NULL OR @producto_pandemic IS NULL
+        THROW 50006, N'[PRUEBA] Los productos de referencia del carrito no existen en la semilla.', 1;
+
+    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = @producto_catan, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = @producto_pandemic, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
     EXEC dbo.sp_carrito_aplicar_cupon @usuario_id = 2, @codigo = N'BIENVENIDA10';
 
     DELETE FROM #tmp_carrito;
@@ -307,6 +314,7 @@ GO
    T04 · Checkout: pedido, pago, envío, stock y auditoría de inventario
    ===================================================================== */
 DECLARE @pedido_id BIGINT = NULL, @carrito_id BIGINT = NULL;
+DECLARE @producto_cascadia BIGINT;
 DECLARE @stock_antes INT, @stock_despues INT;
 DECLARE @ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
@@ -315,11 +323,15 @@ DECLARE @veredicto CHAR(4) = 'FAIL';
 BEGIN TRY
     BEGIN TRANSACTION;
 
+    SELECT @producto_cascadia = id FROM dbo.products WHERE name = N'Cascadia';
+    IF @producto_cascadia IS NULL
+        THROW 50006, N'[PRUEBA] El producto Cascadia no existe en la semilla.', 1;
+
     SELECT @stock_antes = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 2 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
-    EXEC dbo.sp_carrito_agregar @usuario_id = 3, @producto_id = 2, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = 3, @producto_id = @producto_cascadia, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
 
     EXEC dbo.sp_pedidos_confirmar
          @usuario_id   = 3,
@@ -334,13 +346,13 @@ BEGIN TRY
 
     SELECT @stock_despues = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 2 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
     IF @stock_despues <> @stock_antes - 1
         THROW 50006, N'[PRUEBA] El stock no se descontó correctamente.', 1;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.audit_inventory
-                   WHERE order_id = @pedido_id AND product_id = 2
+                   WHERE order_id = @pedido_id AND product_id = @producto_cascadia
                      AND action = N'remove' AND reason = N'sale'
                      AND old_quantity = @stock_antes AND new_quantity = @stock_despues
                      AND quantity = 1)
@@ -391,6 +403,7 @@ GO
    T05 · Cancelación: reintegro de existencias una sola vez
    ===================================================================== */
 DECLARE @pedido_id BIGINT = NULL, @carrito_id BIGINT = NULL;
+DECLARE @producto_cascadia BIGINT;
 DECLARE @stock_antes INT, @stock_final INT;
 DECLARE @ok BIT = 0, @neg_ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
@@ -400,11 +413,15 @@ DECLARE @pedido_cancelado BIGINT, @dueno BIGINT;
 BEGIN TRY
     BEGIN TRANSACTION;
 
+    SELECT @producto_cascadia = id FROM dbo.products WHERE name = N'Cascadia';
+    IF @producto_cascadia IS NULL
+        THROW 50006, N'[PRUEBA] El producto Cascadia no existe en la semilla.', 1;
+
     SELECT @stock_antes = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 3 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
-    EXEC dbo.sp_carrito_agregar @usuario_id = 4, @producto_id = 3, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = 4, @producto_id = @producto_cascadia, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
 
     EXEC dbo.sp_pedidos_confirmar
          @usuario_id   = 4,
@@ -418,13 +435,13 @@ BEGIN TRY
 
     SELECT @stock_final = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 3 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
     IF @stock_final <> @stock_antes
         THROW 50006, N'[PRUEBA] La cancelación no reintegró las existencias.', 1;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.audit_inventory
-                   WHERE order_id = @pedido_id AND product_id = 3
+                   WHERE order_id = @pedido_id AND product_id = @producto_cascadia
                      AND action = N'add' AND reason = N'return'
                      AND old_quantity = @stock_antes - 2 AND new_quantity = @stock_antes)
         THROW 50006, N'[PRUEBA] No se registró el reintegro de inventario de la cancelación.', 1;
@@ -481,13 +498,17 @@ GO
    T06 · Anti-sobreventa: stock insuficiente (50001)
    ===================================================================== */
 DECLARE @carrito_id BIGINT = NULL, @pedido_id BIGINT = NULL;
-DECLARE @producto_id BIGINT = 4, @usuario_id BIGINT = 5;
+DECLARE @producto_id BIGINT, @usuario_id BIGINT = 5;
 DECLARE @stock INT, @stock_final INT, @cantidad INT;
 DECLARE @ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
 DECLARE @veredicto CHAR(4) = 'FAIL';
 
 BEGIN TRY
+    SELECT @producto_id = id FROM dbo.products WHERE name = N'Azul';
+    IF @producto_id IS NULL
+        THROW 50006, N'[PRUEBA] El producto Azul no existe en la semilla.', 1;
+
     SELECT @stock = s.quantity
     FROM dbo.stock s
     WHERE s.product_id = @producto_id AND s.warehouse_id = 1;
@@ -608,11 +629,19 @@ GO
 /* =====================================================================
    T08 · Preventas: suscripción, duplicado, notificación y cancelación
    ===================================================================== */
-DECLARE @suscripcion_id BIGINT = NULL, @usuario_id BIGINT, @producto_id BIGINT = 28;
+DECLARE @suscripcion_id BIGINT = NULL, @usuario_id BIGINT, @producto_id BIGINT;
 DECLARE @ok BIT = 0, @neg_ok BIT = 0, @neg_ok_canal BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
 DECLARE @veredicto CHAR(4) = 'FAIL';
 DECLARE @usuario_dup BIGINT, @producto_dup BIGINT;
+
+SELECT TOP (1) @producto_id = id
+FROM dbo.products
+WHERE estado_lanzamiento = N'preventas' AND is_active = 1
+ORDER BY id;
+
+IF @producto_id IS NULL
+    THROW 50006, N'[PRUEBA] No hay un producto en preventa para la prueba.', 1;
 
 SELECT TOP (1) @usuario_id = u.id
 FROM dbo.users u
@@ -912,6 +941,58 @@ PRINT CONCAT(N'[', @veredicto, N'] T10 · Reseñas (compra obligatoria) y respue
 GO
 
 /* =====================================================================
+   T11 · Inventario de imágenes y reglas de envío de la semilla
+   ---------------------------------------------------------------------
+   Valida dos invariantes que dependen de los datos reales de V2:
+     1. Cada producto tiene exactamente una imagen principal.
+     2. Los precios y existencias usados por las pruebas siguen vigentes.
+
+   La regla definitiva de envío (8 % del subtotal) se incorpora en la
+   migración posterior que unifica BD, backend y frontend; esta fase
+   comprueba únicamente que los productos y existencias de referencia
+   provienen de la semilla actual.
+   ===================================================================== */
+DECLARE @imagenes_invalidas INT;
+DECLARE @referencias_invalidas INT;
+DECLARE @detalle NVARCHAR(400) = N'';
+DECLARE @veredicto CHAR(4) = 'FAIL';
+
+SELECT @imagenes_invalidas = COUNT(*)
+FROM dbo.products p
+WHERE p.is_active = 1
+  AND (SELECT COUNT(*)
+       FROM dbo.product_images pi
+       JOIN dbo.files f ON f.id = pi.image_id
+       WHERE pi.product_id = p.id AND pi.number_image = 1) <> 1;
+
+SELECT @referencias_invalidas = COUNT(*)
+FROM (VALUES
+    (N'Catan: El juego', 35000),
+    (N'Cascadia', 28000),
+    (N'Pandemic', 30000),
+    (N'Azul', 25000),
+    (N'Root', 24000)
+) AS refs(nombre, precio)
+LEFT JOIN dbo.products p ON p.name = refs.nombre AND p.price = refs.precio
+LEFT JOIN dbo.stock s ON s.product_id = p.id AND s.warehouse_id = 1
+WHERE p.id IS NULL OR s.quantity IS NULL;
+
+IF @imagenes_invalidas = 0 AND @referencias_invalidas = 0
+    SET @veredicto = 'PASS'
+ELSE
+BEGIN
+    SET @veredicto = 'FAIL';
+    SET @detalle = CONCAT(N'Productos sin imagen principal: ', @imagenes_invalidas,
+                          N'; referencias de producto o stock inválidas: ', @referencias_invalidas, N'.');
+END
+
+INSERT INTO #tmp_resultados (prueba, veredicto, detalle)
+VALUES (N'T11 · Imágenes de producto y referencias de la semilla', @veredicto, @detalle);
+
+PRINT CONCAT(N'[', @veredicto, N'] T11 · Imágenes de producto y referencias de la semilla');
+GO
+
+/* =====================================================================
    Limpieza y resumen
    ---------------------------------------------------------------------
    Los carritos creados fuera de una transacción se eliminan: no tienen
@@ -937,5 +1018,5 @@ GROUP BY veredicto;
 IF EXISTS (SELECT 1 FROM #tmp_resultados WHERE veredicto = 'FAIL')
     THROW 50099, '[PRUEBAS_FALLIDAS] Al menos un caso de prueba de la capa de datos falló; revise la tabla de resultados.', 1;
 
-PRINT 'Ludikard V7: las 10 pruebas de aceptación pasaron.';
+PRINT 'Ludikard V7: las 11 pruebas de aceptación pasaron.';
 GO

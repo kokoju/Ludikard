@@ -428,10 +428,88 @@ VALUES
     ('mazoCartas.jpg', 'https://media.nidux.net/pull/1200/1200/10251/15082-12433.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2));
 GO
 
+/* La tabla `files` contiene las 50 imágenes reales, pero sus nombres internos
+   no siguen exactamente el nombre del producto. Este mapa es la relación
+   explícita entre cada archivo y su producto; evita depender de URLs former
+   CDN que ya no existen y garantiza que cada producto tenga una imagen. */
+CREATE TABLE #tmp_imagenes (
+    producto_nombre VARCHAR(100) NOT NULL PRIMARY KEY,
+    file_name       VARCHAR(255) NOT NULL
+);
+GO
+
+INSERT INTO #tmp_imagenes (producto_nombre, file_name)
+VALUES
+    ('Catan: El juego',                    'catanJuego.jpg'),
+    ('Catan: Piratas y exploradores',      'catanPiratas.jpg'),
+    ('Catan: Ciudades y Colonias',        'catanCiudades.jpg'),
+    ('Cascadia',                          'cascadia.jpg'),
+    ('Terraforming Mars',                 'terraformingMars.jpg'),
+    ('Azul',                              'azul.jpg'),
+    ('Pandemic',                          'pandemic.jpg'),
+    ('Pandemic Legacy',                   'pandemicLegacy.jpg'),
+    ('The Crew',                          'theCrew.jpg'),
+    ('Wingspan',                          'wingspan.jpg'),
+    ('Dorfromantik',                      'dorfromantik.jpg'),
+    ('Carcassonne',                       'carcassonne.jpg'),
+    ('Dobble',                            'dobble.jpg'),
+    ('Exploding Kittens',                 'explodingKittensPartyPack.jpg'),
+    ('Monopoly',                          'monopoly.jpg'),
+    ('Scrabble',                          'scrabble.jpg'),
+    ('UNO',                               'uno.jpg'),
+    ('Codigo Secreto',                    'codigoSecreto.jpg'),
+    ('Jenga',                             'jenga.jpg'),
+    ('Twister',                           'twister.jpg'),
+    ('Risk',                              'risk.jpg'),
+    ('Sushi Go Party!',                   'sushiGoParty.jpg'),
+    ('Sushi Go!',                         'sushiGo.jpg'),
+    ('Virus',                             'virus.jpg'),
+    ('Virus 2',                           'virus2.jpg'),
+    ('Ticket to Ride',                    'ticketToRide.jpg'),
+    ('Gloomhaven',                        'gloomhaven.jpg'),
+    ('Skull',                             'skull.jpg'),
+    ('Munchkin',                          'munchkin.jpg'),
+    ('Munchkin: Zombies del Hambre',      'munchkinZombies.jpg'),
+    ('Dixit',                             'dixit.jpg'),
+    ('7 Wonders Duel',                    '7wondersDuel.jpg'),
+    ('7 Wonders',                         '7wonders.jpg'),
+    ('Everdell',                          'everdell.jpg'),
+    ('Gingerbread House',                 'gingerbreadHouse.jpg'),
+    ('Calico',                            'calico.jpg'),
+    ('Forbidden Island',                  'forbiddenIsland.jpg'),
+    ('Sleeping Gods',                     'sleepingGods.jpg'),
+    ('Great Western Trail',               'greatWesternTrail.jpg'),
+    ('Harmonies',                         'harmonies.jpg'),
+    ('Sky Team',                          'skyTeam.jpg'),
+    ('Dune Fight for Arrakis',            'duneFightForArrakis.jpg'),
+    ('Puzzle 1000 Piezas: Montañas',      'puzzleMontanas.jpg'),
+    ('Puzzle 500 Piezas: Selva',          'puzzleSelva.jpg'),
+    ('Simon',                             'simon.jpg'),
+    ('Polilla tramposa',                  'polillaTramposa.jpg'),
+    ('Jumanji',                           'jumanji.jpg'),
+    ('Root',                              'root.jpg'),
+    ('Mazo de cartas',                    'mazoCartas.jpg'),
+    ('Dixit Odyssey',                     'dixitOdyssey.jpg');
+GO
+
 INSERT INTO dbo.product_images (product_id, image_id, number_image)
 SELECT p.id, f.id, 1
+FROM #tmp_imagenes i
+JOIN dbo.products p ON p.name = i.producto_nombre
+JOIN dbo.files f ON f.file_name = i.file_name;
+GO
+
+/* ---------------------------------------------------------------------
+   7.1 Verificación de imágenes de producto (debe devolver 0 filas).
+   --------------------------------------------------------------------- */
+SELECT p.id, p.name
 FROM dbo.products p
-JOIN dbo.files f ON f.file_url = 'https://cdn.ludikard.cr/productos/' + REPLACE(REPLACE(p.name, ' ', '_'), ':', '') + '.jpg';
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM dbo.product_images pi
+    JOIN dbo.files f ON f.id = pi.image_id
+    WHERE pi.product_id = p.id AND pi.number_image = 1
+);
 GO
 
 /* ---------------------------------------------------------------------

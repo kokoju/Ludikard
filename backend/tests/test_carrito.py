@@ -66,12 +66,18 @@ def test_aplicar_cupon_vigente(http: TestClient, token_cliente: str) -> None:
 
 
 def test_quitar_cupon(http: TestClient, token_cliente: str) -> None:
-    """Camino feliz: quitar el cupón devuelve el carrito sin descuento."""
+    """Camino feliz: quitar el cupón elimina solo el descuento del cupón.
+
+    El producto actual puede conservar su descuento propio o el de una
+    promoción de categoría; por eso se compara contra el carrito anterior y
+    no contra un cero absoluto.
+    """
     http.post(
         f"{API}/carrito/items",
         json={"product_id": 1, "quantity": 1},
         headers=cabecera(token_cliente),
     )
+    antes = http.get(f"{API}/carrito", headers=cabecera(token_cliente)).json()
     http.post(
         f"{API}/carrito/cupon",
         json="BIENVENIDA10",
@@ -83,7 +89,7 @@ def test_quitar_cupon(http: TestClient, token_cliente: str) -> None:
     assert respuesta.status_code == 200, respuesta.text
     cuerpo = respuesta.json()
     assert cuerpo["coupon_code"] is None
-    assert cuerpo["discount_amount"] == 0
+    assert cuerpo["discount_amount"] == antes["discount_amount"]
 
 
 def test_agregar_item_con_cantidad_cero(http: TestClient, token_cliente: str) -> None:

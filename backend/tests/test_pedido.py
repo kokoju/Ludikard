@@ -14,9 +14,10 @@ from fastapi.testclient import TestClient
 from tests.conftest import API, cabecera
 
 # Datos de la semilla usados por el checkout.
-# - producto 1: «Dados de Poliedro (set 5)», ₡6 500, 27 unidades en bodega 1;
+# - producto 1: «Exploding Kittens», ₡15 000;
 # - dirección 1: del cliente 2 (cliente01@correo.cr), Heredia/Heredia.
 PRODUCTO_CHECKOUT = 1
+PRECIO_CHECKOUT = 15_000
 DIRECCION_CHECKOUT = 1
 CANTIDAD_CHECKOUT = 2
 
@@ -183,7 +184,7 @@ def test_confirmar_pedido_camino_feliz(
     assert cuerpo["user_id"] == 2
     assert cuerpo["status"] == "confirmed"
     assert cuerpo["total_price"] > 0
-    assert cuerpo["subtotal"] == 6500 * CANTIDAD_CHECKOUT
+    assert cuerpo["subtotal"] == PRECIO_CHECKOUT * CANTIDAD_CHECKOUT
     assert cuerpo["shipping_cost"] > 0
 
     # El detalle trae la línea confirmada con el precio histórico.
@@ -191,7 +192,7 @@ def test_confirmar_pedido_camino_feliz(
     linea = cuerpo["details"][0]
     assert linea["product_id"] == PRODUCTO_CHECKOUT
     assert linea["quantity"] == CANTIDAD_CHECKOUT
-    assert linea["price"] == 6500
+    assert linea["price"] == PRECIO_CHECKOUT
 
     # El pago y el envío se crean dentro de la misma transacción.
     assert cuerpo["payment"] is not None
