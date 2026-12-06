@@ -18,3 +18,18 @@ def test_filtros_catalogo_por_tipo_y_combinacion(http: TestClient) -> None:
     assert elegida["id"] in [p["id"] for p in respuesta.json()]
     assert all(p["brand"] == filtros["marca_id"] and p["is_expansion"] and p["price"] >= filtros["precio_min"] for p in respuesta.json())
     assert http.get(ruta, params={"tipo": "otro"}).status_code == 422
+
+
+def test_total_catalogo_y_ajuste_de_pagina(http: TestClient) -> None:
+    ruta = f"{API}/productos"
+    for filtros in ({}, {"tipo": "expansiones", "busqueda": "Catan"}, {"busqueda": "sin-resultados-xx"}):
+        esperado = http.get(ruta, params={**filtros, "limit": 500}).json()
+        for pagina in (1, 999):
+            respuesta = http.get(ruta, params={**filtros, "limit": 2, "pagina": pagina})
+            assert respuesta.status_code == 200, respuesta.text
+            datos = respuesta.json()
+            assert datos["total"] == len(esperado)
+            assert datos["total_paginas"] == (len(esperado) + 1) // 2
+            assert datos["pagina"] == min(pagina, max(1, datos["total_paginas"]))
+            inicio = (datos["pagina"] - 1) * 2
+            assert datos["items"] == esperado[inicio:inicio + 2]

@@ -8,7 +8,7 @@
      `orden`, `offset`, `limit`).
    - `GET /categorias` y `GET /marcas` para los filtros.
    - `GET /productos/ofertas` y `GET /promociones` para los banners.
-   - Paginación con `Ludikard.paginacion` (pide `limit + 1` filas).
+   - Paginación con total de SQL Server cuando se envía `pagina`.
    - `POST /carrito/items` y `POST /preventas` solo con sesión de cliente.
 
    El texto que viene de la API se inserta con `textContent` (o con
@@ -35,10 +35,11 @@
       orden: 'nombre_asc'
     },
     modo: 'productos',
-    paginaMaximaConocida: 1
+    pagina: 1,
+    totalPaginas: 0
   };
 
-  var paginacion = L.paginacion.crear({clave: 'default', tamano: TAMANO_PAGINA});
+  var consultaCatalogo = 0;
 
   /* ------------------------------------------------------------------ */
   /* Elementos de la pantalla                                             */
@@ -396,47 +397,46 @@
     }
   }
 
-  function pintarPaginacion(totalVisibles) {
-    if (!contenedorNumeros) {
-      return;
-    }
-    contenedorNumeros.innerHTML = '';
+  function irAPagina(pagina) {
+    estado.pagina = pagina;
+    cargarProductos();
+  }
 
-    var pagina = paginacion.pagina;
-    var maximo = estado.paginaMaximaConocida;
-
-    for (var numeroPagina = 1; numeroPagina <= maximo; numeroPagina += 1) {
-      (function (n) {
-        var boton = document.createElement('button');
-        boton.type = 'button';
-        boton.textContent = String(n);
-        boton.className = 'w-9 h-9 rounded-lg font-label-md text-label-md font-bold transition-colors';
-        if (n === pagina) {
-          boton.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
-        } else {
-          boton.classList.add('bg-surface-container-low', 'hover:bg-surface-container', 'text-on-surface');
-        }
-        boton.addEventListener('click', function () {
-          paginacion.irA(n);
-          cargarProductos();
-        });
-        contenedorNumeros.appendChild(boton);
-      })(numeroPagina);
-    }
-
-    if (btnAnterior) {
-      btnAnterior.disabled = !paginacion.hayAnterior;
-    }
-    if (btnSiguiente) {
-      btnSiguiente.disabled = !paginacion.haySiguiente;
-    }
-
+  function pintarPaginacion(totalVisibles, total) {
+    contenedorNumeros.replaceChildren();
+    var pagina = estado.pagina;
+    var maximo = estado.totalPaginas;
+    var paginas = maximo <= 7
+      ? Array.from({length: maximo}, function (_, i) { return i + 1; })
+      : Array.from(new Set([1, 2, pagina - 1, pagina, pagina + 1, maximo - 1, maximo]))
+        .filter(function (n) { return n >= 1 && n <= maximo; })
+        .sort(function (a, b) { return a - b; });
+    paginas.forEach(function (n, indice) {
+      if (indice > 0 && n - paginas[indice - 1] > 1) {
+        var puntos = document.createElement('span');
+        puntos.textContent = '…';
+        contenedorNumeros.appendChild(puntos);
+      }
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.textContent = String(n);
+      boton.className = 'w-9 h-9 rounded-lg font-label-md text-label-md font-bold transition-colors';
+      boton.setAttribute('aria-label', 'Página ' + n);
+      if (n === pagina) {
+        boton.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+        boton.setAttribute('aria-current', 'page');
+      } else {
+        boton.classList.add('bg-surface-container-low', 'hover:bg-surface-container', 'text-on-surface');
+      }
+      boton.addEventListener('click', function () { irAPagina(n); });
+      contenedorNumeros.appendChild(boton);
+    });
+    btnAnterior.disabled = pagina <= 1;
+    btnSiguiente.disabled = pagina >= maximo;
     var desde = totalVisibles ? (pagina - 1) * TAMANO_PAGINA + 1 : 0;
-    var hasta = desde + totalVisibles - 1;
-    texto(etiquetaMostrando, 'Mostrando ' + format.numero(desde) + '-' + format.numero(hasta));
-    if (etiquetaTotal) {
-      texto(etiquetaTotal, 'juegos de mesa en esta página');
-    }
+    var hasta = totalVisibles ? desde + totalVisibles - 1 : 0;
+    texto(etiquetaMostrando, 'Mostrando ' + format.numero(desde) + '–' + format.numero(hasta));
+    texto(etiquetaTotal, 'de ' + format.numero(total) + ' resultados');
   }
 
   function cargarProductos() {
@@ -445,6 +445,7 @@
     }
     ui.cargando(contenedorEstado, {mensaje: 'Cargando productos…'});
 
+    var consulta = ++consultaCatalogo;
     var esOfertas = estado.modo === 'ofertas';
     var peticion;
     if (esOfertas) {
@@ -458,17 +459,28 @@
         precio_min: estado.filtros.precio_min || undefined,
         precio_max: estado.filtros.precio_max || undefined,
         orden: estado.filtros.orden,
-        offset: paginacion.query().offset,
-        limit: paginacion.query().limit
+        pagina: estado.pagina,
+        limit: TAMANO_PAGINA
       };
       peticion = L.api.request('GET', '/productos', {query: query});
     }
 
     peticion.then(function (productos) {
-      var lista = Array.isArray(productos) ? productos : [];
-      var visibles = esOfertas ? lista : paginacion.aplicar(lista);
-      if (!esOfertas && paginacion.haySiguiente) {
-        estado.paginaMaximaConocida = Math.max(estado.paginaMaximaConocida, paginacion.pagina + 1);
+      if (consulta !== consultaCatalogo) {
+        return;
+      }
+      var visibles = esOfertas ? productos : productos.items;
+      var total = esOfertas ? visibles.length : productos.total;
+      estado.pagina = esOfertas ? 1 : productos.pagina;
+      estado.totalPaginas = esOfertas ? Number(total > 0) : productos.total_paginas;
+      if (!esOfertas) {
+        var url = new URL(window.location.href);
+        if (estado.pagina > 1) {
+          url.searchParams.set('pagina', estado.pagina);
+        } else {
+          url.searchParams.delete('pagina');
+        }
+        window.history.replaceState(null, '', url);
       }
 
       grid.innerHTML = '';
@@ -484,9 +496,12 @@
           grid.appendChild(pintarProducto(producto));
         });
       }
-      pintarPaginacion(visibles.length);
+      pintarPaginacion(visibles.length, total);
       pintarFiltrosActivos();
     }).catch(function (error) {
+      if (consulta !== consultaCatalogo) {
+        return;
+      }
       grid.innerHTML = '';
       ui.error(contenedorEstado, {
         mensaje: 'No se pudo cargar el catálogo',
@@ -513,8 +528,7 @@
       url.searchParams.delete('marca');
     }
     window.history.replaceState(null, '', url);
-    paginacion.reiniciar();
-    estado.paginaMaximaConocida = 1;
+    estado.pagina = 1;
     cargarProductos();
   }
 
@@ -821,22 +835,8 @@
     btnPreventa.addEventListener('click', reservarPreventa);
   }
 
-  if (btnAnterior) {
-    btnAnterior.addEventListener('click', function () {
-      if (paginacion.anterior()) {
-        cargarProductos();
-      }
-    });
-  }
-
-  if (btnSiguiente) {
-    btnSiguiente.addEventListener('click', function () {
-      if (paginacion.siguiente()) {
-        estado.paginaMaximaConocida = Math.max(estado.paginaMaximaConocida, paginacion.pagina + 1);
-        cargarProductos();
-      }
-    });
-  }
+  btnAnterior.addEventListener('click', function () { irAPagina(estado.pagina - 1); });
+  btnSiguiente.addEventListener('click', function () { irAPagina(estado.pagina + 1); });
 
   /* ------------------------------------------------------------------ */
   /* Parámetros de la URL                                                 */
@@ -849,6 +849,10 @@
     var marca = parametros.get('marca') || parametros.get('marca_id');
     var orden = parametros.get('orden');
     var tipo = parametros.get('tipo');
+    var pagina = Number(parametros.get('pagina'));
+    if (Number.isInteger(pagina) && pagina > 0) {
+      estado.pagina = Math.min(pagina, 2147483647);
+    }
     if (['preventas', 'expansiones'].includes(tipo)) {
       estado.filtros.tipo = tipo;
       filtroTipo.value = tipo;

@@ -10,6 +10,7 @@ from app.core.dependencies import Administrador, Conexion
 from app.repositories.producto_repo import ProductoRepository
 from app.repositories.resena_repo import ResenaRepository
 from app.schemas.producto_schema import (
+    CatalogoPagina,
     ProductoActualizar,
     ProductoCrear,
     ProductoDetalle,
@@ -35,7 +36,7 @@ def get_service() -> ProductoService:
 ServicioProducto = Annotated[ProductoService, Depends(get_service)]
 
 
-@router.get("", response_model=list[ProductoRespuesta], summary="Busca productos en el catálogo")
+@router.get("", response_model=list[ProductoRespuesta] | CatalogoPagina, summary="Busca productos en el catálogo")
 def buscar_productos(
     servicio: ServicioProducto,
     connection: Conexion,
@@ -48,7 +49,8 @@ def buscar_productos(
     offset: int = 0,
     limit: int = 50,
     tipo: Literal["preventas", "expansiones"] | None = None,
-) -> list[ProductoRespuesta]:
+    pagina: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
+) -> list[ProductoRespuesta] | CatalogoPagina:
     """Búsqueda pública por nombre, marca, categoría y rango de precio."""
     return servicio.buscar_catalogo(
         connection,
@@ -61,6 +63,7 @@ def buscar_productos(
         offset=offset,
         limit=limit,
         tipo=tipo,
+        pagina=pagina,
     )
 
 

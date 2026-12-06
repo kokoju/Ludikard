@@ -84,7 +84,8 @@ class ProductoService:
         offset: int = 0,
         limit: int = 50,
         tipo: str | None = None,
-    ) -> list[dict[str, Any]]:
+        pagina: int | None = None,
+    ) -> list[dict[str, Any]] | dict[str, Any]:
         """Búsqueda del catálogo público por nombre, marca, categoría y precio."""
         with translating_sql_errors():
             return self.repo.buscar_catalogo(
@@ -98,6 +99,7 @@ class ProductoService:
                 offset=offset,
                 limit=limit,
                 tipo=tipo,
+                pagina=pagina,
             )
 
     def destacados(self, connection: pyodbc.Connection, cantidad: int = 8) -> list[dict[str, Any]]:

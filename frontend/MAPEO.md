@@ -1393,7 +1393,9 @@ control de sesión (catálogo y detalle).
 
 Editoriales y tipo son de selección única. La URL admite `marca` (ID) y
 `tipo=preventas|expansiones`. La API recibe `marca_id` y `tipo`, combinados
-con categoría, precio y búsqueda en SQL Server.
+con categoría, precio y búsqueda en SQL Server. Con `pagina`, la respuesta es
+`{items, total, total_paginas, pagina}` y la API ajusta una página fuera de
+rango. Las consultas sin `pagina` conservan el listado de `offset` y `limit`.
 
 **Archivos:** `frontend/client/html/catalogo.html` · `frontend/client/js/catalogo.js`
 **Rol:** público (el carrito y las preventas son de cliente)

@@ -115,6 +115,13 @@ class ProductoRespuesta(BaseModel):
     updated_at: datetime | None = None
 
 
+class CatalogoPagina(BaseModel):
+    items: list[ProductoRespuesta]
+    total: int
+    total_paginas: int
+    pagina: int
+
+
 class ProductoDetalle(ProductoRespuesta):
     """Detalle de producto con disponibilidad y reseñas.
 
