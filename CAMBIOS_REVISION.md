@@ -163,3 +163,59 @@ Ninguno de la tarea 4.
 ## Pendientes
 
 - El slug, SKU, jugadores, duración y edad pueden mostrarse cuando existan datos y contrato de catálogo.
+
+# Segunda ronda de revisión
+
+## Tarea 10 · Detalle de producto
+
+- La galería y la ficha ahora son hijas directas de la cuadrícula. El cierre ausente de la galería colocaba la ficha dentro de la primera columna, incluso a 1440 px.
+- Se ajustaron separación, controles de compra y desbordamiento, conservando las secciones de relacionados y reseñas. Edge mostró ambas columnas a 1440 px y las apiló a 390 px.
+- Jugadores, tiempo, edad y complejidad siguen pendientes de datos y contrato en el catálogo.
+
+## Tarea 11 · Campo de cupón
+
+- Dos cierres fuera de lugar dejaban el cupón en una pista de la cuadrícula y sacaban el resumen de ella. El campo ya medía 42 px de alto. La deformación aparente venía del ancho de la pista y del texto que se partía.
+- La tarjeta comparte columna con las líneas del carrito y el resumen vuelve a su columna. Edge midió 490 × 42 px en escritorio y 278 × 42 px en móvil. El botón se ajusta al ancho y los mensajes van debajo. Se verificaron un código válido y uno inválido en ambos tamaños con un producto real en el carrito.
+
+## Tarea 12 · Marca única
+
+- Editoriales y marcas usan radios con «Todas». Se guarda una marca en `?marca=` y se conserva la lectura de `?marca_id=` para enlaces anteriores.
+- Edge verificó que solo queda un radio marcado y que al cambiar el filtro el catálogo vuelve a la primera página.
+
+## Tarea 13 · Tipo de producto
+
+- Se retiraron los enlaces de Preventas y Expansiones de las siete cabeceras. La miga de expansiones en el detalle abre `catalogo.html?tipo=expansiones`.
+- Se eligió selección única para tipo, con Todos, Solo preventas y Solo expansiones. V16 combina `tipo`, marca, categoría, precio y búsqueda en `sp_productos_catalogo`. La preventa considera la bandera y el estado de lanzamiento de la BD. El procedimiento conserva `GRANT EXECUTE` para `LudikardAppRole`.
+- Pytest verificó ambos tipos, la combinación de filtros y el rechazo de tipos inválidos.
+
+## Tarea 14 · Vista de tarjetas
+
+- Se retiró el selector de cuadrícula y lista. Los botones carecían de manejadores asociados. El catálogo conserva la vista de tarjetas.
+
+## Tarea 15 · Páginas reales
+
+- V17 calcula el total sobre las mismas filas filtradas que utiliza para paginar. Con `pagina`, la respuesta incluye `items`, `total`, `total_paginas` y la página efectiva. Sin ese parámetro se conserva la respuesta anterior para los otros consumidores.
+- Se conserva el estilo de la paginación. Para más de siete páginas se acorta el tramo intermedio y se incluye siempre la última. El catálogo ignora respuestas obsoletas al cambiar filtros rápidamente.
+- Pytest cubrió total sin filtros, con filtros, sin coincidencias y con una página fuera de rango. Edge mostró 50 resultados y las siete páginas en la primera carga.
+
+## Tarea 16 · Cancelación de pedidos pendientes
+
+- Edge reprodujo un modal con `opacity: 0` que interceptaba los clics. Al pulsar la posición de su botón invisible, `PUT /api/v1/pedidos/18/cancelar` con `{}` recibió 200. La API usaba la cuenta limitada y el procedimiento de V13 completó la transacción.
+- Se quitó la opacidad fija y el modal puede desplazarse si la pantalla es baja. La solicitud tiene 12 segundos de espera y rehabilita la confirmación ante errores. Tras el éxito, la ficha y el listado se actualizan. Si el filtro anterior excluye al pedido, se activa Cancelados.
+- Edge reprodujo LDK-0017 con un pago pendiente preparado solo para la prueba y LDK-0018 con su pago aprobado de semilla. Ambos `PUT` devolvieron 200 y se vieron en Cancelados. LDK-0017 conservó el pago pendiente y reintegró 1 unidad. LDK-0018 reembolsó el pago y reintegró 2 y 3 unidades. SQL confirmó las cantidades y la bodega original.
+- Se añadió una prueba de API que cancela LDK-0017 y comprueba su aparición en el historial filtrado por `cancelled`. Una petición retenida en Edge agotó el tiempo de espera, mostró el error, liberó el botón y dejó el pedido de control pendiente.
+
+## Tarea 17 · Búsqueda global
+
+- El formulario de la cabecera envía por teclado y por botón. Conserva una segunda fila en móvil. El script compartido abre `catalogo.html?q=…` o entrega el término al catálogo para aplicar la búsqueda sin recargar.
+- Edge verificó la búsqueda desde las siete pantallas y la combinación de búsqueda, marca, tipo y paginación en el catálogo.
+
+## Tarea 18 · Pie de página
+
+- Las siete páginas conservan la descripción de la tienda y Políticas y Ayuda en dos columnas de escritorio y una en móvil. Se retiraron Categorías y sus enlaces.
+- La búsqueda de texto en `frontend/client` y `frontend/shared` confirmó que no quedan esos enlaces en el pie. Se revisaron las capturas de las siete pantallas frente a Stitch.
+
+## Cierre de la segunda ronda
+
+- Flyway aplicó V1 a V17 desde cero. Pytest aprobó 257 pruebas con advertencias tratadas como errores. La base quedó restaurada después de las pruebas de navegador.
+- Edge capturó las siete pantallas a 1440 px y 390 px. Las verificaciones registraron cero excepciones JavaScript.
