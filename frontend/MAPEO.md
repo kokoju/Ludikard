@@ -1887,6 +1887,9 @@ seguimiento del envío (no hay courier ni número de guía).
   (la BD lo guarda con prefijo). Si cambia el correo se avisa que ese pasa a
   ser el de inicio de sesión; la sesión y la cabecera se actualizan con
   `Ludikard.auth.actualizarUsuario()` + `Ludikard.headerCliente.pintarUsuario()`.
+- Avatar: `avatar_url` admite HTTP/HTTPS y rutas terminadas en JPG, JPEG, PNG,
+  WebP o GIF. La extensión se valida sin la consulta de la URL. Una URL inválida
+  produce 422 en `body.avatar_url`; la respuesta del guardado trae el avatar activo.
 - Contraseña: `POST /api/v1/usuarios/perfil/password` con
   `Ludikard.auth.cambiarPassword(actual, nuevo)` (204). La UI pide **actual,
   nueva y confirmación**. Un **401** (clave actual incorrecta) se marca en el

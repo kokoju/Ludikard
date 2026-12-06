@@ -202,6 +202,18 @@
     });
   }
 
+  var mensajeAvatar = 'Usa una URL HTTP o HTTPS válida de una imagen JPG, JPEG, PNG, WebP o GIF.';
+
+  function avatarValido(valor) {
+    try {
+      var url = new URL(valor);
+      return /^https?:\/\/[^/]/i.test(valor) && !/[\s\\]/.test(valor) &&
+        !url.username && !url.password && /\.(jpe?g|png|webp|gif)$/i.test(url.pathname);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function guardarPerfil(evento) {
     evento.preventDefault();
     var cuerpo = {
@@ -209,8 +221,16 @@
       last_name: inputApellidos ? inputApellidos.value.trim() : '',
       email: inputEmail ? inputEmail.value.trim() : '',
       phone_number: '+506' + telefonoSinPrefijo(inputTelefono ? inputTelefono.value : ''),
-      avatar_url: inputAvatar && inputAvatar.value.trim() ? inputAvatar.value.trim() : null
+      avatar_url: inputAvatar ? inputAvatar.value.trim() || null : null
     };
+    if (estado.perfil && cuerpo.avatar_url === estado.perfil.avatar_url) {
+      delete cuerpo.avatar_url;
+    }
+    if (cuerpo.avatar_url && !avatarValido(cuerpo.avatar_url)) {
+      ui.fallo(mensajeAvatar);
+      inputAvatar.focus();
+      return;
+    }
     if (btnGuardar) {
       btnGuardar.disabled = true;
     }
@@ -251,6 +271,11 @@
     var url = inputAvatar ? inputAvatar.value.trim() : '';
     if (!url) {
       ui.fallo('Escribe la URL de la imagen para verla.');
+      return;
+    }
+    if (!avatarValido(url)) {
+      ui.fallo(mensajeAvatar);
+      inputAvatar.focus();
       return;
     }
     pintarAvatar(url, estado.perfil ? [estado.perfil.first_name, estado.perfil.last_name].join(' ') : '');

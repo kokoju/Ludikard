@@ -118,3 +118,10 @@ Ninguno de la tarea 3.
 ### Pendiente
 
 Ninguno de la tarea 4.
+
+## Tarea 5 · Avatar por enlace
+
+- Perfil y API validan HTTP/HTTPS y extensiones JPG, JPEG, PNG, WebP y GIF por la ruta. El query string se conserva en el enlace.
+- V12 guarda el nombre, enlace, tamaño y tipo en `files`. El procedimiento reemplaza el avatar bajo un bloqueo de la fila del usuario. Un índice filtrado garantiza un solo avatar activo y la migración concilia los registros existentes con `users.avatar_id`.
+- Se intenta HEAD en direcciones públicas con un límite de dos segundos para la conexión y lectura, sin seguir redirecciones. Se guarda `file_size = 0` si el tamaño es desconocido.
+- Pytest cubre URL válida, URL malformada, extensión inválida y reemplazo. Edge mostró el avatar guardado y SQL confirmó cero usuarios con múltiples avatares activos.

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import API, ADMIN_EMAIL, ADMIN_PASSWORD, cabecera
@@ -269,3 +270,31 @@ def test_actualizar_perfil_rechaza_correo_ajeno(
     assert respuesta.status_code == 409
     assert respuesta.json()["code"] == "duplicado"
 
+
+
+@pytest.mark.parametrize("url", ["https://example.org/foto.svg", "https:///foto.png"])
+def test_avatar_rechaza_url_invalida(http: TestClient, token_cliente: str, url: str) -> None:
+    respuesta = http.put(f"{API}/usuarios/perfil", headers=cabecera(token_cliente), json={"avatar_url": url})
+    assert respuesta.status_code == 422
+    assert any(error["campo"] == "body.avatar_url" for error in respuesta.json()["errors"])
+
+
+def test_avatar_por_url_se_puede_reemplazar(
+    http: TestClient, token_cliente: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    urls = ["https://example.org/foto.JPG?firma=123", "https://example.org/otra.gif"]
+    consultadas = []
+
+    def tamano(url: str) -> int:
+        consultadas.append(url)
+        return 640
+
+    monkeypatch.setattr("app.services.usuario_service.tamano_avatar", tamano)
+    ruta = f"{API}/usuarios/perfil"
+    headers = cabecera(token_cliente)
+    for url in urls:
+        respuesta = http.put(ruta, headers=headers, json={"avatar_url": url})
+        assert respuesta.status_code == 200, respuesta.text
+        assert respuesta.json()["avatar_url"] == url
+        assert http.get(ruta, headers=headers).json()["avatar_url"] == url
+    assert consultadas == urls

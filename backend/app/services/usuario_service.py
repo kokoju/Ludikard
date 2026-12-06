@@ -9,7 +9,12 @@ Responsabilidades de esta capa:
 
 from __future__ import annotations
 
+from http.client import HTTPConnection, HTTPSConnection, HTTPException
+from ipaddress import ip_address
+from pathlib import PurePosixPath
+import socket
 from typing import Any
+from urllib.parse import urlsplit
 
 import pyodbc
 
@@ -30,6 +35,34 @@ from app.schemas.usuario_schema import UsuarioCrear
 # Rol con el que nace **siempre** una cuenta creada por el registro público.
 # El administrador se convierte en tal con `PUT /usuarios/{id}/rol`.
 ROLE_CLIENTE_REGISTRO = "client"
+
+
+def tamano_avatar(url: str) -> int:
+    """Consulta una URL pública, sin redirecciones y con DNS fijado para la conexión."""
+    destino = urlsplit(url)
+    puerto = destino.port or (443 if destino.scheme == "https" else 80)
+    try:
+        direcciones = socket.getaddrinfo(destino.hostname, puerto, type=socket.SOCK_STREAM)
+        ips = [item[4][0] for item in direcciones]
+        if not ips or any(not ip_address(ip).is_global or ip_address(ip).is_multicast for ip in ips):
+            return 0
+
+        conexion_http = HTTPSConnection if destino.scheme == "https" else HTTPConnection
+        cliente = conexion_http(destino.hostname, puerto, timeout=2)
+        # Conservar el host original para Host y la validación TLS.
+        cliente._create_connection = lambda _, *args: socket.create_connection((ips[0], puerto), 2)
+        try:
+            recurso = destino.path + ("?" + destino.query if destino.query else "")
+            cliente.request("HEAD", recurso)
+            respuesta = cliente.getresponse()
+            longitud = respuesta.getheader("Content-Length", "")
+            if 200 <= respuesta.status < 300 and longitud.isascii() and longitud.isdecimal() and len(longitud) <= 19:
+                return min(int(longitud), 2**63 - 1)
+        finally:
+            cliente.close()
+    except (OSError, HTTPException, ValueError):
+        pass
+    return 0
 
 
 class UsuarioService:
@@ -109,8 +142,17 @@ class UsuarioService:
         self, connection: pyodbc.Connection, usuario_id: int, cambios: dict[str, Any]
     ) -> dict[str, Any]:
         """Actualiza los datos de un usuario y devuelve el estado nuevo."""
+        avatar = cambios.get("avatar_url")
+        campos = {clave: valor for clave, valor in cambios.items() if clave != "avatar_url"}
+        if avatar:
+            nombre = PurePosixPath(urlsplit(avatar).path).name
+            extension = PurePosixPath(nombre).suffix.lower()
+            tamano = tamano_avatar(avatar)
         with translating_sql_errors():
-            self.repo.actualizar(connection, usuario_id, **cambios)
+            if campos:
+                self.repo.actualizar(connection, usuario_id, **campos)
+            if avatar:
+                self.repo.activar_avatar(connection, usuario_id, avatar, nombre[-255:], extension, tamano)
             usuario = self.repo.obtener_por_id(connection, usuario_id)
         if usuario is None:
             raise NotFoundError("El usuario no existe.")
