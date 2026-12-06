@@ -49,3 +49,24 @@ La API no recibe permisos directos sobre tablas. Todo acceso sigue el patrón ex
 ### Pendiente
 
 Ninguno de la tarea 2.
+
+## Tarea 3 · Wordmark del cliente sin placeholder de logo
+
+### Qué cambió
+
+- Se eliminaron los 14 elementos `<img alt="Ludikard Logo">` de las siete pantallas del cliente: dos por página (cabecera y pie).
+- Se conservaron intactos el wordmark `LUDIKARD`, el subtítulo de la cabecera, las clases Tailwind y el resto del diseño.
+- No se encontraron imágenes de logo equivalentes en `frontend/shared` ni otros placeholders `img` en `frontend/client`.
+
+### Decisión
+
+La marca del cliente se representa únicamente con texto. Se eliminó la imagen remota que Stitch exportó porque el requisito pide dejar solo el wordmark y esa URL ya no es un recurso estable del proyecto.
+
+### Verificación
+
+- Búsqueda exhaustiva en `frontend/client` y `frontend/shared`: cero coincidencias de `alt="Ludikard Logo"`, `>img<` o `>IMG<`.
+- Las siete páginas servidas por Docker incluyen `LUDIKARD` y no incluyen el placeholder.
+
+### Pendiente
+
+Ninguno de la tarea 3.
