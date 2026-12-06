@@ -219,3 +219,12 @@ Ninguno de la tarea 4.
 
 - Flyway aplicó V1 a V17 desde cero. Pytest aprobó 257 pruebas con advertencias tratadas como errores. La base quedó restaurada después de las pruebas de navegador.
 - Edge capturó las siete pantallas a 1440 px y 390 px. Las verificaciones registraron cero excepciones JavaScript.
+
+
+# Tercera ronda de revisión
+
+## Tarea 20 · Búsqueda del catálogo
+
+- Edge mostró que escribir mantenía 50 resultados hasta enviar el formulario. El catálogo ahora consulta con una espera de 300 ms, reinicia a la primera página, sincroniza `q` y descarta respuestas de búsquedas anteriores.
+- Antes del cambio, la API devolvía 1 para «codigo» y 0 para «código», 0 para «Devir» y 50 para cada comodín `%` y `_`.
+- V18 busca nombre, descripción, GTIN y marca con collation insensible a mayúsculas y tildes. Escapa los comodines de LIKE y usa las mismas filas filtradas para calcular el total y paginar.

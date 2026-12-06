@@ -40,6 +40,7 @@
   };
 
   var consultaCatalogo = 0;
+  var esperaBusqueda;
 
   /* ------------------------------------------------------------------ */
   /* Elementos de la pantalla                                             */
@@ -56,6 +57,7 @@
   var listaMarcas = document.getElementById('marcas-lista');
 
   var inputBusqueda = document.getElementById('busqueda-header');
+  inputBusqueda.maxLength = 100;
   var selectOrden = document.getElementById('sortSelect');
   var inputPrecioMin = document.getElementById('precio-min');
   var inputPrecioMax = document.getElementById('precio-max');
@@ -515,6 +517,7 @@
   }
 
   function recargar(mantenerModo) {
+    window.clearTimeout(esperaBusqueda);
     if (mantenerModo !== true) {
       estado.modo = 'productos';
     }
@@ -821,9 +824,30 @@
     });
   }
 
+  function normalizarBusqueda(valor) {
+    return valor.trim().slice(0, inputBusqueda.maxLength);
+  }
+
+  inputBusqueda.addEventListener('input', function (evento) {
+    if (evento.isComposing) {
+      return;
+    }
+    var termino = normalizarBusqueda(inputBusqueda.value);
+    if (termino === estado.filtros.busqueda) {
+      return;
+    }
+    estado.filtros.busqueda = termino;
+    consultaCatalogo += 1;
+    btnAnterior.disabled = true;
+    btnSiguiente.disabled = true;
+    contenedorNumeros.replaceChildren();
+    window.clearTimeout(esperaBusqueda);
+    esperaBusqueda = window.setTimeout(recargar, 300);
+  });
+
   inputBusqueda.form.addEventListener('ludikard:buscar', function (evento) {
-    estado.filtros.busqueda = evento.detail;
-    inputBusqueda.value = evento.detail;
+    estado.filtros.busqueda = normalizarBusqueda(evento.detail);
+    inputBusqueda.value = estado.filtros.busqueda;
     recargar();
   });
 
@@ -863,9 +887,9 @@
     }
 
     if (busqueda) {
-      estado.filtros.busqueda = busqueda;
+      estado.filtros.busqueda = normalizarBusqueda(busqueda);
       if (inputBusqueda) {
-        inputBusqueda.value = busqueda;
+        inputBusqueda.value = estado.filtros.busqueda;
       }
     }
     if (categoria) {

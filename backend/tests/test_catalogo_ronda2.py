@@ -33,3 +33,33 @@ def test_total_catalogo_y_ajuste_de_pagina(http: TestClient) -> None:
             assert datos["pagina"] == min(pagina, max(1, datos["total_paginas"]))
             inicio = (datos["pagina"] - 1) * 2
             assert datos["items"] == esperado[inicio:inicio + 2]
+
+
+
+def test_busqueda_catalogo_literal_sin_distinguir_tildes_y_mayusculas(http: TestClient) -> None:
+    ruta = f"{API}/productos"
+
+    def buscar(termino, **filtros):
+        respuesta = http.get(ruta, params={"busqueda": termino, "pagina": 1, "limit": 50, **filtros})
+        assert respuesta.status_code == 200, respuesta.text
+        datos = respuesta.json()
+        assert datos["total"] == len(datos["items"])
+        return datos["items"]
+
+    base = buscar("Catan: El juego")
+    assert [p["name"] for p in base] == ["Catan: El juego"]
+    assert buscar("  CATAN  ") == buscar("catan")
+    assert len(buscar("catan")) > len(base)
+    assert buscar("pandemic")
+    assert buscar("código") == buscar("codigo") and buscar("código")
+    assert buscar(base[0]["gtin"]) == base
+    devir = buscar("Devir")
+    assert devir and any(p["brand_name"] == "Devir" for p in devir)
+    for termino in ("%", "_", "'", "[", "]", "[AC]", "sin-resultados-xx"):
+        assert buscar(termino) == []
+
+    expansiones = buscar("catan", marca_id=base[0]["brand"], tipo="expansiones")
+    assert expansiones and all(p["is_expansion"] for p in expansiones)
+    objetivo = expansiones[0]
+    assert objetivo in buscar("CATAN", marca_id=objetivo["brand"], tipo="expansiones",
+                             categoria_id=objetivo["category_ids"][0], precio_min=objetivo["price"])
