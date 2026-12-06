@@ -140,3 +140,9 @@ Ninguno de la tarea 4.
 - El reintegro toma las unidades vendidas menos las ya devueltas, por producto y bodega de origen. La cabecera serializa las operaciones del mismo pedido y el stock se bloquea con `UPDLOCK/HOLDLOCK` en orden de producto y bodega. La trazabilidad incoherente aborta con 50026.
 - Mis pedidos vuelve a cargar el listado tras el éxito y deja visible el mensaje de un 409 dentro de la confirmación.
 - Se reprodujo LDK-0018 con María Vargas, dos líneas de 2 y 3 unidades, pago aprobado y envío pendiente. SQL y pytest verificaron el reintegro en las bodegas de venta. Edge confirmó la cancelación y la actualización del listado. Pytest también comprobó los rechazos de pedidos ya cancelados, enviados y entregados. Una prueba SQL con rollback confirmó los cuatro estados de pago y la reversión completa al provocar 50026.
+
+## Tarea 8 · Cupón y checkout
+
+- Carrito presenta un campo adaptable con el error al lado, muestra el cupón aplicado y vuelve a habilitar «Remover» si la API todavía devuelve un cupón.
+- Checkout separa la confirmación del pedido del refresco posterior. Si falla el refresco, conserva la confirmación y el carrito previo queda invalidado para impedir reenvíos.
+- Las pruebas de integración registraron pedidos con y sin cupón. Edge recorrió la aplicación, el rechazo y la remoción del cupón y confirmó ambos pedidos en la API.

@@ -479,9 +479,13 @@
         if (L.headerCliente) {
           L.headerCliente.refrescarCarrito();
         }
-        return cargarCarrito();
-      })
-      .catch(function (error) {
+        // El pedido ya quedó confirmado. Invalidar el carrito anterior evita
+        // reenviar la compra aunque no se pueda refrescar el resumen.
+        estado.carrito = null;
+        return cargarCarrito().catch(function () {
+          ui.fallo('El pedido se confirmó. No se pudo actualizar el carrito.');
+        });
+      }, function (error) {
         if (error && error.status === 409) {
           mostrarConflicto(error);
         } else if (error && error.status === 422) {
@@ -495,9 +499,9 @@
           ui.fallo(mensajeError(error, 'No se pudo confirmar el pedido.'));
         }
       })
-      .then(function () {
+      .finally(function () {
         if (btnConfirmar) {
-          btnConfirmar.disabled = false;
+          btnConfirmar.disabled = !estado.carrito || !(estado.carrito.items || []).length;
         }
       });
   }

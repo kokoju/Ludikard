@@ -1632,6 +1632,8 @@ implementó; su card quedó oculta.
 - Cupón: `POST /api/v1/carrito/cupon` con **cuerpo JSON plano** (`"BIENVENIDA10"`)
   y `DELETE /api/v1/carrito/cupon` para quitarlo. **No** se usa
   `GET /api/v1/promociones/cupones/listar`: el descuento lo calcula el backend.
+  El error de aplicación se muestra junto al campo y el resumen identifica el
+  código aplicado.
 - Resumen: `subtotal`, `discount_amount`, `shipping_cost` y `total` **siempre**
   del backend; el cliente no recalcula ni suma nada. El envío es la regla de la
   BD (8 % del subtotal, redondeado al colón) y con el carrito vacío vale ₡0.
