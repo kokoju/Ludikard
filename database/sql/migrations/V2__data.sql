@@ -214,7 +214,6 @@ CREATE TABLE #tmp_productos
     destacada  BIT          NOT NULL,
     preorder   BIT          NOT NULL,
     estado     VARCHAR(20)  NOT NULL,
-    es_expansion BIT          NOT NULL
 );
 
 INSERT INTO #tmp_productos (nombre, precio, costo, descuento, marca, categoria, categoria2, destacada, preorder, estado)
@@ -281,7 +280,6 @@ CREATE TABLE #tmp_expansiones
     destacada  BIT          NOT NULL,
     preorder   BIT          NOT NULL,
     estado     VARCHAR(20)  NOT NULL,
-    es_expansion BIT          NOT NULL,
     nombre_juego_base VARCHAR(100) NOT NULL
 );
 
