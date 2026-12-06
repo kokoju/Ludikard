@@ -1,5 +1,8 @@
 services:
   backend:
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      MSSQL_USER: ludikard_app
+      MSSQL_APP_PASSWORD: ${MSSQL_APP_PASSWORD}
     volumes:
       - "./backend/app:/code/app"

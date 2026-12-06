@@ -56,8 +56,8 @@ funciona igual en local y dentro del contenedor.
 | `MSSQL_HOST` | `localhost` | Host o nombre del servicio de SQL Server. |
 | `MSSQL_PORT` | `1433` | Puerto de SQL Server. |
 | `MSSQL_DB_NAME` | `LudikardDB` | Base de datos. |
-| `MSSQL_USER` | `sa` | Usuario de conexión. |
-| `MSSQL_SA_PASSWORD` | — | Contraseña de conexión. |
+| `MSSQL_USER` | `ludikard_app` | Usuario de aplicación con mínimo privilegio. |
+| `MSSQL_APP_PASSWORD` | — (obligatoria) | Contraseña de la API; mínimo 12 caracteres. |
 | `MSSQL_DRIVER` | `ODBC Driver 18 for SQL Server` | Driver ODBC instalado. |
 | `JWT_SECRET` | — (obligatorio) | Clave de firma de los JWT. |
 | `JWT_ALGORITHM` | `HS256` | Algoritmo de firma. |
@@ -91,7 +91,7 @@ Los parámetros `OUTPUT` se declaran así:
 ## Procedimientos almacenados
 
 La base ya tiene **todos** los procedimientos que la API invoca: los crea
-Flyway desde `database/sql/migrations/` (`V1…V9`). El estado vigente es:
+Flyway desde `database/sql/migrations/` (`V1…V10`). El estado vigente es:
 
 | Dato | Valor |
 |---|---|

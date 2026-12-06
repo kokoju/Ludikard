@@ -28,7 +28,8 @@ services:
     environment:
       MSSQL_HOST: ${MSSQL_DB_NAME}
       MSSQL_PORT: ${MSSQL_PORT}
-      MSSQL_USER: sa
+      MSSQL_USER: ludikard_app
+      MSSQL_APP_PASSWORD: ${MSSQL_APP_PASSWORD}
     ports:
       - "127.0.0.1:8000:8000"
     restart: unless-stopped
@@ -39,6 +40,10 @@ services:
   flyway:
     image: flyway/flyway:latest
     container_name: flyway_migrator
+    environment:
+      # Flyway sustituye ${appPassword} en V10. La cuenta administrativa
+      # sigue siendo `sa`; este placeholder solo crea la credencial de la API.
+      FLYWAY_PLACEHOLDERS_APPPASSWORD: ${MSSQL_APP_PASSWORD}
     depends_on:
       LudikardDB:
         condition: service_healthy

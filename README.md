@@ -74,15 +74,19 @@ Ludikard/
    cd Ludikard
    ```
 
-2. Crear el archivo `.env` y cambiar la contraseña:
+2. Crear el archivo `.env` y generar las dos contraseñas:
 
    ```bash
    cp .env.example .env
+   python -c "import secrets; print('Ldu_Admin!' + secrets.token_urlsafe(24))"
+   python -c "import secrets; print('Ldu_App!' + secrets.token_urlsafe(24))"
    ```
 
    | Variable | Descripción |
    |---|---|
-   | `MSSQL_SA_PASSWORD` | Contraseña del usuario `sa`. Debe cumplir la política de complejidad de SQL Server |
+   | `MSSQL_SA_PASSWORD` | Contraseña administrativa de `sa`, usada solo por Flyway. Debe cumplir la política de complejidad de SQL Server |
+   | `MSSQL_APP_PASSWORD` | Contraseña de `ludikard_app`, usada por la API. Debe tener al menos 12 caracteres |
+   | `MSSQL_USER` | Mantener en `ludikard_app` |
    | `MSSQL_PORT` | Mantener en `1433` |
    | `MSSQL_DB_NAME` | Mantener en `LudikardDB` (coincide con el nombre del servicio y del script de creación) |
    | `JWT_SECRET` | Clave de firma de los JWT (obligatoria) |

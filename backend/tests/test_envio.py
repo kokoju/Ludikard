@@ -6,16 +6,16 @@ import pyodbc
 import pytest
 from fastapi.testclient import TestClient
 
+from app.database.session import call_procedure
 from tests.conftest import API, cabecera
 
 
 @pytest.fixture()
 def envio_id(conexion: pyodbc.Connection) -> int:
     """Id de un envío sembrado."""
-    cursor = conexion.execute("SELECT TOP 1 id FROM dbo.shipping ORDER BY id;")
-    fila = cursor.fetchone()
-    assert fila is not None, "La semilla debe tener envíos"
-    return int(fila[0])
+    resultado = call_procedure(conexion, "sp_envios_zonas_listar")
+    assert resultado.filas, "La semilla debe tener zonas de envío"
+    return int(resultado.filas[0]["id"])
 
 
 def test_listar_zonas_de_envio(http: TestClient, token_cliente: str) -> None:

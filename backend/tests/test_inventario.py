@@ -10,6 +10,7 @@ from __future__ import annotations
 import pyodbc
 from fastapi.testclient import TestClient
 
+from app.database.session import call_procedure
 from tests.conftest import API, cabecera
 
 
@@ -73,12 +74,12 @@ def test_registrar_salida_sin_existencias(
     http: TestClient, token_admin: str, conexion: pyodbc.Connection
 ) -> None:
     """Error: una salida mayor que la existencia responde 409 (código 50001)."""
-    cursor = conexion.cursor()
-    cursor.execute(
-        "SELECT quantity FROM dbo.stock WHERE product_id = 1 AND warehouse_id = 1"
+    resultado = call_procedure(
+        conexion,
+        "sp_inventario_obtener_stock",
+        {"producto_id": 1, "bodega_id": 1},
     )
-    fila = cursor.fetchone()
-    stock = fila[0] if fila else 0
+    stock = int(resultado.filas[0]["quantity"]) if resultado.filas else 0
 
     respuesta = http.post(
         f"{API}/inventario/movimientos",

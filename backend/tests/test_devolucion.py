@@ -17,6 +17,7 @@ from __future__ import annotations
 import pyodbc
 from fastapi.testclient import TestClient
 
+from app.database.session import call_procedure
 from tests.conftest import API, cabecera
 
 PASSWORD = "Ludikard2026!"
@@ -48,23 +49,27 @@ def _token(http: TestClient, email: str) -> str:
 
 def _stock(conexion: pyodbc.Connection, producto_id: int) -> int:
     """Existencias del producto en la bodega central."""
-    cursor = conexion.execute(
-        "SELECT quantity FROM dbo.stock WHERE product_id = ? AND warehouse_id = 1;",
-        (producto_id,),
+    resultado = call_procedure(
+        conexion,
+        "sp_inventario_obtener_stock",
+        {"producto_id": producto_id, "bodega_id": 1},
     )
-    fila = cursor.fetchone()
-    assert fila is not None
-    return int(fila[0])
+    assert resultado.filas
+    return int(resultado.filas[0]["quantity"])
 
 
 def _reintegros(conexion: pyodbc.Connection, pedido_id: int) -> int:
     """Movimientos `add`/`return` del pedido (reintegros de inventario)."""
-    cursor = conexion.execute(
-        "SELECT COUNT(*) FROM dbo.audit_inventory "
-        "WHERE order_id = ? AND action = 'add' AND reason = 'return';",
-        (pedido_id,),
+    resultado = call_procedure(
+        conexion,
+        "sp_inventario_listar_movimientos",
+        {"pedido_id": pedido_id, "limit": 500},
     )
-    return int(cursor.fetchone()[0])
+    return sum(
+        1
+        for movimiento in resultado.filas
+        if movimiento["action"] == "add" and movimiento["reason"] == "return"
+    )
 
 
 def _solicitar(http: TestClient, token: str, **cuerpo) -> dict:
