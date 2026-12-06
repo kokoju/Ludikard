@@ -146,3 +146,20 @@ Ninguno de la tarea 4.
 - Carrito presenta un campo adaptable con el error al lado, muestra el cupón aplicado y vuelve a habilitar «Remover» si la API todavía devuelve un cupón.
 - Checkout separa la confirmación del pedido del refresco posterior. Si falla el refresco, conserva la confirmación y el carrito previo queda invalidado para impedir reenvíos.
 - Las pruebas de integración registraron pedidos con y sin cupón. Edge recorrió la aplicación, el rechazo y la remoción del cupón y confirmó ambos pedidos en la API.
+
+## Tarea 9 · Cuenta suspendida
+
+- El login comprueba bcrypt antes del estado. Las credenciales incorrectas y los correos desconocidos reciben el mismo 401. Una cuenta suspendida con credenciales correctas recibe 403 `ACCOUNT_SUSPENDED`.
+- La dependencia de autenticación comprueba el estado vigente con el procedimiento de usuario por ID. Si se suspende una cuenta con sesión, la siguiente petición autenticada recibe el mismo 403 y el frontend la devuelve al login con el aviso.
+- `suspension_reason` y `suspended_by` son datos internos. V15 añade una cuenta suspendida de prueba después de V7.
+- Pytest cubre credenciales correctas e incorrectas, correo desconocido, cuenta activa y suspensión posterior al login. Edge comprobó ambos avisos de suspensión.
+
+## Verificación de cierre
+
+- Línea base restaurada con V1 a V11 y 240 pruebas aprobadas. El perfil restringido de Windows no pudo usar TLS de ODBC ni la caché de pytest. Con el perfil de ejecución autorizado, la misma suite pasó sin advertencias.
+- Después del recorrido en Edge, la base se restauró a la semilla y Flyway aplicó V1 a V15. La suite de cierre aprobó 254 pruebas con advertencias tratadas como errores. Las verificaciones de navegador registraron cero excepciones JavaScript.
+- Se conservó el usuario SQL de mínimo privilegio. La auditoría en la suite valida cero inconsistencias en el envío de los 32 pedidos sembrados.
+
+## Pendientes
+
+- El slug, SKU, jugadores, duración y edad pueden mostrarse cuando existan datos y contrato de catálogo.

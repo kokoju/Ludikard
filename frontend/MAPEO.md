@@ -1359,6 +1359,10 @@ y la lista «Top Clientes por Monto»).
   `access_token` + `usuario` y llama a `redirigirSegunRol()` (`client` →
   `catalogo.html`, `admin` → `admin/html/dashboard.html`). Si al abrir la pantalla
   ya hay sesión vigente, redirige de inmediato.
+- Una credencial incorrecta recibe 401 genérico. Una credencial correcta de
+  una cuenta suspendida recibe 403 `ACCOUNT_SUSPENDED` con `message`. Si una
+  petición autenticada recibe ese mismo código, se borra la sesión y el login
+  muestra el aviso. El motivo y la identidad del administrador son internos.
 - Registro con `Ludikard.auth.registro` (`POST /api/v1/usuarios/registro`): la UI
   pide «NOMBRE COMPLETO» y el JS deriva `first_name`/`last_name` (partiendo el
   nombre) y `username` (sanitizando el local-part del correo); `role` no se manda

@@ -20,6 +20,7 @@ import pyodbc
 
 from app.core.exceptions import (
     CredencialesInvalidasError,
+    CuentaSuspendidaError,
     NotFoundError,
     translating_sql_errors,
 )
@@ -35,6 +36,9 @@ from app.schemas.usuario_schema import UsuarioCrear
 # Rol con el que nace **siempre** una cuenta creada por el registro público.
 # El administrador se convierte en tal con `PUT /usuarios/{id}/rol`.
 ROLE_CLIENTE_REGISTRO = "client"
+
+# Mantiene el trabajo de bcrypt también cuando el correo no existe.
+HASH_CREDENCIAL_INEXISTENTE = hash_password("credencial-inexistente")
 
 
 def tamano_avatar(url: str) -> int:
@@ -105,12 +109,12 @@ class UsuarioService:
         with translating_sql_errors():
             usuario = self.repo.obtener_por_email(connection, email)
 
-        if usuario is None:
+        password_hash = usuario["password_hash"] if usuario else HASH_CREDENCIAL_INEXISTENTE
+        password_valido = verify_password(password, password_hash)
+        if usuario is None or not password_valido:
             raise CredencialesInvalidasError("El correo o la contraseña no son correctos.")
-        if not usuario.get("is_active", False):
-            raise CredencialesInvalidasError("El usuario está inactivo.")
-        if not verify_password(password, usuario.get("password_hash", "")):
-            raise CredencialesInvalidasError("El correo o la contraseña no son correctos.")
+        if not usuario["is_active"]:
+            raise CuentaSuspendidaError()
 
         with translating_sql_errors():
             self.repo.registrar_ultimo_acceso(connection, int(usuario["id"]))

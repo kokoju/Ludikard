@@ -43,6 +43,17 @@ class LudikardError(Exception):
         return payload
 
 
+class CuentaSuspendidaError(LudikardError):
+    code = "ACCOUNT_SUSPENDED"
+    status_code = 403
+
+    def __init__(self) -> None:
+        super().__init__("Tu cuenta está suspendida. Contacta a soporte si crees que es un error.")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"code": self.code, "message": self.message}
+
+
 class NotFoundError(LudikardError):
     """El recurso solicitado no existe."""
 
