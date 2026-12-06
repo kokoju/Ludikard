@@ -1391,7 +1391,8 @@ control de sesión (catálogo y detalle).
 
 ## C2. Catálogo (home de facto)
 
-Editoriales y tipo son de selección única. La URL admite `marca` (ID) y
+El buscador compartido abre `catalogo.html?q=…`. El catálogo aplica el término
+sin recargar y lo conserva al filtrar o paginar. Editoriales y tipo son de selección única. La URL admite `marca` (ID) y
 `tipo=preventas|expansiones`. La API recibe `marca_id` y `tipo`, combinados
 con categoría, precio y búsqueda en SQL Server. Con `pagina`, la respuesta es
 `{items, total, total_paginas, pagina}` y la API ajusta una página fuera de

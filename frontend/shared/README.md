@@ -37,6 +37,7 @@ así que los scripts se referencian con rutas absolutas desde esa raíz
   <script src="/shared/js/paginacion.js" defer></script>
   <script src="/shared/js/ui.js" defer></script>
   <script src="/shared/js/header-cliente.js" defer></script>
+  <script src="/shared/js/busqueda-cliente.js" defer></script>
   <script src="/shared/js/politicas-cliente.js" defer></script>
 
   <!-- JS propio de la pantalla (defer) -->
@@ -350,6 +351,12 @@ text-on-tertiary-container font-bold shadow-sm`).
 Los badges **no tienen cifras quemadas**: el de inventario cuenta los
 productos que devuelve `GET /inventario/bajo-minimo`. Si la llamada falla, el
 contador se oculta en lugar de mostrar un número inventado.
+
+## Buscador del cliente
+
+`busqueda-cliente.js` escucha el formulario de cabecera en las siete páginas.
+Envía a `catalogo.html?q=…` o emite `ludikard:buscar` en el catálogo, donde el
+JS de la pantalla aplica el término y actualiza la URL.
 
 ## CORS
 

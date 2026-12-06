@@ -293,19 +293,6 @@
   /* Buscador del header: lleva al catálogo con la búsqueda              */
   /* ------------------------------------------------------------------ */
 
-  var buscador = document.getElementById('busqueda-header');
-  if (buscador) {
-    buscador.addEventListener('keydown', function (evento) {
-      if (evento.key !== 'Enter') {
-        return;
-      }
-      evento.preventDefault();
-      var termino = buscador.value.trim();
-      window.location.href = termino
-        ? 'catalogo.html?busqueda=' + encodeURIComponent(termino)
-        : 'catalogo.html';
-    });
-  }
 
   /* ------------------------------------------------------------------ */
   /* KPI del pie: los tres números salen de `GET /productos`             */

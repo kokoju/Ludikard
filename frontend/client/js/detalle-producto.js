@@ -99,7 +99,6 @@
   var btnNotificarme = document.getElementById('btn-notificarme');
   var btnNotificarmeLabel = document.getElementById('btn-notificarme-label');
 
-  var buscador = document.getElementById('busqueda-header');
 
   /* ------------------------------------------------------------------ */
   /* Utilidades                                                           */
@@ -274,18 +273,6 @@
     btnNotificarme.addEventListener('click', notificarme);
   }
 
-  if (buscador) {
-    buscador.addEventListener('keydown', function (evento) {
-      if (evento.key !== 'Enter') {
-        return;
-      }
-      evento.preventDefault();
-      var termino = buscador.value.trim();
-      window.location.href = termino
-        ? 'catalogo.html?busqueda=' + encodeURIComponent(termino)
-        : 'catalogo.html';
-    });
-  }
 
   /* ------------------------------------------------------------------ */
   /* Galería                                                              */

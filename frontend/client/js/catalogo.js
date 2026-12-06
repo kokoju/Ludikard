@@ -375,6 +375,9 @@
       boton.innerHTML = '<span class="material-symbols-outlined text-[14px]">close</span>';
       boton.addEventListener('click', function () {
         estado.filtros[etiqueta.clave] = '';
+        if (etiqueta.clave === 'busqueda') {
+          inputBusqueda.value = '';
+        }
         if (etiqueta.clave === 'precio_min' && inputPrecioMin) {
           inputPrecioMin.value = '';
         }
@@ -517,6 +520,12 @@
     }
     var url = new URL(window.location.href);
     url.searchParams.delete('marca_id');
+    url.searchParams.delete('busqueda');
+    if (estado.filtros.busqueda) {
+      url.searchParams.set('q', estado.filtros.busqueda);
+    } else {
+      url.searchParams.delete('q');
+    }
     if (estado.filtros.tipo) {
       url.searchParams.set('tipo', estado.filtros.tipo);
     } else {
@@ -812,16 +821,11 @@
     });
   }
 
-  var temporizadorBusqueda = null;
-  if (inputBusqueda) {
-    inputBusqueda.addEventListener('input', function () {
-      window.clearTimeout(temporizadorBusqueda);
-      temporizadorBusqueda = window.setTimeout(function () {
-        estado.filtros.busqueda = inputBusqueda.value.trim();
-        recargar();
-      }, 400);
-    });
-  }
+  inputBusqueda.form.addEventListener('ludikard:buscar', function (evento) {
+    estado.filtros.busqueda = evento.detail;
+    inputBusqueda.value = evento.detail;
+    recargar();
+  });
 
   if (btnOfertas) {
     btnOfertas.addEventListener('click', function () {
@@ -844,7 +848,7 @@
 
   function leerParametros() {
     var parametros = new URLSearchParams(window.location.search);
-    var busqueda = parametros.get('busqueda');
+    var busqueda = parametros.get('q') ?? parametros.get('busqueda');
     var categoria = parametros.get('categoria_id');
     var marca = parametros.get('marca') || parametros.get('marca_id');
     var orden = parametros.get('orden');
