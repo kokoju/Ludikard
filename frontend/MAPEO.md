@@ -1762,6 +1762,10 @@ tiempo estimado de entrega (no hay campo).
 
 ## C6. Mis pedidos
 
+Mi lista de espera usa `GET /preventas/mias?solo_en_espera=true` y quita una
+suscripción propia con `DELETE /preventas/{id}`. SQL omite los juegos lanzados
+y las suscripciones canceladas.
+
 Al cancelar, la API devuelve el estado `cancelled` y la pantalla actualiza
 el detalle y el listado. Si el filtro excluye el pedido, se selecciona Cancelados.
 La solicitud de cancelación tiene un límite de 12 segundos. Un 409 muestra el

@@ -247,3 +247,10 @@ Ninguno de la tarea 4.
 - V19 amplía `GET /resenas/mias` con paginación y datos de producto, en orden de actividad reciente. El procedimiento entrega solo filas activas del cliente autenticado con `GRANT EXECUTE` al rol de la API.
 - Perfil comparte los formularios de edición y borrado lógico con el detalle. La ficha enlaza a la reseña, se desplaza hasta ella y la resalta durante unos segundos. El detalle trae todas las reseñas activas del producto, por lo que el ancla encuentra incluso las que aparecen al final.
 - Una reseña eliminada conserva su fila y la restricción única por cliente y producto. Para un producto retirado del catálogo se conserva la gestión de la reseña en el perfil y el enlace se sustituye por «Producto no disponible».
+
+
+## Tarea 23 · Mi lista de espera
+
+- V20 filtra desde SQL los productos sin lanzar y las suscripciones vigentes. Se usa `GET /preventas/mias?solo_en_espera=true` para esperar y conservar el contrato anterior del listado sin el filtro.
+- Quitar mueve la suscripción propia a `cancelado`. El procedimiento valida el dueño bajo bloqueo y una nueva suscripción reactiva la misma fila. La notificación de administración respeta la cancelación.
+- Mis pedidos muestra los datos del juego y confirma la acción dentro de la tarjeta. Tras quitarlo se refresca la sección. Detalle y catálogo consultan el mismo filtro de espera para permitir suscribirse de nuevo.

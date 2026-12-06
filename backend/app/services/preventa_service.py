@@ -41,11 +41,11 @@ class PreventaService:
         raise NotFoundError("No se pudo leer la preventa recién registrada.")
 
     def listar_por_usuario(
-        self, connection: pyodbc.Connection, usuario_id: int
+        self, connection: pyodbc.Connection, usuario_id: int, *, solo_en_espera: bool = False
     ) -> list[dict[str, Any]]:
         """Preventas del cliente autenticado."""
         with translating_sql_errors():
-            return self.repo.listar_por_usuario(connection, usuario_id)
+            return self.repo.listar_por_usuario(connection, usuario_id, solo_en_espera=solo_en_espera)
 
     def listar_por_producto(
         self, connection: pyodbc.Connection, producto_id: int

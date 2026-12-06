@@ -212,6 +212,32 @@ La cancelación está disponible <strong class="text-on-surface">exclusivamente 
 </div>
 </div>
 </section>
+<section class="bg-surface-container-lowest rounded-2xl shadow-sm p-space-lg flex flex-col gap-space-md" aria-labelledby="espera-titulo">
+<h3 id="espera-titulo" class="font-title-sm text-title-sm font-bold">Mi lista de espera</h3>
+<div id="espera-lista" class="flex flex-col gap-3"></div>
+<template id="espera-plantilla">
+<article class="rounded-xl bg-surface-container-low p-4 flex flex-col gap-3">
+<div class="flex gap-3 items-start">
+<img data-espera-imagen alt="" loading="lazy" class="w-16 h-16 shrink-0 rounded-lg object-cover">
+<div class="min-w-0 grow">
+<a data-espera-producto class="font-bold text-primary hover:underline break-words"></a>
+<p data-espera-estado class="text-tertiary"></p>
+<p data-espera-fecha class="text-on-surface-variant text-sm"></p>
+<p data-espera-precio class="font-bold"></p>
+</div>
+</div>
+<button data-espera-quitar type="button" class="self-start rounded-lg bg-error-container text-on-error-container px-4 py-2">Quitar de la lista</button>
+<form data-espera-confirmacion class="hidden">
+<fieldset class="flex flex-wrap items-center gap-2">
+<legend class="font-bold">¿Quitar este juego de tu lista de espera?</legend>
+<p data-espera-error role="alert" class="basis-full text-sm text-error"></p>
+<button type="submit" class="rounded-lg bg-error text-on-error px-4 py-2">Quitar</button>
+<button data-espera-volver type="button" class="rounded-lg bg-surface-container-high px-4 py-2">Mantener</button>
+</fieldset>
+</form>
+</article>
+</template>
+</section>
 <!-- Devoluciones -->
 <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-space-lg flex flex-col gap-space-md">
 <div class="flex items-center gap-2">
@@ -357,4 +383,5 @@ Cancelar
 <script src="/shared/js/busqueda-cliente.js" defer></script>
 <script src="/shared/js/politicas-cliente.js" defer></script>
 <script src="../js/mis-pedidos.js" defer></script>
+<script src="../js/lista-espera.js" defer></script>
 </body></html>

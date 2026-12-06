@@ -636,7 +636,7 @@
     if (!esCliente()) {
       return Promise.resolve(null);
     }
-    return L.api.request('GET', '/preventas/mias').then(function (preventas) {
+    return L.api.request('GET', '/preventas/mias', {query: {solo_en_espera: true}}).then(function (preventas) {
       var lista = Array.isArray(preventas) ? preventas : [];
       preventaSuscrito = lista.filter(function (preventa) {
         return Number(preventa.product_id) === Number(productoId);

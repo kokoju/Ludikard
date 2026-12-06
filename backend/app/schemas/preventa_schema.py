@@ -43,6 +43,9 @@ class PreventaRespuesta(BaseModel):
     telefono: str | None = None
     estado: str
     estado_lanzamiento: str | None = None
+    release_date: datetime | None = None
+    precio_vigente: int | None = None
+    image_url: str | None = None
     fecha_registro: datetime
     fecha_notificacion: datetime | None = None
 

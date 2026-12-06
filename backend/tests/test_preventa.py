@@ -205,3 +205,33 @@ def test_notificar_preventa_requiere_admin(
 
     assert respuesta.status_code == 403
 
+
+
+def test_lista_espera_quita_y_reactiva_suscripcion(http: TestClient, token_cliente_sin_preventa: str) -> None:
+    headers = cabecera(token_cliente_sin_preventa)
+    catalogo = http.get(f"{API}/productos", params={"tipo": "preventas"}).json()
+    producto = next(p for p in catalogo if p["estado_lanzamiento"] != "lanzado")
+    ruta = f"{API}/preventas/mias"
+    datos = {"product_id": producto["id"], "correo": "cliente02@correo.cr"}
+    creada = http.post(f"{API}/preventas", headers=headers, json=datos)
+    assert creada.status_code == 201, creada.text
+    suscripcion = creada.json()["id"]
+    espera = http.get(ruta, params={"solo_en_espera": True}, headers=headers).json()
+    assert any(fila["id"] == suscripcion and fila["precio_vigente"] > 0 for fila in espera)
+    assert all(fila["estado_lanzamiento"] != "lanzado" for fila in espera)
+    assert http.delete(f"{API}/preventas/{suscripcion}", headers=headers).status_code == 204
+    assert not http.get(ruta, params={"solo_en_espera": True}, headers=headers).json()
+    assert http.get(ruta, headers=headers).json()[0]["estado"] == "cancelado"
+
+    reactivada = http.post(f"{API}/preventas", headers=headers, json=datos)
+    assert reactivada.status_code == 201, reactivada.text
+    assert reactivada.json()["id"] == suscripcion
+    assert reactivada.json()["estado"] == "pendiente"
+
+
+def test_no_se_puede_quitar_una_preventa_ajena(
+    http: TestClient, token_cliente: str, token_cliente_sin_preventa: str,
+) -> None:
+    propias = http.get(f"{API}/preventas/mias", headers=cabecera(token_cliente)).json()
+    resultado = http.delete(f"{API}/preventas/{propias[0]['id']}", headers=cabecera(token_cliente_sin_preventa))
+    assert resultado.status_code == 403, resultado.text

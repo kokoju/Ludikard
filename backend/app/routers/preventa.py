@@ -11,7 +11,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 
-from app.core.dependencies import Administrador, Cliente, Conexion, UsuarioActual
+from app.core.dependencies import Administrador, Cliente, Conexion
 from app.repositories.preventa_repo import PreventaRepository
 from app.schemas.preventa_schema import (
     PreventaRespuesta,
@@ -55,9 +55,10 @@ def listar_mis_preventas(
     cliente: Cliente,
     servicio: ServicioPreventa,
     connection: Conexion,
+    solo_en_espera: bool = False,
 ) -> list[PreventaRespuesta]:
     """Devuelve las preventas del cliente autenticado."""
-    return servicio.listar_por_usuario(connection, int(cliente["id"]))
+    return servicio.listar_por_usuario(connection, int(cliente["id"]), solo_en_espera=solo_en_espera)
 
 
 @router.get(
@@ -116,7 +117,7 @@ def notificar_preventa(
 )
 def cancelar_preventa(
     suscripcion_id: int,
-    usuario: UsuarioActual,
+    usuario: Cliente,
     servicio: ServicioPreventa,
     connection: Conexion,
 ) -> None:
