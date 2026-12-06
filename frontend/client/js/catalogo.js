@@ -29,6 +29,7 @@
       busqueda: '',
       categoria_id: '',
       marca_id: '',
+      tipo: '',
       precio_min: '',
       precio_max: '',
       orden: 'nombre_asc'
@@ -50,6 +51,7 @@
   var plantillaMarca = document.getElementById('plantilla-marca');
 
   var chips = document.getElementById('category-chips');
+  var filtroTipo = document.getElementById('filtro-tipo');
   var listaMarcas = document.getElementById('marcas-lista');
 
   var inputBusqueda = document.getElementById('busqueda-header');
@@ -451,6 +453,7 @@
       var query = {
         busqueda: estado.filtros.busqueda || undefined,
         marca_id: estado.filtros.marca_id || undefined,
+        tipo: estado.filtros.tipo || undefined,
         categoria_id: estado.filtros.categoria_id || undefined,
         precio_min: estado.filtros.precio_min || undefined,
         precio_max: estado.filtros.precio_max || undefined,
@@ -493,9 +496,17 @@
     });
   }
 
-  function recargar() {
+  function recargar(mantenerModo) {
+    if (mantenerModo !== true) {
+      estado.modo = 'productos';
+    }
     var url = new URL(window.location.href);
     url.searchParams.delete('marca_id');
+    if (estado.filtros.tipo) {
+      url.searchParams.set('tipo', estado.filtros.tipo);
+    } else {
+      url.searchParams.delete('tipo');
+    }
     if (estado.filtros.marca_id) {
       url.searchParams.set('marca', estado.filtros.marca_id);
     } else {
@@ -552,10 +563,10 @@
   }
 
   function cargarPreventa() {
-    L.api.request('GET', '/productos', {query: {limit: 500, offset: 0}})
+    L.api.request('GET', '/productos', {query: {tipo: 'preventas', limit: 1}})
       .then(function (productos) {
         var lista = Array.isArray(productos) ? productos : [];
-        var preventa = lista.filter(function (producto) { return producto.is_preorder; })[0];
+        var preventa = lista[0];
         if (!preventa) {
           preventaProductoId = null;
           preventaSuscrito = null;
@@ -719,6 +730,11 @@
     });
   }
 
+  filtroTipo.addEventListener('change', function () {
+    estado.filtros.tipo = filtroTipo.value;
+    recargar();
+  });
+
   if (btnRango) {
     btnRango.addEventListener('click', function () {
       estado.filtros.precio_min = inputPrecioMin && inputPrecioMin.value ? inputPrecioMin.value : '';
@@ -750,6 +766,8 @@
       estado.filtros.busqueda = '';
       estado.filtros.categoria_id = '';
       estado.filtros.marca_id = '';
+      estado.filtros.tipo = '';
+      filtroTipo.value = '';
       estado.filtros.precio_min = '';
       estado.filtros.precio_max = '';
       estado.filtros.orden = 'nombre_asc';
@@ -794,7 +812,7 @@
   if (btnOfertas) {
     btnOfertas.addEventListener('click', function () {
       estado.modo = estado.modo === 'ofertas' ? 'productos' : 'ofertas';
-      recargar();
+      recargar(true);
       grid.scrollIntoView({behavior: 'smooth', block: 'start'});
     });
   }
@@ -830,6 +848,11 @@
     var categoria = parametros.get('categoria_id');
     var marca = parametros.get('marca') || parametros.get('marca_id');
     var orden = parametros.get('orden');
+    var tipo = parametros.get('tipo');
+    if (['preventas', 'expansiones'].includes(tipo)) {
+      estado.filtros.tipo = tipo;
+      filtroTipo.value = tipo;
+    }
 
     if (busqueda) {
       estado.filtros.busqueda = busqueda;

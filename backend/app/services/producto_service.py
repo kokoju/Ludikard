@@ -83,6 +83,7 @@ class ProductoService:
         orden: str = "nombre_asc",
         offset: int = 0,
         limit: int = 50,
+        tipo: str | None = None,
     ) -> list[dict[str, Any]]:
         """Búsqueda del catálogo público por nombre, marca, categoría y precio."""
         with translating_sql_errors():
@@ -96,6 +97,7 @@ class ProductoService:
                 orden=orden,
                 offset=offset,
                 limit=limit,
+                tipo=tipo,
             )
 
     def destacados(self, connection: pyodbc.Connection, cantidad: int = 8) -> list[dict[str, Any]]:

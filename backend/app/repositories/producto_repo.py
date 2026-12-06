@@ -123,6 +123,7 @@ class ProductoRepository:
         orden: str = "nombre_asc",
         offset: int = 0,
         limit: int = 50,
+        tipo: str | None = None,
     ) -> list[dict[str, Any]]:
         """Búsqueda del catálogo público. Llama a `sp_productos_catalogo`."""
         resultado = call_procedure(
@@ -137,6 +138,7 @@ class ProductoRepository:
                 "orden": orden,
                 "offset": offset,
                 "limit": limit,
+                "tipo": tipo,
             },
         )
         return [materializar_producto(fila) for fila in resultado.filas]

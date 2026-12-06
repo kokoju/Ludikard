@@ -1,0 +1,20 @@
+"""Filtros públicos del catálogo."""
+from fastapi.testclient import TestClient
+
+from tests.conftest import API
+
+
+def test_filtros_catalogo_por_tipo_y_combinacion(http: TestClient) -> None:
+    ruta = f"{API}/productos"
+    preventas = http.get(ruta, params={"tipo": "preventas"}).json()
+    expansiones = http.get(ruta, params={"tipo": "expansiones"}).json()
+    assert preventas and all(p["is_preorder"] or p["estado_lanzamiento"] in ("anunciado", "preventas") for p in preventas)
+    assert expansiones and all(p["is_expansion"] for p in expansiones)
+    elegida = next(p for p in expansiones if p["name"].startswith("Catan"))
+    filtros = {"tipo": "expansiones", "marca_id": elegida["brand"], "busqueda": "Catan",
+               "categoria_id": elegida["category_ids"][0], "precio_min": elegida["price"]}
+    respuesta = http.get(ruta, params=filtros)
+    assert respuesta.status_code == 200
+    assert elegida["id"] in [p["id"] for p in respuesta.json()]
+    assert all(p["brand"] == filtros["marca_id"] and p["is_expansion"] and p["price"] >= filtros["precio_min"] for p in respuesta.json())
+    assert http.get(ruta, params={"tipo": "otro"}).status_code == 422

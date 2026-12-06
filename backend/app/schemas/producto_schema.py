@@ -105,6 +105,7 @@ class ProductoRespuesta(BaseModel):
     is_active: bool = True
     is_expansion: bool = False
     base_game_id: int | None = None
+    estado_lanzamiento: str | None = None
     is_preorder: bool = False
     release_date: datetime | None = None
     stock_total: int = 0
@@ -127,7 +128,6 @@ class ProductoDetalle(ProductoRespuesta):
     disponibilidad: int = 0
     cost: int | None = None
     is_featured: bool = False
-    estado_lanzamiento: str | None = None
     resenas: list["ResenaRespuesta"] = Field(default_factory=list)
 
 

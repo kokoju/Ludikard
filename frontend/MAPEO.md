@@ -1391,6 +1391,10 @@ control de sesión (catálogo y detalle).
 
 ## C2. Catálogo (home de facto)
 
+Editoriales y tipo son de selección única. La URL admite `marca` (ID) y
+`tipo=preventas|expansiones`. La API recibe `marca_id` y `tipo`, combinados
+con categoría, precio y búsqueda en SQL Server.
+
 **Archivos:** `frontend/client/html/catalogo.html` · `frontend/client/js/catalogo.js`
 **Rol:** público (el carrito y las preventas son de cliente)
 

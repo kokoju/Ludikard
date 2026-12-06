@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, status
 
@@ -47,6 +47,7 @@ def buscar_productos(
     orden: OrdenProducto = "nombre_asc",
     offset: int = 0,
     limit: int = 50,
+    tipo: Literal["preventas", "expansiones"] | None = None,
 ) -> list[ProductoRespuesta]:
     """Búsqueda pública por nombre, marca, categoría y rango de precio."""
     return servicio.buscar_catalogo(
@@ -59,6 +60,7 @@ def buscar_productos(
         orden=orden,
         offset=offset,
         limit=limit,
+        tipo=tipo,
     )
 
 
