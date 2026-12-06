@@ -10,6 +10,8 @@ Las carpetas originales `frontend_client/` y `frontend_admin/` **no se modifican
 - JavaScript vanilla (ES2020), sin framework, sin módulos: todo es global porque el HTML llama con `onclick="..."`.
 - Fuentes: Google Fonts (Plus Jakarta Sans, Space Mono, Material Symbols Outlined).
 - Imágenes: URLs remotas de Stitch (`lh3.googleusercontent.com`), sin assets locales.
+  Las imágenes de producto que pintan las pantallas salen de la API (`product_images`);
+  si la URL no carga, `Ludikard.ui.imagenRespaldo` deja un marcador en su lugar.
 
 ## Estructura
 
@@ -47,13 +49,13 @@ no romper los `onclick=` en línea) que publican **un único global `Ludikard`**
 | Namespace | Qué resuelve |
 |---|---|
 | `Ludikard.config` | `API_BASE`, rutas de redirección, clave de `localStorage` |
-| `Ludikard.api` | `request(método, ruta, {query, body, auth, manejar401})`, `descargar(ruta, nombreArchivo)` y `ApiError` |
+| `Ludikard.api` | `request(método, ruta, {query, body, auth, manejar401})`, `descargar(ruta, nombreArchivo, opciones)` y `ApiError` |
 | `Ludikard.auth` | `login`, `registro`, `logout`, `actualizarUsuario`, sesión, `requerirAdmin()` / `requerirCliente()` |
 | `Ludikard.format` | `dinero`, `porcentajeAFraccion`, `fraccionAPorcentaje`, `fecha`, `fechaHora`, `codigo` |
 | `Ludikard.paginacion` | `offset`/`limit` con la técnica `limit + 1` |
 | `Ludikard.ui` | estados de carga/vacío/error, toasts, `escapar`, `imagenRespaldo` y errores de validación (422) |
 | `Ludikard.headerCliente` | cabecera de las 7 pantallas de cliente: nombre desde la sesión, badge del carrito (`GET /carrito`) y «Cerrar Sesión» |
-| `Ludikard.headerAdmin` | cabecera de las 11 pantallas de admin: nombre desde la sesión, «Cerrar Sesión», pantalla activa del menú y badges respaldados por la API (p. ej. bajo-mínimo de inventario) |
+| `Ludikard.headerAdmin` | cabecera de las 11 pantallas de admin: nombre desde la sesión, «Cerrar Sesión», pantalla activa del menú, badges respaldados por la API (p. ej. bajo-mínimo de inventario) y estado real de la API (`GET /health_router/health`) |
 
 **Orden de carga** (justo antes del `</body>` y **antes** del JS propio de la
 pantalla; con `defer` el orden de ejecución es el del documento):
@@ -91,12 +93,11 @@ Las pantallas de **admin** cargan los mismos seis scripts y, en lugar de
   antes de cargarlo.
 - **La cabecera no pone el guard de admin.** `header-admin.js` no llama a
   `Ludikard.auth.requerirAdmin()`: el guard va en el JS de cada pantalla
-  conectada, porque si estuviera en la cabecera las siete pantallas de admin
-  que todavía son maqueta empezarían a redirigir al login. Por eso el
-  `header-admin.js` solo pinta los ids que la pantalla trae
-  (`admin-nombre`, `admin-correo`, `cerrar-sesion-admin` y
-  `badge-inventario-bajo-minimo`) y, si no hay sesión, no borra el texto del
-  diseño.
+  (las **18** pantallas están conectadas a la API real), para que la cabecera
+  sea un componente sin permisos. Por eso el `header-admin.js` solo pinta los
+  ids que la pantalla trae (`admin-nombre`, `admin-correo`,
+  `cerrar-sesion-admin`, `badge-inventario-bajo-minimo` y los del estado de la
+  API) y, si no hay sesión, no borra el texto del diseño.
 - El contrato completo (errores normalizados, paginación, CORS) está en
   [`shared/README.md`](shared/README.md).
 

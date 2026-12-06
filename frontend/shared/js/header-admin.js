@@ -13,9 +13,11 @@
    | `marcarMenuActivo()` | marca el enlace del menú que corresponde a la pantalla abierta |
    | `cargarBadges()` | contadores del menú, respaldados por la API (sin cifras quemadas) |
    | `refrescarBadges()` | alias de `cargarBadges()` (tras registrar un movimiento, por ejemplo) |
+   | `comprobarApi()` | estado real de la API (`GET /health_router/health`) en los chips de estado |
 
    Los ids que usa (todos **opcionales**: cada pantalla trae solo los que
-   necesita; las 11 pantallas de admin traen los cuatro):
+   necesita; las 11 pantallas de admin traen los cuatro de cabecera y las que
+   pintan el chip de estado añaden los de la API):
 
    | id | qué pinta |
    |----|-----------|
@@ -23,6 +25,9 @@
    | `admin-correo` | correo del administrador de la sesión |
    | `cerrar-sesion-admin` | cierra la sesión (no hay endpoint de logout) |
    | `badge-inventario-bajo-minimo` | productos por debajo del mínimo (`GET /inventario/bajo-minimo`) |
+   | `admin-api-estado` / `admin-api-estado-cabecera` | estado real de la API |
+   | `admin-api-detalle` | servicio que responde la API |
+   | `admin-api-punto` / `admin-api-punto-cabecera` | punto de color del estado |
 
    Sin sesión, `pintarUsuario()` no borra el texto del diseño: la cabecera
    conserva el nombre que trae la pantalla.
@@ -31,6 +36,11 @@
    `GET /inventario/bajo-minimo`: se cuentan los productos que la API
    devuelve. Si la llamada falla, el badge se oculta en lugar de mostrar
    un número inventado.
+
+   **Sin estado inventado.** El chip de estado de la API se pinta con lo que
+   contesta `GET /health_router/health`: si la API responde `status: "ok"` se
+   muestra «API en línea» y el nombre del servicio; si falla, «API sin
+   conexión». Nunca se muestra un motor, un host o una transacción ficticios.
 
    El menú lateral se marca solo: cada enlace apunta a la pantalla destino
    (`href="inventario.html"`) y el script lo compara con el archivo abierto.
@@ -51,7 +61,12 @@
     nombre: 'admin-nombre',
     correo: 'admin-correo',
     cerrarSesion: 'cerrar-sesion-admin',
-    badgeBajoMinimo: 'badge-inventario-bajo-minimo'
+    badgeBajoMinimo: 'badge-inventario-bajo-minimo',
+    apiEstado: 'admin-api-estado',
+    apiEstadoCabecera: 'admin-api-estado-cabecera',
+    apiDetalle: 'admin-api-detalle',
+    apiPunto: 'admin-api-punto',
+    apiPuntoCabecera: 'admin-api-punto-cabecera'
   };
 
   /* Clases del menú lateral (las mismas del diseño de admin). */
@@ -178,6 +193,47 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Estado de la API                                                    */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Pinta el estado real de la API en los chips que trae la pantalla.
+   * No se simula: sale de `GET /health_router/health`.
+   */
+  function pintarEstadoApi(estado, detalle, hayError) {
+    texto(elemento(IDS.apiEstado), estado);
+    texto(elemento(IDS.apiEstadoCabecera), estado);
+    texto(elemento(IDS.apiDetalle), detalle);
+    [elemento(IDS.apiPunto), elemento(IDS.apiPuntoCabecera)].forEach(function (punto) {
+      if (!punto) {
+        return;
+      }
+      punto.classList.toggle('bg-tertiary-fixed', !hayError);
+      punto.classList.toggle('bg-error', hayError);
+    });
+  }
+
+  /** Consulta la salud de la API y refleja el resultado en la pantalla. */
+  function comprobarApi() {
+    if (!Raiz.api) {
+      return Promise.resolve(false);
+    }
+    return Raiz.api.request('GET', '/health_router/health', {auth: false})
+      .then(function (datos) {
+        if (datos && datos.status === 'ok') {
+          pintarEstadoApi('API en línea', datos.service || 'ludikard-backend', false);
+          return true;
+        }
+        pintarEstadoApi('API no disponible', 'Respuesta sin estado válido', true);
+        return false;
+      })
+      .catch(function () {
+        pintarEstadoApi('API sin conexión', 'Sin respuesta del backend', true);
+        return false;
+      });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Arranque                                                            */
   /* ------------------------------------------------------------------ */
 
@@ -195,6 +251,7 @@
     }
 
     cargarBadges();
+    comprobarApi();
   }
 
   Raiz.headerAdmin = {
@@ -202,7 +259,8 @@
     pintarUsuario: pintarUsuario,
     marcarMenuActivo: marcarMenuActivo,
     cargarBadges: cargarBadges,
-    refrescarBadges: cargarBadges
+    refrescarBadges: cargarBadges,
+    comprobarApi: comprobarApi
   };
 
   // Los scripts se cargan con `defer`: el DOM ya está listo aquí.

@@ -76,8 +76,11 @@ antes de cargarlo:
 > `header-cliente.js` solo pinta la cabecera donde los ids existen: en
 > `login.html` no hay cabecera de cliente y el script no hace nada.
 > Las **once** pantallas de admin cargan `header-admin.js` en su lugar; los
-> ids que la pantalla no tenga simplemente se omiten (el script no cambia nada
-> en las que todavía no tienen la cabecera conectada).
+> ids que la pantalla no tenga simplemente se omiten. **Las 18 pantallas están
+> conectadas a la API real** (rondas 3a–3c): la guard de rol
+> (`Ludikard.auth.requerirAdmin()` / `requerirCliente()`) va en el JS propio de
+> cada pantalla, **no** en la cabecera, para que una pantalla sin ids no se
+> quede sin proteger.
 
 ## `Ludikard.config`
 
@@ -114,14 +117,23 @@ Atajos: `api.get`, `api.post`, `api.put`, `api.delete`.
 
 ```js
 await Ludikard.api.descargar('/pedidos/17/pdf', 'comprobante-pedido-17.pdf');
+
+// con los filtros de la consulta (ronda 3c, A11):
+await Ludikard.api.descargar('/reportes/r10/csv', 'reporte-r10.csv', {
+  query: {desde: '2026-01-01', hasta: '2026-12-31', estado: 'confirmed'}
+});
 ```
 
-`descargar(ruta, nombreArchivo)` hace un `GET` **con la cabecera
+`descargar(ruta, nombreArchivo, opciones)` hace un `GET` **con la cabecera
 `Authorization`** y dispara la descarga del binario (un `Blob` con un
 `URL.createObjectURL`). Hace falta porque el PDF de
 `GET /pedidos/{id}/pdf` exige token: un `<a href>` no lleva la cabecera, así
 que el enlace directo no funciona. Un 401 limpia la sesión y redirige al
 login; los demás errores se lanzan como `ApiError`.
+
+`opciones` es opcional y acepta las mismas claves que `request`; la que se usa
+hoy es `query`, para que la exportación salga **con los filtros de la fuente**
+(los reportes de A11). Si se omite, la descarga sale sin parámetros.
 
 - **Token:** se manda `Authorization: Bearer <token>` **siempre** que haya
   sesión vigente. No hay lista de rutas "públicas": el backend ignora la
@@ -300,11 +312,12 @@ muestra ₡0.
 Cabecera compartida por las once pantallas de administración.
 
 ```js
-Ludikard.headerAdmin.iniciar();           // admin + menú activo + badges + «Cerrar Sesión»
+Ludikard.headerAdmin.iniciar();           // admin + menú activo + badges + estado de la API + «Cerrar Sesión»
 Ludikard.headerAdmin.pintarUsuario();     // repinta nombre y correo (tras editar el perfil)
 Ludikard.headerAdmin.marcarMenuActivo();  // marca el enlace del menú de la pantalla abierta
 Ludikard.headerAdmin.cargarBadges();      // contadores del menú, desde la API
 Ludikard.headerAdmin.refrescarBadges();   // alias de cargarBadges()
+Ludikard.headerAdmin.comprobarApi();      // GET /health_router/health → estado real de la API
 ```
 
 El script se llama solo al cargarse (los scripts van con `defer`, así que el
@@ -316,13 +329,16 @@ DOM ya está listo). Pinta **solo** los ids que la pantalla tenga:
 | `admin-correo` | correo del administrador de la sesión |
 | `cerrar-sesion-admin` | cierra la sesión (no hay endpoint de logout) |
 | `badge-inventario-bajo-minimo` | productos por debajo del mínimo (`GET /inventario/bajo-minimo`) |
+| `admin-api-estado`, `admin-api-estado-cabecera` | «API en línea» / «API sin conexión» |
+| `admin-api-detalle` | servicio que responde (`ludikard-backend`) |
+| `admin-api-punto`, `admin-api-punto-cabecera` | punto de color del estado |
 
-Las **once** pantallas de admin traen los cuatro ids, así que la cabecera es
-igual en todas: nombre y correo reales de la sesión, «Cerrar Sesión» y el
-contador de bajo mínimo. Las siete pantallas que todavía son maqueta (sus
-datos no salen de la API) no cambian de contenido: solo la cabecera pasa a
-leer de la sesión. Sin sesión, `pintarUsuario()` no borra el texto del
-diseño.
+Las **once** pantallas de admin traen los cuatro ids de cabecera, así que la
+cabecera es igual en todas: nombre y correo reales de la sesión, «Cerrar
+Sesión» y el contador de bajo mínimo. El chip de estado de la API **no se
+simula**: se pinta con lo que contesta `GET /health_router/health` («API en
+línea» con el nombre del servicio, o «API sin conexión» si la llamada falla).
+Sin sesión, `pintarUsuario()` no borra el texto del diseño.
 
 El menú lateral se marca solo: cada enlace apunta a la pantalla destino
 (`href="inventario.html"`) y el script lo compara con el archivo abierto. Las

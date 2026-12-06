@@ -6,8 +6,10 @@
 - Todo texto de la API entra con textContent o Ludikard.ui.escapar.
 - Estados de carga, vacío y error; 422 con ui.pintarErroresValidacion; 409/404 con error.mensaje; toasts; confirmación antes de acciones destructivas.
 - Contenido sin soporte en el contrato: ocúltalo o márcalo "no disponible"; no lo simules.
+- Nada de estado de motor inventado (HOST, SPID, ACID, «ENGINE READY»): el estado del backend se muestra con GET /health_router/health.
 - Ids reales de la API; códigos con format.codigo() solo para mostrar. Descuentos: porcentaje ↔ fracción con format.js. Paginación limit+1.
-- Cada pantalla de admin: Ludikard.auth.requerirAdmin() al inicio y Ludikard.headerAdmin.
+- Cada pantalla de admin: Ludikard.auth.requerirAdmin() al inicio y Ludikard.headerAdmin. El guard va en el JS de la pantalla, no en la cabecera.
+- Estado del proyecto: las 18 pantallas (7 de cliente + 11 de admin) ya están conectadas a la API real (rondas 3a–3c). No reintroduzcas datos quemados ni controles simulados.
 - Verificación: Docker local, navegador real, consola sin errores JS, pytest verde con 0 warnings, BD restaurada a la semilla (docker compose down -v + up). Salidas de pruebas resumidas, no pegadas enteras.
 - Flujo: rama por ronda, un commit por pantalla, decisiones en NOTAS_RONDA_<n>.md sin detenerse a preguntar.
 - Antes de empezar una sesión nueva: lee estas reglas, las NOTAS_RONDA_* y `git log --oneline -15`.

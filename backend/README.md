@@ -88,15 +88,21 @@ SELECT @__out_0 AS id;
 Los parámetros `OUTPUT` se declaran así:
 `{"usuario_id": "BIGINT"}` (nombre del parámetro del SP → tipo SQL).
 
-## Procedimientos almacenados pendientes
+## Procedimientos almacenados
 
-La carpeta `database/` contiene **cero** procedimientos almacenados: solo el
-DDL de las 20 tablas. Los repositorios ya invocan los SP con su nombre y
-parámetros definitivos, pero **hay que crearlos** para que la API devuelva
-datos. La lista completa está en el bloque `TODO` de cada archivo en
-`app/repositories/`.
+La base ya tiene **todos** los procedimientos que la API invoca: los crea
+Flyway desde `database/sql/migrations/` (`V1…V9`). El estado vigente es:
 
-Resumen de los SP que se esperan (82 en total):
+| Dato | Valor |
+|---|---|
+| OpenAPI | **84 paths / 105 operaciones** |
+| Llamadas a la base | **101** procedimientos distintos (91 literales + los 10 de reportes) |
+| Objetos en la base | 117 procedimientos, 7 vistas, 4 triggers, 30 tablas de aplicación |
+| Pruebas | `backend/tests/` — **229 pruebas** contra la base real |
+
+El detalle procedimiento por procedimiento (firma, columnas, códigos de error
+y traducción) está en
+[`../database/AUDITORIA_CONTRATO.md`](../database/AUDITORIA_CONTRATO.md).
 
 | Dominio | Procedimientos |
 |---|---|
@@ -109,8 +115,11 @@ Resumen de los SP que se esperan (82 en total):
 | Carrito | `sp_carrito_obtener`, `sp_carrito_agregar`, `sp_carrito_cambiar_cantidad`, `sp_carrito_eliminar_linea`, `sp_carrito_vaciar`, `sp_carrito_aplicar_cupon`, `sp_carrito_quitar_cupon` |
 | Pedidos | `sp_pedidos_confirmar`, `sp_pedidos_cambiar_estado`, `sp_pedidos_cancelar`, `sp_pedidos_historial_cliente`, `sp_pedidos_listar_todos`, `sp_pedidos_obtener_detalle` |
 | Inventario | `sp_inventario_registrar_movimiento`, `sp_inventario_listar_stock`, `sp_inventario_obtener_stock`, `sp_inventario_productos_bajo_minimo`, `sp_inventario_listar_movimientos`, `sp_inventario_listar_bodegas` |
-| Reseñas | `sp_resenas_crear`, `sp_resenas_listar_por_producto`, `sp_resenas_listar_por_usuario`, `sp_resenas_obtener_por_id`, `sp_resenas_actualizar`, `sp_resenas_eliminar` |
+| Reseñas | `sp_resenas_crear`, `sp_resenas_listar_por_producto`, `sp_resenas_listar_por_usuario`, `sp_resenas_obtener_por_id`, `sp_resenas_actualizar`, `sp_resenas_eliminar`, `sp_resenas_listar_todas`, `sp_resenas_obtener_moderacion`, `sp_AprobarResena`, `sp_Resenas_DescartarSpam` |
 | Promociones | `sp_promociones_crear`, `sp_promociones_listar`, `sp_promociones_obtener_por_id`, `sp_promociones_actualizar`, `sp_promociones_desactivar`, `sp_cupones_crear`, `sp_cupones_listar` |
+| Devoluciones | `sp_devoluciones_solicitar`, `sp_devoluciones_obtener_por_id`, `sp_devoluciones_listar_propias`, `sp_devoluciones_listar_todas`, `sp_devoluciones_resolver` |
+| Envíos y auditoría | `sp_envios_zonas_listar`, `sp_envios_calcular_costo`, `sp_envios_actualizar_estado`, `sp_auditoria_listar`, `sp_auditoria_registrar` |
+| Preventas | `sp_preventas_suscribir`, `sp_preventas_listar_por_usuario`, `sp_preventas_listar_por_producto`, `sp_preventas_pendientes`, `sp_preventas_notificar`, `sp_preventas_cancelar` |
 | Reportes | `sp_reporte_r1_top_clientes` … `sp_reporte_r10_resumen_pedidos` (10 SP) |
 
 ### Reglas para los SP

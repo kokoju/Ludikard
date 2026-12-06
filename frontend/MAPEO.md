@@ -13,12 +13,17 @@ contra el **contrato real** del backend FastAPI.
 - **Regla de este documento:** solo se citan rutas que existen literalmente en `openapi.json`.
   Cuando una pantalla necesita algo que la API no expone, se marca en **Faltantes**; no se inventan rutas.
 
-> **Estado actual del frontend:** las 18 pantallas son HTML estático exportado de Stitch.
-> **No hay una sola llamada HTTP en el repositorio frontend** (0 coincidencias de `fetch`,
-> `XMLHttpRequest`, `axios`, `Authorization` o `Bearer` en `frontend/`). Todo lo que se ve en pantalla
-> está quemado en el HTML y los `.js` solo simulan (`showToast`, `triggerSqlExecution`,
-> `triggerOrderStateCommit`, `commitCouponTransaction`, …). Por eso, en cada sección se documenta el
-> endpoint que **debería** atender cada dato o botón, no uno que hoy exista en el código.
+> **Estado actual del frontend:** las **18 pantallas (7 de cliente + 11 de admin) ya
+> hablan con la API real**. Cada pantalla tiene su JS propio (18 en total) que pide
+> los datos con `Ludikard.api` y los pinta sobre el HTML de Stitch, conservando el
+> diseño; la capa común (`frontend/shared/js/`) resuelve sesión, token, formato,
+> paginación, estados de carga/vacío/error y cabecera.
+>
+> Este documento conserva, para cada pantalla, la tabla «dato quemado → endpoint»
+> como **trazabilidad** de lo que se ocultó o se mapeó, y cierra cada bloque de
+> admin con una sección **«Estado actual (frontend conectado a la API)»** que
+> dice qué muestra hoy la pantalla, qué se ocultó (porque el contrato no lo
+> respalda) y qué queda pendiente.
 
 ---
 
@@ -79,8 +84,11 @@ Authorization: Bearer <access_token>
 `GET /api/v1/productos`, `GET /api/v1/productos/{producto_id}`, `GET /api/v1/productos/destacados`,
 `GET /api/v1/productos/ofertas`, `GET /api/v1/categorias`, `GET /api/v1/categorias/{categoria_id}`,
 `GET /api/v1/marcas`, `GET /api/v1/marcas/{marca_id}`, `GET /api/v1/promociones`,
-`GET /api/v1/promociones/{promocion_id}`, `GET /api/v1/promociones/cupones/listar`,
-`GET /api/v1/resenas/producto/{producto_id}`.
+`GET /api/v1/promociones/{promocion_id}`, `GET /api/v1/resenas/producto/{producto_id}`.
+
+> `GET /api/v1/promociones/cupones/listar` **no** es público: desde la ronda 3b
+> exige token de administrador (`security: HTTPBearer` en `openapi.json`), igual que
+> el resto del módulo de promociones.
 
 > **Capa común del frontend.** No hay lista de rutas "públicas" en el
 > cliente HTTP: `Ludikard.api` manda `Authorization: Bearer <token>` en **toda**
@@ -96,8 +104,12 @@ Authorization: Bearer <access_token>
 | | |
 |---|---|
 | **Endpoint** | `POST /api/v1/usuarios/registro` — **público** |
-| **Body** | `UsuarioCrear`: `username` *(3-30, `^[A-Za-z0-9_.-]+$`)*, `first_name` *(≤100)*, `last_name` *(≤100)*, `email` *(email)*, `password` *(8-72 chars; bcrypt trunca a 72 bytes)*, `phone_number` *(≤20, opcional)*, `role` *(patrón `^(client\|admin)$`, default `"client"`)* |
+| **Body** | `UsuarioCrear`: `username` *(3-30, `^[A-Za-z0-9_.-]+$`)*, `first_name` *(≤100)*, `last_name` *(≤100)*, `email` *(email)*, `password` *(8-72 chars; bcrypt trunca a 72 bytes)*, `phone_number` *(≤20, opcional)* — **sin `role`**: el schema tiene `extra="forbid"`, así que mandar `role` en el cuerpo devuelve **422** |
 | **Respuesta 201** | `UsuarioRespuesta` |
+
+> **El registro público solo crea clientes.** Para crear un administrador, un
+> administrador lo registra (nace como cliente) y luego llama a
+> `PUT /api/v1/usuarios/{usuario_id}/rol` con el cuerpo JSON plano `"admin"`.
 
 ### 1.5 Perfil y contraseña
 
@@ -214,7 +226,7 @@ backend (`routers/usuario.py:202`), no como campo del body.
 
 | # | Pantalla | HTML | JS propio | Rol |
 |---|---|---|---|---|
-| A1 | Dashboard | `admin/html/dashboard.html` | *(sin JS propio)* | admin |
+| A1 | Dashboard | `admin/html/dashboard.html` | `admin/js/dashboard.js` | admin |
 | A2 | Productos | `admin/html/productos.html` | `admin/js/productos.js` | admin |
 | A3 | Marcas | `admin/html/marcas.html` | `admin/js/marcas.js` | admin |
 | A4 | Categorías | `admin/html/categorias.html` | `admin/js/categorias.js` | admin |
@@ -223,15 +235,18 @@ backend (`routers/usuario.py:202`), no como campo del body.
 | A7 | Inventario | `admin/html/inventario.html` | `admin/js/inventario.js` | admin |
 | A8 | Reseñas (moderación) | `admin/html/resenas.html` | `admin/js/resenas.js` | admin |
 | A9 | Clientes | `admin/html/clientes.html` | `admin/js/clientes.js` | admin |
-| A10 | Auditoría | `admin/html/auditoria.html` | *(sin JS propio)* | admin |
-| A11 | Reportes | `admin/html/reportes.html` | *(sin JS propio)* | admin |
+| A10 | Auditoría | `admin/html/auditoria.html` | `admin/js/auditoria.js` | admin |
+| A11 | Reportes | `admin/html/reportes.html` | `admin/js/reportes.js` | admin |
 
-> No existe `client/html/index.html` (home): el inventario real son 18 HTML
-> y 15 JS (`frontend/AGENTS.md`). Las **7** pantallas de cliente cargan la
-> capa común de `frontend/shared/js/` (config → api → auth → format →
+> No existe `client/html/index.html` (home): el inventario real son **18 HTML y
+> 18 JS** (uno por pantalla, `frontend/AGENTS.md`). Las **7** pantallas de cliente
+> cargan la capa común de `frontend/shared/js/` (config → api → auth → format →
 > paginacion → ui → header-cliente) y su JS propio. Las **11** pantallas de
 > admin cargan la misma capa común, pero con `header-admin.js` en vez de
-> `header-cliente.js`.
+> `header-cliente.js`. Las **18** pantallas están conectadas a la API real
+> (rondas 3a–3c): cada JS propio empieza con su guarda de rol
+> (`Ludikard.auth.requerirAdmin()` / `requerirCliente()`) y pide sus datos con
+> `Ludikard.api`.
 
 ---
 
@@ -259,7 +274,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 
 ## A1. Panel de Control y Métricas Ejecutivas (Dashboard)
 
-**Archivos:** `frontend/admin/html/dashboard.html` · **sin JS propio** (no existe `admin/js/dashboard.js`)
+**Archivos:** `frontend/admin/html/dashboard.html` · `frontend/admin/js/dashboard.js`
 **Rol:** admin
 
 ### Datos quemados → endpoint
@@ -303,7 +318,39 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
    solo dice `{"status":"ok"}`.
 5. **Etiquetas de estado** («En preparación», «Confirmado», «Enviado», «Entregado», «Cancelado») hay que traducirlas
    a `status` del API (`processing`, `confirmed`, `shipped`, `delivered`, `cancelled`).
-6. La pantalla **no tiene JS propio**: sin refactor no hay nada que pueda invocar la API.
+6. ~~La pantalla **no tiene JS propio**~~ ✅ **resuelto**: existe `admin/js/dashboard.js` (ronda 3c).
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Select de período (mes actual, mes anterior, últimos 7 días, año en curso) que
+  define el rango de fechas de todas las consultas.
+- Ventas del período: `GET /api/v1/reportes/r4/evolucion-mensual?anio=` (serie
+  mensual) y `GET /api/v1/reportes/r9/comparacion-temporal?anio=` (variación
+  porcentual, en unidades de porcentaje: `variacion_porcentual`).
+- Pedidos y ticket promedio: `GET /api/v1/reportes/r10/resumen-pedidos` con
+  `desde`/`hasta`; el ticket se calcula **en cliente** como `ingresos / pedidos`
+  (la API no trae un total de pedidos).
+- Últimos pedidos: `GET /api/v1/pedidos/admin/listar` y, para el nombre del
+  cliente, `GET /api/v1/clientes/{user_id}`.
+- Stock crítico: `GET /api/v1/inventario/bajo-minimo` (`current_quantity`,
+  `min_stock`, `missing_units`, `suggested_restock`).
+- Distribución por categoría: `GET /api/v1/reportes/r7/rentabilidad?anio=`,
+  sumando `ingresos` por `categoria_nombre` en cliente (no existe endpoint de
+  ventas por categoría).
+- Estado del backend: `GET /health_router/health` → «API en línea» /
+  «API no disponible».
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Acumulado semestral, meta de presupuesto, proyección de cierre, retención y
+  «Top Rotación»; el estado interno del motor SQL (`ENGINE READY`,
+  `HOST: 127.0.0.1:1433`, `MSSQL v16.0 ONLINE`, `TRAN ISOLATION: RC`,
+  `ACID ENGINE`, `CR-UTC-6`). El chip de estado se sustituyó por el resultado
+  real de `GET /health_router/health`.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -1006,7 +1053,7 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 7. **Ajustar puntos**: sin endpoint.
 8. **Segmentación «VIP»**: no hay endpoint (parcial con `GET /api/v1/reportes/r1/top-clientes`).
 9. **Editar el correo del cliente**: `ClienteActualizar` solo admite `first_name`, `last_name` y `phone_number` (`PUT /api/v1/usuarios/{usuario_id}` sí acepta `email`, pero es de administración de usuarios, no de clientes).
-10. La pantalla **no tiene JS de datos**: `clientes.js` solo marca el enlace activo del sidebar ⇒ los 5 clientes son HTML estático.
+10. ~~La pantalla **no tiene JS de datos**~~ ✅ **resuelto**: `clientes.js` se conectó a la API en la ronda 3b (directorio, panel de usuarios y roles).
 
 ### Estado actual (frontend conectado a la API)
 
@@ -1064,7 +1111,7 @@ y la lista «Top Clientes por Monto»).
 
 ## A10. Auditoría Transaccional y Triggers
 
-**Archivos:** `frontend/admin/html/auditoria.html` · **sin JS propio** (no existe `admin/js/auditoria.js`; el HTML no tiene **ni un solo `id`**, ni `onclick`, ni `onsubmit`)
+**Archivos:** `frontend/admin/html/auditoria.html` · `frontend/admin/js/auditoria.js`
 **Rol:** admin (y por naturaleza sería un rol DBA/SRE)
 
 > **Veredicto: la pantalla tiene bitácora desde V8 (2026-12-03).** Antes el OpenAPI exponía 73 rutas y
@@ -1112,13 +1159,37 @@ y la lista «Top Clientes por Monto»).
 6. **Historial de cambios de precio**: `GET /api/v1/productos/{id}` solo da el precio actual; el diff está en `GET /api/v1/auditoria?entidad=products`.
 7. **Redención de cupones** (`dbo.CuponesUsados`): no hay endpoint (solo el catálogo de cupones).
 8. **Cédula del cliente en la bitácora** (`1-1920-0112`): no existe ese campo.
-9. La pantalla **es 100 % estática**: sin ids ni handlers, hoy no hay nada que pueda invocarse.
+9. ~~La pantalla **es 100 % estática**~~ ✅ **resuelto**: existe `admin/js/auditoria.js` (ronda 3c).
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado:**
+
+- Bitácora real: `GET /api/v1/auditoria` con los filtros `entidad`, `entidad_id`,
+  `desde` y `hasta`, y paginación por `offset`/`limit` (**limit + 1**: se pide una
+  fila extra para saber si hay página siguiente).
+- Pestañas de entidad con los nombres canónicos de la BD (`products`, `order`,
+  `reviews`); las entidades que aparecen en los registros se agregan solas al
+  selector. Las pestañas **no muestran conteos** (la API no los agrega).
+- Tabla con `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`,
+  `changed_by` y `changed_at`, e inspector con el detalle del registro.
+- Estados de carga, vacío y error con `Ludikard.ui`; los filtros inválidos se
+  marcan con `aria-invalid` y un mensaje bajo el campo.
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- KPIs de auditoría (eventos, triggers, rollbacks, sesiones, peso de la bitácora),
+  estado ACID, `SPID`, hash SHA-256, árbol de triggers, replay/sandbox,
+  streaming («LIVE STREAM»), IP/GUID, descarga del log, verificación de hash,
+  configuración de eventos y exportación forense JSON.
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
 ## A11. Reportes Analíticos y Financieros
 
-**Archivos:** `frontend/admin/html/reportes.html` · **sin JS propio** (no existe `admin/js/reportes.js`; el HTML no tiene **ni un solo `id`**, ni `onclick`, ni `onsubmit`)
+**Archivos:** `frontend/admin/html/reportes.html` · `frontend/admin/js/reportes.js`
 **Rol:** admin
 
 > **Nota de contrato**: los 10 reportes devuelven `list[object]` — el OpenAPI **no declara los campos**.
@@ -1141,7 +1212,7 @@ y la lista «Top Clientes por Monto»).
 | «7. Carritos Abandonados» | — | **sin endpoint**: `GET /api/v1/carrito` es el carrito del usuario autenticado, no un análisis de abandono |
 | «8. Logística GAM vs Regional» | — | **sin endpoint**: no hay rutas de envíos, zonas ni transportadoras |
 | «9. Rating y Reseñas» | parcial: `GET /api/v1/resenas/producto/{producto_id}` (público) | `ResenaRespuesta`: `id`, `product_id`, `user_id`, `user_name`, `score`, `content`, `created_at`, `updated_at` — **no hay reporte de reseñas ni moderación admin** |
-| «10. Reembolsos y Pérdidas» | parcial: `PUT /api/v1/pedidos/{pedido_id}/estado` con `status="refunded"` | `PedidoEstado`: `status`* (patrón `^(pending\|confirmed\|processing\|shipped\|delivered\|completed\|cancelled\|refunded)$`) — **no hay endpoint de devoluciones** |
+| «10. Reembolsos y Pérdidas» | `GET /api/v1/devoluciones/admin/listar` (admin) · `PUT /api/v1/pedidos/{pedido_id}/estado` con `status="refunded"` | `DevolucionRespuesta`: `id`, `order_id`, `user_id`, `motivo`, `estado`, `monto_total`, `solicitado_at`, `resuelto_at`, `resuelto_por`, `detalle[]` — **las devoluciones existen desde V8**; lo que no hay es el reporte de «pérdidas» |
 
 ### Datos quemados → endpoint
 
@@ -1176,9 +1247,10 @@ y la lista «Top Clientes por Monto»).
 
 ### Faltantes
 
-1. **4 de los 10 informes no tienen endpoint**: «4. Desglose Fiscal e IVA», «7. Carritos Abandonados»,
-   «8. Logística GAM vs Regional» y «10. Reembolsos y Pérdidas»; «5. Eficacia de Promociones» solo tiene el
-   catálogo de promociones/cupones, sin effectiveness.
+1. **3 de los 10 informes no tienen endpoint**: «4. Desglose Fiscal e IVA», «7. Carritos Abandonados» y
+   «8. Logística GAM vs Regional»; «5. Eficacia de Promociones» solo tiene el
+   catálogo de promociones/cupones, sin effectiveness. «10. Reembolsos» ya se
+   apoya en `GET /api/v1/devoluciones/admin/listar` (V8).
 2. **Recaudación de IVA**: la BD no aplica IVA (§3) y no hay facturación electrónica.
 3. **Metadatos de ejecución** (código de reporte, SP, vista, query cost, plan, caché, timestamp): sin endpoint.
 4. **Insights automatizados**: sin endpoint.
@@ -1189,6 +1261,39 @@ y la lista «Top Clientes por Monto»).
 9. **Granularidad semanal**: los reportes son mensuales; las barras semanales no tienen backing.
 10. Los **10 reportes devuelven `list[object]`**: los nombres de campo no están en el OpenAPI, sino en los
     procedimientos almacenados; conviene fijarlos con un `response_model` por reporte.
+
+### Estado actual (frontend conectado a la API)
+
+**Conectado (5 informes de los 10 del catálogo original):**
+
+| Informe | Fuentes reales | Endpoint |
+|---|---|---|
+| 1. Ventas | Detalle de pedidos · Evolución mensual · Comparación temporal | `r10/resumen-pedidos`, `r4/evolucion-mensual`, `r9/comparacion-temporal` |
+| 2. Rentabilidad | Rentabilidad por producto · Ventas por marca | `r7/rentabilidad`, `r3/ventas-mensuales-marca` |
+| 3. Inventario crítico | Inventario crítico | `r6/inventario-critico` |
+| 6. Clientes | Top de clientes · Clientes sin compras · Matriz cliente × categoría | `r1/top-clientes`, `r8/clientes-sin-compras`, `r2/matriz-cliente-categoria` |
+| 10. Reembolsos | Solicitudes de devolución | `GET /api/v1/devoluciones/admin/listar` (paginado) |
+
+- Filtros reales: rango de fechas, año, categoría (`GET /api/v1/categorias`),
+  bodega (`GET /api/v1/inventario/bodegas`) y estado; cada informe usa solo los
+  que su SP admite y la pantalla lo indica.
+- KPIs calculados con datos reales: ingresos del período (suma de `total` de
+  R10), ticket promedio (`ingresos / pedidos`) y margen
+  `utilidad_bruta / ingresos` de R7, con el período visible a la vista.
+- Exportación CSV y Excel **por fuente real** (`GET /api/v1/reportes/{codigo}/csv`
+  y `GET /api/v1/reportes/{codigo}/excel`), con los filtros del informe:
+  `Ludikard.api.descargar(ruta, nombreArchivo, {query})`. Las devoluciones
+  **no** tienen exportación (no existe endpoint para ellas).
+
+**Ocultado / eliminado (sin soporte en el contrato):**
+
+- Los informes 4 (fiscal/IVA), 5 (eficacia de promociones), 7 (carritos
+  abandonados), 8 (logística) y 9 (rating), la recaudación de IVA/DGT, los
+  metadatos de ejecución, los «insights automatizados», la rotación en días,
+  la granularidad semanal, el PDF/XML/JSON de reportes, OData/Power BI, SQL
+  Agent, el reporte personalizado y el filtro «Canal de Venta».
+
+**Pendiente:** ninguno funcional de esta pantalla.
 
 ---
 
@@ -1803,54 +1908,58 @@ seguimiento del envío (no hay courier ni número de guía).
 
 # 9. Resumen de cobertura por pantalla
 
-| # | Pantalla | Cobertura | Endpoints que la atienden | Faltante principal |
-|---|---|---|---|---|
-| A1 | Dashboard | parcial | `GET /api/v1/reportes/r4/evolucion-mensual`, `r9/comparacion-temporal`, `r10/resumen-pedidos`, `r7/rentabilidad`, `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/inventario/bajo-minimo` | No hay endpoint de KPIs, metas ni ventas por categoría; los reportes son `list[object]` |
-| A2 | Productos | buena | `GET/POST /api/v1/productos…`, `PUT /api/v1/productos/{id}`, `PUT /api/v1/productos/{id}/estado`, `POST/DELETE /api/v1/productos/{id}/categorias/{categoria_id}`, `POST /api/v1/productos/{id}/imagenes`, `GET /api/v1/inventario/stock` | SKU, ficha lúdica, precio neto/IVA, flag de alerta y exportación |
-| A3 | Marcas | media | `GET/POST /api/v1/marcas`, `PUT /api/v1/marcas/{id}`, `PUT /api/v1/marcas/{id}/estado` | País/sede, contacto B2B, títulos por marca, exportación y auditoría |
-| A4 | Categorías | baja | `GET/POST /api/v1/categorias`, `PUT /api/v1/categorias/{id}`, `PUT /api/v1/categorias/{id}/estado` | Código, slug, tipo, jerarquía, descripción, flags de storefront y `DELETE` |
-| A5 | Pedidos | alta | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf`, `PUT /api/v1/envios/{id}/estado`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `GET /api/v1/auditoria` | Alta manual/B2B, courier y número de guía, KPIs de despacho |
-| A6 | Promociones y cupones | media | `GET/POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar`, `GET/POST /api/v1/promociones/cupones…` | Editar/desactivar cupón, redenciones, cupos, tipos de descuento y auditoría |
-| A7 | Inventario | media-alta | `GET /api/v1/inventario/stock`, `/stock/{producto_id}`, `/bodegas`, `/bajo-minimo`, `GET/POST /api/v1/inventario/movimientos` | SKU, reservado, ubicación, valuación FIFO, capacidad y exportación |
-| A8 | Reseñas | media (API) / **nula (UI)** | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar`, `GET /api/v1/resenas/producto/{id}` | Compra verificada, motivo de rechazo, spoiler, estado «pendiente», estadísticas y bloqueo de IP |
-| A9 | Clientes | media | `GET /api/v1/clientes`, `GET/PUT /api/v1/clientes/{id}`, `PUT /api/v1/clientes/{id}/estado`, `GET/POST /api/v1/usuarios…`, `GET /api/v1/reportes/r1/top-clientes` | Cédula, loyalty/puntos, reputación, direcciones de otro cliente, exportación y auditoría |
-| A10 | Auditoría | baja (API) / **nula (UI)** | `GET /api/v1/auditoria` | KPIs, ACID, hash, diff avanzado, streaming, exportación forense y el HTML sin ids |
-| A11 | Reportes | parcial | `GET /api/v1/reportes/r1/top-clientes` … `GET /api/v1/reportes/r10/resumen-pedidos` (los 10), `GET /api/v1/reportes/{codigo}/csv`, `GET /api/v1/reportes/{codigo}/excel` | 4 de 10 informes sin endpoint, sin metadatos, sin PDF/XML/JSON/OData |
-| C1 | Login / Registro | alta | `POST /api/v1/usuarios/login`, `POST /api/v1/usuarios/registro` | Recuperación de contraseña, «olvidé mi contraseña» y banner de commit (bug de ids) |
-| C2 | Catálogo | media-alta | `GET /api/v1/productos`, `/destacados`, `/ofertas`, `GET /api/v1/categorias`, `/marcas`, `GET /api/v1/carrito`, `POST /api/v1/carrito/items`, `POST /api/v1/preventas` | Filtros de jugadores/tiempo/stock, conteos por faceta, logout y `data-sku`→`product_id` |
-| C3 | Detalle de producto | media-alta | `GET /api/v1/productos/{id}`, `GET /api/v1/resenas/producto/{id}`, `POST /api/v1/resenas`, `POST/PUT /api/v1/carrito/items` | Combos, specs lúdicas, histograma de estrellas, compra verificada y garantía |
-| C4 | Carrito | **alta** | `GET /api/v1/carrito`, `POST/PUT/DELETE /api/v1/carrito/items/{id}`, `POST/DELETE /api/v1/carrito/cupon`, `DELETE /api/v1/carrito`, `GET /api/v1/productos/destacados` | Sin pasarela real ni reserva de stock con temporizador (ocultos) |
-| C5 | Checkout | **alta** | `GET /api/v1/carrito`, `GET/POST /api/v1/direcciones`, `GET /api/v1/envios/costo`, `POST /api/v1/pedidos/confirmar` | El pago es **simulado** (no hay pasarela) y no hay tiempo de entrega |
-| C6 | Mis pedidos | **alta** | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/cancelar`, `GET /api/v1/pedidos/{id}/pdf`, `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones` | El contador real por estado (la API no agrega) y el seguimiento del envío |
-| C7 | Mi perfil | **alta** | `GET/PUT /api/v1/usuarios/perfil`, `POST /api/v1/usuarios/perfil/password`, `GET/POST/PUT/DELETE /api/v1/direcciones` | Cédula/RUT y facturación DGT-CR (sin endpoint) |
+| # | Pantalla | Cobertura | Frontend | Endpoints que la atienden | Faltante principal |
+|---|---|---|---|---|---|
+| A1 | Dashboard | media-alta | conectada (3c) | `GET /api/v1/reportes/r4/evolucion-mensual`, `r9/comparacion-temporal`, `r10/resumen-pedidos`, `r7/rentabilidad`, `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/clientes/{id}`, `GET /api/v1/inventario/bajo-minimo`, `GET /health_router/health` | Sin endpoint de metas, proyección ni ventas por categoría (se ocultaron); los reportes son `list[object]` |
+| A2 | Productos | buena | conectada (3a) | `GET/POST /api/v1/productos…`, `PUT /api/v1/productos/{id}`, `PUT /api/v1/productos/{id}/estado`, `POST/DELETE /api/v1/productos/{id}/categorias/{categoria_id}`, `POST /api/v1/productos/{id}/imagenes`, `GET /api/v1/inventario/stock` | SKU, ficha lúdica, precio neto/IVA, flag de alerta y exportación |
+| A3 | Marcas | media | conectada (3a) | `GET/POST /api/v1/marcas`, `PUT /api/v1/marcas/{id}`, `PUT /api/v1/marcas/{id}/estado` | País/sede, contacto B2B, títulos por marca, exportación y auditoría |
+| A4 | Categorías | baja | conectada (3a) | `GET/POST /api/v1/categorias`, `PUT /api/v1/categorias/{id}`, `PUT /api/v1/categorias/{id}/estado` | Código, slug, tipo, jerarquía, descripción, flags de storefront y `DELETE` |
+| A5 | Pedidos | alta | conectada (3b) | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf`, `PUT /api/v1/envios/{id}/estado`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `GET /api/v1/auditoria` | Alta manual/B2B, courier y número de guía, KPIs de despacho |
+| A6 | Promociones y cupones | media | conectada (3b) | `GET/POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar`, `GET/POST /api/v1/promociones/cupones…` | Editar/desactivar cupón, redenciones, cupos, tipos de descuento y auditoría |
+| A7 | Inventario | media-alta | conectada (3a) | `GET /api/v1/inventario/stock`, `/stock/{producto_id}`, `/bodegas`, `/bajo-minimo`, `GET/POST /api/v1/inventario/movimientos` | SKU, reservado, ubicación, valuación FIFO, capacidad y exportación |
+| A8 | Reseñas | media (API) / **nula (UI)** | conectada (3b) | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar`, `GET /api/v1/resenas/producto/{id}` | Compra verificada, motivo de rechazo, spoiler, estado «pendiente», estadísticas y bloqueo de IP |
+| A9 | Clientes | media | conectada (3b) | `GET /api/v1/clientes`, `GET/PUT /api/v1/clientes/{id}`, `PUT /api/v1/clientes/{id}/estado`, `GET/POST /api/v1/usuarios…`, `GET /api/v1/reportes/r1/top-clientes` | Cédula, loyalty/puntos, reputación, direcciones de otro cliente, exportación y auditoría |
+| A10 | Auditoría | baja (API) / **alta (UI)** | conectada (3c) | `GET /api/v1/auditoria` | KPIs, ACID, hash, diff avanzado, streaming y exportación forense (sin endpoint: se ocultaron) |
+| A11 | Reportes | media | conectada (3c) | `GET /api/v1/reportes/r1/top-clientes` … `GET /api/v1/reportes/r10/resumen-pedidos`, `GET /api/v1/devoluciones/admin/listar`, `GET /api/v1/reportes/{codigo}/csv`, `GET /api/v1/reportes/{codigo}/excel` | 3 de 10 informes sin endpoint (4, 7 y 8) más sin metadatos, sin PDF/XML/JSON/OData; la pantalla expone los informes 1, 2, 3, 6 y 10 |
+| C1 | Login / Registro | alta | conectada | `POST /api/v1/usuarios/login`, `POST /api/v1/usuarios/registro` | Recuperación de contraseña, «olvidé mi contraseña» y banner de commit (bug de ids) |
+| C2 | Catálogo | media-alta | conectada | `GET /api/v1/productos`, `/destacados`, `/ofertas`, `GET /api/v1/categorias`, `/marcas`, `GET /api/v1/carrito`, `POST /api/v1/carrito/items`, `POST /api/v1/preventas` | Filtros de jugadores/tiempo/stock, conteos por faceta, logout y `data-sku`→`product_id` |
+| C3 | Detalle de producto | media-alta | conectada | `GET /api/v1/productos/{id}`, `GET /api/v1/resenas/producto/{id}`, `POST /api/v1/resenas`, `POST/PUT /api/v1/carrito/items` | Combos, specs lúdicas, histograma de estrellas, compra verificada y garantía |
+| C4 | Carrito | **alta** | conectada | `GET /api/v1/carrito`, `POST/PUT/DELETE /api/v1/carrito/items/{id}`, `POST/DELETE /api/v1/carrito/cupon`, `DELETE /api/v1/carrito`, `GET /api/v1/productos/destacados` | Sin pasarela real ni reserva de stock con temporizador (ocultos) |
+| C5 | Checkout | **alta** | conectada | `GET /api/v1/carrito`, `GET/POST /api/v1/direcciones`, `GET /api/v1/envios/costo`, `POST /api/v1/pedidos/confirmar` | El pago es **simulado** (no hay pasarela) y no hay tiempo de entrega |
+| C6 | Mis pedidos | **alta** | conectada | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/cancelar`, `GET /api/v1/pedidos/{id}/pdf`, `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones` | El contador real por estado (la API no agrega) y el seguimiento del envío |
+| C7 | Mi perfil | **alta** | conectada | `GET/PUT /api/v1/usuarios/perfil`, `POST /api/v1/usuarios/perfil/password`, `GET/POST/PUT/DELETE /api/v1/direcciones` | Cédula/RUT y facturación DGT-CR (sin endpoint) |
 
 ## 9.1 Los 5 bloqueos que más pesan
 
-> **Actualizado tras la ronda 3a del frontend de admin (2026-12-05).** Las **7**
-> pantallas de cliente (C1–C7) y **4** de admin (A2, A3, A4, A7) ya hablan con
-> la API real; lo que queda por delante es el resto del **área de
-> administrador**.
+> **Actualizado tras la ronda 3c del frontend de admin (2026-12-05).** Las **18**
+> pantallas (7 de cliente + 11 de admin) ya hablan con la API real: cada una
+> tiene su JS propio con su guarda de rol y pide sus datos con `Ludikard.api`.
+> Lo que queda abierto son **huecos del contrato**, no pantallas sin conectar.
 
-1. **Las 3 pantallas admin sin JS propio** (`dashboard.html`, `auditoria.html`, `reportes.html`)
-   y las que solo hacen `alert(...)` no pueden invocar la API sin refactor: hoy **11 de las 18**
-   pantallas (las 7 de cliente y A2/A3/A4/A7) hablan con el backend.
-   → Ahora la API **sí** ofrece bitácora (`GET /api/v1/auditoria`) para A10, pero el HTML no tiene ni un `id`.
+1. ~~**Las 3 pantallas admin sin JS propio**~~ ✅ **resuelto**: `dashboard.js`,
+   `auditoria.js` y `reportes.js` se escribieron en la ronda 3c y las tres
+   pantallas quedaron conectadas (A1, A10, A11).
 2. ~~**Reseñas**~~ ✅ **resuelto**: listar, aprobar y descartar reseñas ya tienen endpoint
-   (`GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar|descartar`).
-   Falta el botón y el motivo de rechazo.
-3. ~~**Auditoría**~~ ✅ **resuelto**: `GET /api/v1/auditoria` devuelve la bitácora con diff de valor.
-   Falta el render (la pantalla es estática) y las métricas ACID/hash.
+   (`GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar|descartar`)
+   y A8 los usa (el motivo de rechazo se pide en un modal).
+3. ~~**Auditoría**~~ ✅ **resuelto**: `GET /api/v1/auditoria` devuelve la bitácora con diff de valor
+   y A10 la pinta con filtros, paginación e inspector. Lo que no existe (ACID, hash,
+   SPID, KPIs, streaming) se **ocultó**.
 4. ~~**Devoluciones**~~ ✅ **resuelto y cableado**: cliente (`POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`,
    `GET /api/v1/devoluciones/{id}`) y admin (`GET /api/v1/devoluciones/admin/listar`,
    `PUT /api/v1/devoluciones/admin/{id}/resolver`). «Mis pedidos» ya tiene el botón
-   con selección de líneas, cantidades y motivo.
-5. ~~**Identificadores**~~ ✅ **resuelto en cliente**: el frontend ya usa `product_id`/`id`
-   numéricos y `Ludikard.format.codigo` para mostrar los códigos. En el área de
-   admin todavía quedan `data-sku`/`#LDK-2024-XXXX` sin traducir.
+   con selección de líneas, cantidades y motivo, y A11 las muestra en el informe 10.
+5. ~~**Identificadores**~~ ✅ **resuelto**: el frontend usa `product_id`/`id` numéricos y
+   `Ludikard.format.codigo` para mostrar los códigos; ya no quedan `data-sku` ni
+   `#LDK-2024-XXXX` quemados en el área de admin.
 6. **Envíos**: zonas, tarifa y estado ya tienen endpoint; faltan **courier y número de guía**
    (ni el modelo ni la BD los tienen).
 7. **Pagos**: no hay pasarela. El checkout rotula la sección «Pago simulado» y
    genera una referencia `SIM-<fecha>-<aleatorio>`.
+8. **Faltantes de contrato que ya no tienen endpoint**: metas y proyección (A1),
+   KPIs/ACID/hash de auditoría (A10), informes 4, 7 y 8 y metadatos de ejecución
+   (A11), cupones editables, tipos de descuento que no sean fracción, factura
+   electrónica, correo y alta manual de pedidos.
 
 ## 9.2 Cómo usar este documento
 
