@@ -1499,7 +1499,9 @@ activas y limita la cantidad editable. «Comprar ahora» agrega la cantidad con
 `GET /resenas/producto/{id}/permiso` requiere sesión de cliente y devuelve
 `puede_resenar` y `ya_reseno`. El resumen y la lista verificadas usan el
 campo `compra_verificada` de `resenas[]` en el detalle. El campo también está
-publicado en `GET /resenas/producto/{id}`.
+publicado en `GET /resenas/producto/{id}`. Los controles de la tarjeta propia
+usan `PUT /resenas/{resena_id}` con `score` y `content` y `DELETE /resenas/{resena_id}`
+tras confirmar en la tarjeta. La respuesta actualiza el resumen y la lista.
 
 **Archivos:** `frontend/client/html/detalle-producto.html` · `frontend/client/js/detalle-producto.js`
 **Rol:** público para ver / cliente para comprar y reseñar

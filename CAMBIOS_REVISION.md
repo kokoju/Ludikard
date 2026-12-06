@@ -228,3 +228,15 @@ Ninguno de la tarea 4.
 - Edge mostró que escribir mantenía 50 resultados hasta enviar el formulario. El catálogo ahora consulta con una espera de 300 ms, reinicia a la primera página, sincroniza `q` y descarta respuestas de búsquedas anteriores.
 - Antes del cambio, la API devolvía 1 para «codigo» y 0 para «código», 0 para «Devir» y 50 para cada comodín `%` y `_`.
 - V18 busca nombre, descripción, GTIN y marca con collation insensible a mayúsculas y tildes. Escapa los comodines de LIKE y usa las mismas filas filtradas para calcular el total y paginar.
+
+## Tarea 21 · Editar y eliminar reseñas propias
+
+- Se añadieron acciones solo en tarjetas propias, con edición en la tarjeta, confirmación para eliminar y actualización del promedio y las estrellas. El texto se muestra como texto literal.
+- Se reutilizaron los endpoints y procedimientos existentes. SQL comprueba titularidad, actualiza `updated_at` con `SYSDATETIME()` y desactiva la reseña en lugar de borrar su fila. La restricción única por autor y producto sigue aplicando a las reseñas desactivadas.
+- Se añadió una prueba de cambios y fechas, validaciones 422, rechazo de cambios ajenos y borrado lógico comprobado desde moderación.
+
+### Verificación en navegador
+
+- Edge comparó el total de la interfaz con la API para nombre completo y parcial, tildes, mayúsculas, GTIN, marca y caracteres especiales. La búsqueda aplicada actualizó la URL y volvió a la primera página.
+- En el detalle se probó abrir y cancelar la edición, guardar una nueva puntuación, mostrar etiquetas HTML como texto, ocultar las acciones a visitantes, cancelar la confirmación y completar el borrado. El promedio se actualizó tras ambas acciones y Edge registró cero excepciones JavaScript.
+- Se restauró la semilla. Flyway aplicó V1 a V18 desde cero y pytest aprobó 261 pruebas con advertencias tratadas como errores.

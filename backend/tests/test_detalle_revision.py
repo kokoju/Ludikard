@@ -1,4 +1,5 @@
 """Contrato del detalle de producto y publicación de reseñas verificadas."""
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import API, CLIENTE_PASSWORD, cabecera
@@ -41,3 +42,55 @@ def test_permiso_para_resenar_compra_y_resena_publicada(http: TestClient) -> Non
     assert http.get(base + "/permiso", headers=headers).json() == {
         "ya_reseno": True, "puede_resenar": False,
     }
+
+
+def test_edicion_y_borrado_logico_de_resena_propia(
+    http: TestClient, token_admin: str,
+) -> None:
+    producto = encontrar_producto(http, "7 Wonders Duel")
+    login = http.post(f"{API}/usuarios/login", json={
+        "email": "cliente02@correo.cr", "password": CLIENTE_PASSWORD,
+    })
+    propietario = cabecera(login.json()["access_token"])
+    creada = http.post(f"{API}/resenas", headers=propietario, json={
+        "product_id": producto["id"], "score": 5, "content": "Reseña original",
+    })
+    assert creada.status_code == 201, creada.text
+    anterior = creada.json()
+    ruta = f"{API}/resenas/{anterior['id']}"
+    cambios = {"score": 2, "content": "<b>Texto literal</b>"}
+    assert http.put(ruta, headers=propietario, json={**cambios, "score": 6}).status_code == 422
+    assert http.put(ruta, headers=propietario, json={**cambios, "content": "x" * 501}).status_code == 422
+
+    respuesta = http.put(ruta, headers=propietario, json=cambios)
+    assert respuesta.status_code == 200, respuesta.text
+    editada = respuesta.json()
+    assert editada["created_at"] == anterior["created_at"]
+    assert editada["updated_at"] > anterior["updated_at"]
+    assert {campo: editada[campo] for campo in cambios} == cambios
+    detalle = f"{API}/productos/{producto['id']}"
+    assert any(r["id"] == editada["id"] and r["score"] == 2 for r in http.get(detalle).json()["resenas"])
+
+    assert http.delete(ruta, headers=propietario).status_code == 204
+    assert all(r["id"] != editada["id"] for r in http.get(detalle).json()["resenas"])
+    moderacion = http.get(f"{API}/resenas/admin/listar", headers=cabecera(token_admin), params={
+        "producto_id": producto["id"], "estado": "descartada",
+    })
+    eliminada = next(r for r in moderacion.json() if r["id"] == editada["id"])
+    assert eliminada["is_active"] is False
+    assert eliminada["updated_at"] > editada["updated_at"]
+    assert http.put(ruta, headers=propietario, json=cambios).status_code == 404
+
+
+@pytest.mark.parametrize(("metodo", "esperado"), [("PUT", 404), ("DELETE", 403)])
+def test_solo_el_dueno_puede_cambiar_una_resena(
+    http: TestClient, token_cliente: str, token_admin: str, metodo: str, esperado: int,
+) -> None:
+    headers = cabecera(token_cliente)
+    perfil = http.get(f"{API}/usuarios/perfil", headers=headers).json()
+    publicadas = http.get(f"{API}/resenas/admin/listar", headers=cabecera(token_admin),
+                          params={"estado": "aprobada"}).json()
+    ajena = next(resena for resena in publicadas if resena["user_id"] != perfil["id"])
+    cuerpo = {"score": 1, "content": "Cambio ajeno"} if metodo == "PUT" else None
+    resultado = http.request(metodo, f"{API}/resenas/{ajena['id']}", headers=headers, json=cuerpo)
+    assert resultado.status_code == esperado, resultado.text

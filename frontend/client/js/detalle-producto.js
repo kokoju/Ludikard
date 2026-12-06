@@ -675,6 +675,86 @@
     return {conteo: conteo, total: total};
   }
 
+  function accionesDeResena(clon, resena) {
+    var usuario = L.auth.getUsuario();
+    if (!esCliente() || !usuario || Number(usuario.id) !== Number(resena.user_id)) {
+      return;
+    }
+    var acciones = clon.querySelector('[data-acciones-resena]');
+    var panel = clon.querySelector('[data-edicion-resena]');
+    acciones.appendChild(document.getElementById('plantilla-acciones-resena').content.cloneNode(true));
+    var editar = acciones.querySelector('[data-editar-resena]');
+    var eliminar = acciones.querySelector('[data-eliminar-resena]');
+
+    function abrirFormulario(borrar, origen) {
+      var plantilla = borrar ? 'plantilla-confirmar-resena' : 'plantilla-editar-resena';
+      panel.replaceChildren(document.getElementById(plantilla).content.cloneNode(true));
+      acciones.classList.add('hidden');
+      var formulario = panel.querySelector('form');
+      var campos = formulario.querySelector('fieldset');
+      var errorVisible = formulario.querySelector('[data-error-resena]');
+      var cancelar = formulario.querySelector('[data-cancelar-resena]');
+      if (borrar) {
+        cancelar.focus();
+      } else {
+        formulario.elements.score.value = String(resena.score);
+        formulario.elements.content.value = resena.content || '';
+        formulario.elements.content.focus();
+      }
+      cancelar.addEventListener('click', function () {
+        panel.replaceChildren();
+        acciones.classList.remove('hidden');
+        origen.focus();
+      });
+      formulario.addEventListener('submit', async function (evento) {
+        evento.preventDefault();
+        if (campos.disabled) {
+          return;
+        }
+        var cuerpo;
+        if (!borrar) {
+          var comentario = formulario.elements.content.value.trim();
+          if (!comentario) {
+            texto(errorVisible, 'Escribe tu opinión antes de guardar la reseña.');
+            formulario.elements.content.focus();
+            return;
+          }
+          cuerpo = {score: Number(formulario.elements.score.value), content: comentario};
+        }
+        texto(errorVisible, '');
+        campos.disabled = true;
+        try {
+          var actualizada = await L.api.request(borrar ? 'DELETE' : 'PUT',
+            '/resenas/' + encodeURIComponent(resena.id), {body: cuerpo, timeoutMs: 12000});
+          var producto = estado.producto;
+          producto.resenas = producto.resenas.flatMap(function (actual) {
+            if (actual.id !== resena.id) {
+              return [actual];
+            }
+            return borrar ? [] : [Object.assign({}, actual, actualizada, {
+              compra_verificada: actual.compra_verificada
+            })];
+          });
+          pintarResenas(producto.resenas);
+          cargarPermisoResena(producto.id);
+          ui.exito(borrar ? 'Reseña eliminada.' : 'Reseña actualizada.');
+        } catch (error) {
+          texto(errorVisible, mensajeError(error, 'No se pudo guardar el cambio.'));
+          if (!borrar && error.status === 422) {
+            ui.pintarErroresValidacion(error, {
+              'body.score': formulario.elements.score,
+              'body.content': formulario.elements.content
+            });
+          }
+        } finally {
+          campos.disabled = false;
+        }
+      });
+    }
+    editar.addEventListener('click', function () { abrirFormulario(false, editar); });
+    eliminar.addEventListener('click', function () { abrirFormulario(true, eliminar); });
+  }
+
   function pintarResenas(resenas) {
     var lista = Array.isArray(resenas) ? resenas.filter(function (resena) {
       return resena.compra_verificada;
@@ -721,7 +801,10 @@
       var clon = plantillaResena.content.cloneNode(true);
       texto(clon.querySelector('[data-iniciales-resena]'), iniciales(resena.user_name));
       texto(clon.querySelector('[data-autor-resena]'), resena.user_name || 'Usuario');
-      texto(clon.querySelector('[data-fecha-resena]'), format.fecha(resena.created_at));
+      var modificada = resena.updated_at && resena.updated_at !== resena.created_at;
+      texto(clon.querySelector('[data-fecha-resena]'),
+        (modificada ? 'Editada ' : '') + format.fecha(modificada ? resena.updated_at : resena.created_at));
+      accionesDeResena(clon, resena);
       var estrellas = clon.querySelector('[data-estrellas-resena]');
       pintarEstrellas(estrellas, Number(resena.score), 'text-[18px]');
       texto(clon.querySelector('[data-contenido-resena]'), resena.content || 'Sin comentario.');
