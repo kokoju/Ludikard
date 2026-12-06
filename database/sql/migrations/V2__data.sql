@@ -296,12 +296,14 @@ UPDATE dbo.products
 SET base_game_id = 1
 FROM dbo.products
 WHERE id = 2 OR id = 3;
+GO
 
 --- Actualización para Dixit Odyssey, que es una expansión de Dixit
 UPDATE dbo.products
 SET base_game_id = 31
 FROM dbo.products
 WHERE id = 32; 
+GO
 
 INSERT INTO dbo.product_categories (product_id, category_id)
 SELECT p.id, t.categoria
