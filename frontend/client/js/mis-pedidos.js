@@ -116,6 +116,7 @@
   var modalCancelacion = document.getElementById('cancellationModal');
   var motivoCancelacion = document.getElementById('motivo-cancelacion');
   var btnConfirmarCancelacion = document.getElementById('btn-confirmar-cancelacion');
+  var cancelacionError = document.getElementById('cancelacion-error');
   var cancelacionCodigo = document.getElementById('cancelacion-codigo');
   var cancelacionReferencia = document.getElementById('cancelacion-referencia');
 
@@ -483,6 +484,7 @@
       return;
     }
     var codigo = format.codigo(estado.pedidoAbierto.id);
+    texto(cancelacionError, '');
     texto(cancelacionCodigo, codigo);
     texto(cancelacionReferencia, codigo);
     if (motivoCancelacion) {
@@ -492,9 +494,10 @@
   }
 
   function confirmarCancelacion() {
-    if (!estado.pedidoAbierto) {
+    if (!estado.pedidoAbierto || btnConfirmarCancelacion.disabled) {
       return;
     }
+    texto(cancelacionError, '');
     var cuerpo = {};
     var motivo = motivoCancelacion ? motivoCancelacion.value.trim() : '';
     if (motivo) {
@@ -512,7 +515,9 @@
       })
       .catch(function (error) {
         if (error && error.status === 409) {
-          ui.fallo(mensajeError(error, 'No se pudo cancelar el pedido.'));
+          var mensaje = mensajeError(error, 'No se pudo cancelar el pedido.');
+          texto(cancelacionError, mensaje);
+          ui.fallo(mensaje);
         } else if (error && error.status === 422) {
           ui.pintarErroresValidacion(error, {'body.motivo': '#motivo-cancelacion'});
           ui.fallo(mensajeError(error, 'El motivo no es válido.'));
@@ -520,7 +525,7 @@
           ui.fallo(mensajeError(error, 'No se pudo cancelar el pedido.'));
         }
       })
-      .then(function () {
+      .finally(function () {
         if (btnConfirmarCancelacion) {
           btnConfirmarCancelacion.disabled = false;
         }

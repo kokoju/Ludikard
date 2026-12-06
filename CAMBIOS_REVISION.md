@@ -133,3 +133,10 @@ Ninguno de la tarea 4.
 - El resumen y la lista muestran reseñas con compra verificada. El permiso para publicar consulta las reglas de compra y duplicado de la BD.
 - Edge comprobó imagen, enlace de expansión a juego base, lista de expansiones, límite de stock, producto inexistente y acceso al checkout. Pytest cubre relación y precio de expansión, permiso y publicación verificada.
 - El catálogo admite enlaces por ID. La BD carece de slug de producto y de campos de SKU, jugadores, duración y edad, por lo que esos datos quedan fuera de la ficha.
+
+## Tarea 7 · Cancelación y restitución de inventario
+
+- V13 consulta el catálogo de transiciones y conserva el estado canónico `cancelled`. El reembolso total y la cancelación cambian únicamente pagos `approved` a `refunded`. Una devolución parcial mantiene el estado del pago del pedido.
+- El reintegro toma las unidades vendidas menos las ya devueltas, por producto y bodega de origen. La cabecera serializa las operaciones del mismo pedido y el stock se bloquea con `UPDLOCK/HOLDLOCK` en orden de producto y bodega. La trazabilidad incoherente aborta con 50026.
+- Mis pedidos vuelve a cargar el listado tras el éxito y deja visible el mensaje de un 409 dentro de la confirmación.
+- Se reprodujo LDK-0018 con María Vargas, dos líneas de 2 y 3 unidades, pago aprobado y envío pendiente. SQL y pytest verificaron el reintegro en las bodegas de venta. Edge confirmó la cancelación y la actualización del listado. Pytest también comprobó los rechazos de pedidos ya cancelados, enviados y entregados. Una prueba SQL con rollback confirmó los cuatro estados de pago y la reversión completa al provocar 50026.
