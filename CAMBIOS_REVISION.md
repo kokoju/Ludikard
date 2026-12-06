@@ -125,3 +125,11 @@ Ninguno de la tarea 4.
 - V12 guarda el nombre, enlace, tamaño y tipo en `files`. El procedimiento reemplaza el avatar bajo un bloqueo de la fila del usuario. Un índice filtrado garantiza un solo avatar activo y la migración concilia los registros existentes con `users.avatar_id`.
 - Se intenta HEAD en direcciones públicas con un límite de dos segundos para la conexión y lectura, sin seguir redirecciones. Se guarda `file_size = 0` si el tamaño es desconocido.
 - Pytest cubre URL válida, URL malformada, extensión inválida y reemplazo. Edge mostró el avatar guardado y SQL confirmó cero usuarios con múltiples avatares activos.
+
+## Tarea 6 · Detalle de producto
+
+- Se conservó el diseño de la referencia y se eliminó el ancho fijo de exportación. El detalle usa el ID real de catálogo, con estados de carga y error. El precio vigente y las expansiones provienen de SQL Server mediante V14.
+- El selector admite edición y botones con límite de stock, y «Comprar ahora» abre el checkout tras agregar la cantidad. La preventa usa el estado de lanzamiento de la BD.
+- El resumen y la lista muestran reseñas con compra verificada. El permiso para publicar consulta las reglas de compra y duplicado de la BD.
+- Edge comprobó imagen, enlace de expansión a juego base, lista de expansiones, límite de stock, producto inexistente y acceso al checkout. Pytest cubre relación y precio de expansión, permiso y publicación verificada.
+- El catálogo admite enlaces por ID. La BD carece de slug de producto y de campos de SKU, jugadores, duración y edad, por lo que esos datos quedan fuera de la ficha.

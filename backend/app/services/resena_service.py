@@ -21,6 +21,10 @@ class ResenaService:
     def __init__(self, repo: ResenaRepository) -> None:
         self.repo = repo
 
+    def permiso(self, connection: pyodbc.Connection, producto_id: int, usuario_id: int) -> dict[str, Any]:
+        with translating_sql_errors():
+            return self.repo.permiso(connection, producto_id, usuario_id)
+
     def crear(
         self, connection: pyodbc.Connection, usuario_id: int, datos: ResenaCrear
     ) -> dict[str, Any]:

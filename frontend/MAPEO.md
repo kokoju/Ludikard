@@ -1480,6 +1480,15 @@ control de sesión (catálogo y detalle).
 
 ## C3. Detalle de producto
 
+El detalle usa el ID de catálogo en `?id=`. También devuelve `precio_vigente`,
+`descuento_vigente` y `expansion_ids`. La disponibilidad corresponde a bodegas
+activas y limita la cantidad editable. «Comprar ahora» agrega la cantidad con
+`POST /carrito/items` y abre el checkout tras el 201.
+`GET /resenas/producto/{id}/permiso` requiere sesión de cliente y devuelve
+`puede_resenar` y `ya_reseno`. El resumen y la lista verificadas usan el
+campo `compra_verificada` de `resenas[]` en el detalle. El campo también está
+publicado en `GET /resenas/producto/{id}`.
+
 **Archivos:** `frontend/client/html/detalle-producto.html` · `frontend/client/js/detalle-producto.js`
 **Rol:** público para ver / cliente para comprar y reseñar
 

@@ -121,6 +121,9 @@ class ProductoDetalle(ProductoRespuesta):
     `estado_lanzamiento` y `disponibilidad` a las columnas del listado.
     """
 
+    precio_vigente: int | None = None
+    descuento_vigente: Decimal | None = None
+    expansion_ids: list[int] = Field(default_factory=list)
     disponibilidad: int = 0
     cost: int | None = None
     is_featured: bool = False

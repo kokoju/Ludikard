@@ -8,7 +8,7 @@ from typing import Any
 import pyodbc
 
 from app.database.session import call_procedure
-from app.database.transformadores import materializar_producto
+from app.database.transformadores import lista_json, materializar_producto
 
 # ---------------------------------------------------------------------------
 # Contrato con los procedimientos almacenados (`database/sql/migrations/`).
@@ -168,7 +168,9 @@ class ProductoRepository:
         )
         if not resultado.filas:
             return None
-        return materializar_producto(resultado.filas[0])
+        producto = materializar_producto(resultado.filas[0])
+        producto["expansion_ids"] = lista_json(producto.get("expansion_ids"))
+        return producto
 
     def actualizar(
         self,

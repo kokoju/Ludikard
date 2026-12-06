@@ -12,6 +12,7 @@ from app.schemas.resena_schema import (
     ResenaActualizar,
     ResenaCrear,
     ResenaModeracionRespuesta,
+    ResenaPermiso,
     ResenaRespuesta,
 )
 from app.services.resena_service import ResenaService
@@ -39,6 +40,13 @@ def listar_por_producto(
 ) -> list[ResenaRespuesta]:
     """Devuelve las reseñas de un producto."""
     return servicio.listar_por_producto(connection, producto_id)
+
+
+@router.get("/producto/{producto_id}/permiso", response_model=ResenaPermiso)
+def permiso_resena(
+    producto_id: int, cliente: Cliente, servicio: ServicioResena, connection: Conexion,
+) -> ResenaPermiso:
+    return servicio.permiso(connection, producto_id, int(cliente["id"]))
 
 
 @router.get(

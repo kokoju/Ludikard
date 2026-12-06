@@ -27,6 +27,13 @@ from app.database.session import call_procedure
 class ResenaRepository:
     """Acceso a datos de reseñas mediante procedimientos almacenados."""
 
+    def permiso(self, connection: pyodbc.Connection, producto_id: int, usuario_id: int) -> dict[str, Any]:
+        resultado = call_procedure(connection, "sp_resenas_permiso", {
+            "producto_id": producto_id,
+            "usuario_id": usuario_id,
+        })
+        return resultado.filas[0]
+
     def crear(
         self,
         connection: pyodbc.Connection,
