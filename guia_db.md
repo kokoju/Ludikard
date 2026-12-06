@@ -6,7 +6,7 @@ Desde SSMS, Azure Data Studio, DBeaver o similar, con el túnel abierto:
  
 | Campo | Valor |
 |---|---|
-| Servidor | `localhost,14330` (en DBeaver: host `localhost`, puerto `14330`) |
+| Servidor | `127.0.0.1, 1433`|
 | Autenticación | SQL Server |
 | Usuario | `sa` |
 | Contraseña | `MSSQL_SA_PASSWORD` del `.env` |
