@@ -67,11 +67,12 @@ class ResenaRepository:
         return resultado.filas
 
     def listar_por_usuario(
-        self, connection: pyodbc.Connection, usuario_id: int
+        self, connection: pyodbc.Connection, usuario_id: int, *, offset: int, limit: int
     ) -> list[dict[str, Any]]:
         """Reseñas del usuario. Llama a `sp_resenas_listar_por_usuario`."""
         resultado = call_procedure(
-            connection, "sp_resenas_listar_por_usuario", {"usuario_id": usuario_id}
+            connection, "sp_resenas_listar_por_usuario",
+            {"usuario_id": usuario_id, "offset": offset, "limit": limit}
         )
         return resultado.filas
 

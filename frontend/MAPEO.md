@@ -1860,6 +1860,10 @@ seguimiento del envío (no hay courier ni número de guía).
 
 ## C7. Mi perfil
 
+Mis reseñas usa `GET /resenas/mias` con `offset` y `limit`, orden por actividad
+reciente y solo filas activas propias. Incluye imagen y ficha del producto.
+Los enlaces abren `detalle-producto.html?id=…#resena-…`.
+
 **Archivos:** `frontend/client/html/mi-perfil.html` · `frontend/client/js/mi-perfil.js`
 **Rol:** cliente
 

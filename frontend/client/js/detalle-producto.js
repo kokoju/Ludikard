@@ -675,84 +675,33 @@
     return {conteo: conteo, total: total};
   }
 
-  function accionesDeResena(clon, resena) {
-    var usuario = L.auth.getUsuario();
-    if (!esCliente() || !usuario || Number(usuario.id) !== Number(resena.user_id)) {
+  function actualizarResena(id, actualizada, borrar) {
+    var producto = estado.producto;
+    producto.resenas = producto.resenas.flatMap(function (actual) {
+      if (actual.id !== id) {
+        return [actual];
+      }
+      return borrar ? [] : [Object.assign({}, actual, actualizada, {
+        compra_verificada: actual.compra_verificada
+      })];
+    });
+    pintarResenas(producto.resenas);
+    cargarPermisoResena(producto.id);
+  }
+
+  function mostrarResenaEnlazada() {
+    var ancla = window.location.hash.slice(1);
+    if (!/^resena-[1-9]\d*$/.test(ancla)) {
       return;
     }
-    var acciones = clon.querySelector('[data-acciones-resena]');
-    var panel = clon.querySelector('[data-edicion-resena]');
-    acciones.appendChild(document.getElementById('plantilla-acciones-resena').content.cloneNode(true));
-    var editar = acciones.querySelector('[data-editar-resena]');
-    var eliminar = acciones.querySelector('[data-eliminar-resena]');
-
-    function abrirFormulario(borrar, origen) {
-      var plantilla = borrar ? 'plantilla-confirmar-resena' : 'plantilla-editar-resena';
-      panel.replaceChildren(document.getElementById(plantilla).content.cloneNode(true));
-      acciones.classList.add('hidden');
-      var formulario = panel.querySelector('form');
-      var campos = formulario.querySelector('fieldset');
-      var errorVisible = formulario.querySelector('[data-error-resena]');
-      var cancelar = formulario.querySelector('[data-cancelar-resena]');
-      if (borrar) {
-        cancelar.focus();
-      } else {
-        formulario.elements.score.value = String(resena.score);
-        formulario.elements.content.value = resena.content || '';
-        formulario.elements.content.focus();
-      }
-      cancelar.addEventListener('click', function () {
-        panel.replaceChildren();
-        acciones.classList.remove('hidden');
-        origen.focus();
-      });
-      formulario.addEventListener('submit', async function (evento) {
-        evento.preventDefault();
-        if (campos.disabled) {
-          return;
-        }
-        var cuerpo;
-        if (!borrar) {
-          var comentario = formulario.elements.content.value.trim();
-          if (!comentario) {
-            texto(errorVisible, 'Escribe tu opinión antes de guardar la reseña.');
-            formulario.elements.content.focus();
-            return;
-          }
-          cuerpo = {score: Number(formulario.elements.score.value), content: comentario};
-        }
-        texto(errorVisible, '');
-        campos.disabled = true;
-        try {
-          var actualizada = await L.api.request(borrar ? 'DELETE' : 'PUT',
-            '/resenas/' + encodeURIComponent(resena.id), {body: cuerpo, timeoutMs: 12000});
-          var producto = estado.producto;
-          producto.resenas = producto.resenas.flatMap(function (actual) {
-            if (actual.id !== resena.id) {
-              return [actual];
-            }
-            return borrar ? [] : [Object.assign({}, actual, actualizada, {
-              compra_verificada: actual.compra_verificada
-            })];
-          });
-          pintarResenas(producto.resenas);
-          cargarPermisoResena(producto.id);
-          ui.exito(borrar ? 'Reseña eliminada.' : 'Reseña actualizada.');
-        } catch (error) {
-          texto(errorVisible, mensajeError(error, 'No se pudo guardar el cambio.'));
-          if (!borrar && error.status === 422) {
-            ui.pintarErroresValidacion(error, {
-              'body.score': formulario.elements.score,
-              'body.content': formulario.elements.content
-            });
-          }
-        } finally {
-          campos.disabled = false;
-        }
-      });
+    var tarjeta = document.getElementById(ancla);
+    if (!tarjeta) {
+      return;
     }
-    editar.addEventListener('click', function () { abrirFormulario(false, editar); });
-    eliminar.addEventListener('click', function () { abrirFormulario(true, eliminar); });
+    tarjeta.classList.add('ring-2', 'ring-primary');
+    tarjeta.focus({preventScroll: true});
+    tarjeta.scrollIntoView({block: 'start'});
+    window.setTimeout(function () { tarjeta.classList.remove('ring-2', 'ring-primary'); }, 3500);
   }
 
   function pintarResenas(resenas) {
@@ -789,7 +738,12 @@
 
     resenasEstado.innerHTML = '';
     resenasGrid.innerHTML = '';
-    if (!lista.length) {
+    var usuario = L.auth.getUsuario();
+    var propiasSinVerificar = usuario && Array.isArray(resenas) ? resenas.filter(function (resena) {
+      return !resena.compra_verificada && Number(resena.user_id) === Number(usuario.id);
+    }) : [];
+    var tarjetas = lista.concat(propiasSinVerificar);
+    if (!tarjetas.length) {
       ui.vacio(resenasEstado, {
         mensaje: 'Este producto todavía no tiene reseñas',
         detalle: 'Sé la primera persona en opinar.'
@@ -797,18 +751,22 @@
       return;
     }
 
-    lista.forEach(function (resena) {
+    tarjetas.forEach(function (resena) {
       var clon = plantillaResena.content.cloneNode(true);
+      var tarjeta = clon.firstElementChild;
+      tarjeta.id = 'resena-' + resena.id;
+      tarjeta.tabIndex = -1;
+      tarjeta.classList.add('scroll-mt-48', 'md:scroll-mt-36');
       texto(clon.querySelector('[data-iniciales-resena]'), iniciales(resena.user_name));
       texto(clon.querySelector('[data-autor-resena]'), resena.user_name || 'Usuario');
-      var modificada = resena.updated_at && resena.updated_at !== resena.created_at;
-      texto(clon.querySelector('[data-fecha-resena]'),
-        (modificada ? 'Editada ' : '') + format.fecha(modificada ? resena.updated_at : resena.created_at));
-      accionesDeResena(clon, resena);
+      texto(clon.querySelector('[data-fecha-resena]'), L.resenasCliente.fecha(resena));
+      L.resenasCliente.acciones(clon, resena, function (actualizada, borrar) {
+        actualizarResena(resena.id, actualizada, borrar);
+      });
       var estrellas = clon.querySelector('[data-estrellas-resena]');
       pintarEstrellas(estrellas, Number(resena.score), 'text-[18px]');
       texto(clon.querySelector('[data-contenido-resena]'), resena.content || 'Sin comentario.');
-      texto(clon.querySelector('[data-metrica-resena]'), Number(resena.score) + ' de 5 estrellas · Compra verificada');
+      texto(clon.querySelector('[data-metrica-resena]'), Number(resena.score) + ' de 5 estrellas' + (resena.compra_verificada ? ' · Compra verificada' : ''));
       resenasGrid.appendChild(clon);
     });
   }
@@ -980,6 +938,7 @@
         detalleContenido.classList.add('flex');
         cargarRelacionados();
         pintarResenas(producto.resenas);
+        mostrarResenaEnlazada();
         cargarPermisoResena(producto.id);
       })
       .catch(function (error) {

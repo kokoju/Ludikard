@@ -240,3 +240,10 @@ Ninguno de la tarea 4.
 - Edge comparó el total de la interfaz con la API para nombre completo y parcial, tildes, mayúsculas, GTIN, marca y caracteres especiales. La búsqueda aplicada actualizó la URL y volvió a la primera página.
 - En el detalle se probó abrir y cancelar la edición, guardar una nueva puntuación, mostrar etiquetas HTML como texto, ocultar las acciones a visitantes, cancelar la confirmación y completar el borrado. El promedio se actualizó tras ambas acciones y Edge registró cero excepciones JavaScript.
 - Se restauró la semilla. Flyway aplicó V1 a V18 desde cero y pytest aprobó 261 pruebas con advertencias tratadas como errores.
+
+
+## Tarea 22 · Mis reseñas
+
+- V19 amplía `GET /resenas/mias` con paginación y datos de producto, en orden de actividad reciente. El procedimiento entrega solo filas activas del cliente autenticado con `GRANT EXECUTE` al rol de la API.
+- Perfil comparte los formularios de edición y borrado lógico con el detalle. La ficha enlaza a la reseña, se desplaza hasta ella y la resalta durante unos segundos. El detalle trae todas las reseñas activas del producto, por lo que el ancla encuentra incluso las que aparecen al final.
+- Una reseña eliminada conserva su fila y la restricción única por cliente y producto. Para un producto retirado del catálogo se conserva la gestión de la reseña en el perfil y el enlace se sustituye por «Producto no disponible».

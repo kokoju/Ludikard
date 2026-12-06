@@ -311,6 +311,30 @@ Nueva Dirección
 </div>
 </template>
 </div>
+<section class="max-w-7xl mx-auto px-margin py-space-xl w-full scroll-mt-48 md:scroll-mt-36" id="mis-resenas" aria-labelledby="mis-resenas-titulo">
+<h2 id="mis-resenas-titulo" class="font-headline-md text-headline-md mb-space-md">Mis reseñas</h2>
+<div id="mis-resenas-lista" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter"></div>
+<nav aria-label="Páginas de mis reseñas" id="mis-resenas-paginas" class="hidden gap-3 mt-space-md">
+<button id="mis-resenas-anterior" class="rounded-lg bg-surface-container px-4 py-2 disabled:opacity-40" type="button">Anterior</button>
+<button id="mis-resenas-siguiente" class="rounded-lg bg-surface-container px-4 py-2 disabled:opacity-40" type="button">Siguiente</button>
+</nav>
+<template id="mis-resenas-tarjeta">
+<article class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-3">
+<div class="flex gap-3 items-start">
+<img data-resena-imagen alt="" loading="lazy" class="w-14 h-14 shrink-0 rounded-lg object-cover bg-surface-container">
+<div class="min-w-0 grow">
+<h3 class="font-title-sm font-bold break-words" data-resena-producto></h3>
+<p class="text-on-surface-variant text-sm" data-resena-fecha></p>
+</div>
+<div data-acciones-resena></div>
+</div>
+<p data-resena-puntaje class="font-bold text-secondary"></p>
+<p data-resena-extracto class="break-words"></p>
+<a data-resena-enlace class="text-primary hover:underline self-start">Ver en el producto</a>
+<div data-edicion-resena></div>
+</article>
+</template>
+</section>
 </main>
 <footer class="w-full bg-surface-container-lowest border-t border-outline-variant/40 mt-auto"><div class="max-w-7xl mx-auto px-margin pt-space-2xl pb-space-xl"><div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter lg:gap-12 mb-space-lg"><div class="max-w-xl flex flex-col gap-space-md"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">LUDIKARD</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Tu tienda especializada en juegos de mesa modernos, cartas coleccionables, dados y miniaturas en Costa Rica. Fomentando la comunidad analógica y el pensamiento estratégico.</p><div class="flex items-center gap-space-sm pt-space-xs"></div></div><div class="flex flex-col gap-space-sm"><h3 class="font-title-md text-title-md text-on-surface font-bold">Políticas &amp; Ayuda</h3><ul class="flex flex-col gap-2 font-body-md text-body-md text-on-surface-variant"><li class="hover:text-primary transition-colors"><a data-path="politicas-envio" href="#politicas-envio">Tiempos y Tarifas de Envío</a></li><li class="hover:text-primary transition-colors"><a data-path="terminos-servicio" href="#terminos-servicio">Términos del Servicio</a></li></ul></div></div><div class="border-t border-outline-variant/30 pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex flex-col md:flex-row items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant text-center md:text-left"><span>© 2025 Ludikard Costa Rica S.A. Todos los derechos reservados.</span></div></div></div></footer>
 
@@ -325,5 +349,7 @@ Nueva Dirección
 <script src="/shared/js/header-cliente.js" defer></script>
 <script src="/shared/js/busqueda-cliente.js" defer></script>
 <script src="/shared/js/politicas-cliente.js" defer></script>
+<script src="/shared/js/resenas-cliente.js" defer></script>
 <script src="../js/mi-perfil.js" defer></script>
+<script src="../js/mis-resenas.js" defer></script>
 </body></html>

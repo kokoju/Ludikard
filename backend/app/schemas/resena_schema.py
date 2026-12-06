@@ -50,6 +50,12 @@ class ResenaRespuesta(BaseModel):
     updated_at: datetime | None = None
 
 
+class ResenaPropia(ResenaRespuesta):
+    product_name: str
+    product_active: bool
+    image_url: str | None = None
+
+
 class ResenaModeracionRespuesta(ResenaRespuesta):
     """Reseña en la vista de moderación (administración).
 

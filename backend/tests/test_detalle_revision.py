@@ -94,3 +94,19 @@ def test_solo_el_dueno_puede_cambiar_una_resena(
     cuerpo = {"score": 1, "content": "Cambio ajeno"} if metodo == "PUT" else None
     resultado = http.request(metodo, f"{API}/resenas/{ajena['id']}", headers=headers, json=cuerpo)
     assert resultado.status_code == esperado, resultado.text
+
+
+def test_mis_resenas_son_propias_activas_y_paginadas(http: TestClient, token_cliente: str) -> None:
+    ruta = f"{API}/resenas/mias"
+    headers = cabecera(token_cliente)
+    usuario = http.get(f"{API}/usuarios/perfil", headers=headers).json()
+    assert http.get(ruta).status_code == 401
+    listado = http.get(ruta, headers=headers).json()
+    assert listado and all(r["user_id"] == usuario["id"] for r in listado)
+    assert all(r["product_name"] for r in listado)
+    assert any(r["image_url"] for r in listado)
+    assert http.get(ruta, params={"limit": 1}, headers=headers).json() == listado[:1]
+    assert http.get(ruta, params={"limit": 1, "offset": 1}, headers=headers).json() == listado[1:2]
+    assert http.get(ruta, params={"offset": -1}, headers=headers).status_code == 422
+    assert http.delete(f"{API}/resenas/{listado[0]['id']}", headers=headers).status_code == 204
+    assert all(r["id"] != listado[0]["id"] for r in http.get(ruta, headers=headers).json())

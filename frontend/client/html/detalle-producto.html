@@ -373,48 +373,7 @@
 <div data-edicion-resena></div>
 </div>
 </template>
-<template id="plantilla-acciones-resena">
-<div class="flex justify-end gap-1">
-<button type="button" data-editar-resena aria-label="Editar mi reseña" class="rounded-lg p-2 text-primary hover:bg-surface-container"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">edit</span></button>
-<button type="button" data-eliminar-resena aria-label="Eliminar mi reseña" class="rounded-lg p-2 text-error hover:bg-error-container"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">delete</span></button>
-</div>
-</template>
-<template id="plantilla-editar-resena">
-<form>
-<fieldset class="flex min-w-0 flex-col gap-3">
-<label class="flex items-center gap-2">Calificación
-<select name="score" class="rounded-lg bg-surface-container-low p-2">
-<option value="1">1 estrella</option>
-<option value="2">2 estrellas</option>
-<option value="3">3 estrellas</option>
-<option value="4">4 estrellas</option>
-<option value="5">5 estrellas</option>
-</select>
-</label>
-<label class="flex flex-col gap-1">Tu reseña
-<textarea name="content" class="w-full rounded-xl bg-surface-container-low p-3" rows="4" maxlength="500" required></textarea>
-</label>
-<p role="alert" class="text-error text-sm" data-error-resena></p>
-<div class="flex flex-wrap gap-2">
-<button type="submit" class="rounded-lg bg-primary px-4 py-2 text-on-primary disabled:opacity-60">Guardar</button>
-<button type="button" data-cancelar-resena class="rounded-lg bg-surface-container px-4 py-2">Cancelar</button>
-</div>
-</fieldset>
-</form>
-</template>
-<template id="plantilla-confirmar-resena">
-<form>
-<fieldset class="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-container-low p-3">
-<legend class="font-bold">¿Eliminar tu reseña?</legend>
-<p>Dejará de mostrarse en este producto.</p>
-<p role="alert" class="text-error text-sm" data-error-resena></p>
-<div class="flex flex-wrap gap-2">
-<button type="submit" class="rounded-lg bg-error px-4 py-2 text-on-error disabled:opacity-60">Eliminar reseña</button>
-<button type="button" data-cancelar-resena class="rounded-lg bg-surface-container px-4 py-2">Cancelar</button>
-</div>
-</fieldset>
-</form>
-</template>
+
 </div>
 </div>
 </section>
@@ -436,4 +395,5 @@
 <script src="/shared/js/header-cliente.js" defer></script>
 <script src="/shared/js/busqueda-cliente.js" defer></script>
 <script src="/shared/js/politicas-cliente.js" defer></script>
+<script src="/shared/js/resenas-cliente.js" defer></script>
 <script src="../js/detalle-producto.js" defer></script></body></html>
