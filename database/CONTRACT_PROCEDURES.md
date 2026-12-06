@@ -62,27 +62,19 @@ Los parámetros `OUTPUT` se declaran así: `{"usuario_id": "BIGINT"}`.
 
 ## 2. Mapa de migraciones (Flyway)
 
-| Versión | Archivo | Contenido |
-|---|---|---|
-| `V1` | `database/sql/init/V1__createDatabase.sql` | Crea la base `LudikardDB`. |
-| `V1` | `database/sql/migrations/V1__structureBDLudikard.sql` | **Esquema completo**: 28 tablas (23 del esquema original + 5 de la extensión aditiva: `order_status_transitions`, `audit_log`, `shipping_zones`, `preventa_suscripcion`, `error_catalog`), columnas de costo/descuento, FK, CHECK, índices y las semillas de `order_status_transitions` y `error_catalog`. |
-| `V2` | `database/sql/migrations/V2__data.sql` | Datos semilla: 10 marcas, 10 categorías, 50 productos, 21 usuarios, 32 pedidos, 5 promociones, 3 cupones, 20 reseñas, 206 movimientos, 22 preventas. |
-| `V3` | `database/sql/migrations/V3__procedures.sql` | 100 procedimientos (82 canónicos + 18 alias del frontend) + rol `LudikardAppRole`. |
-| `V4` | `database/sql/migrations/V4__views.sql` | 7 vistas de lectura. |
-| `V5` | `database/sql/migrations/V5__triggers.sql` | 4 triggers (auditoría y borrado lógico/prohibido). |
-| `V6` | `database/sql/migrations/V6__reports.sql` | Reportes R1–R10 + concesión de `EXECUTE` al rol de aplicación. |
-| `V7` | `database/sql/migrations/V7__tests.sql` | 10 casos de prueba con veredicto `PASS/FAIL`; la migración falla si alguna prueba no pasa. |
-| `V7` | `database/sql/migrations/V7__tests.sql.conf` | `executeInTransaction=false`: obligatorio porque las fases negativas llaman a procedimientos con `XACT_ABORT ON`, cuyo error invalidaría la transacción de Flyway. |
-| `V8` | `database/sql/migrations/V8__devoluciones_y_moderacion_resenas.sql` | **Ampliación aditiva** (no edita `V1…V7`): 7 códigos de negocio (`50032…50038`), tablas `dbo.devolucion` y `dbo.devolucion_detalle` con FK/CHECK/índices, 7 procedimientos nuevos (`sp_resenas_listar_todas`, `sp_resenas_obtener_moderacion`, `sp_devoluciones_solicitar`, `_obtener_por_id`, `_listar_propias`, `_listar_todas`, `_resolver`) y `CREATE OR ALTER` de `sp_AprobarResena` / `sp_Resenas_DescartarSpam` para que avisen cuando la acción ya se aplicó y quede rastro en `dbo.audit_log`. |
+Flyway crea `LudikardDB` desde `database/sql/init/V1__createDatabase.sql` en `master` y luego aplica las siete migraciones de la base de aplicación.
 
-> **Numeración continua.** Las correcciones que antes vivían en
-> `V2__schema_extensions.sql` y `V9__fix_clientes_actualizar_y_devoluciones.sql`
-> se fusionaron dentro de los archivos que les correspondían (`V1` y `V3`) y
-> el resto se renumeró para no dejar huecos: la serie vigente es `V1…V8`.
->
-> **V8 es aditiva.** A partir de esa versión las correcciones del esquema se
-> aplican **en una migración nueva**; los archivos `V1…V7` ya están aplicados
-> en producción y no se editan.
+Edita el archivo de `database/sql/migrations/` que corresponda al rol del cambio. La serie de la base de aplicación se mantiene en `V1…V7`. Después de cada cambio de BD, reconstruye la base local con `docker compose down -v` y `docker compose up --build -d`.
+
+| Migración | Contenido |
+|---|---|
+| `V1__tablas.sql` | Tablas, restricciones e índices |
+| `V2__datos.sql` | Semillas y catálogos de referencia |
+| `V3__funciones_vistas_triggers.sql` | Función de envío, vistas y triggers |
+| `V4__procedimientos_clientes_catalogo.sql` | Procedimientos de clientes y catálogo |
+| `V5__procedimientos_administracion_reportes.sql` | Procedimientos de administración, reportes y auditoría |
+| `V6__seguridad.sql` | Cuenta de aplicación, rol y permisos por objeto |
+| `V7__tests.sql` | 11 pruebas SQL de aceptación fuera de la transacción de Flyway |
 
 > **Por qué V7 va fuera de la transacción de Flyway.** Las fases negativas de
 > las pruebas provoke un error en procedimientos que usan `SET XACT_ABORT ON`;

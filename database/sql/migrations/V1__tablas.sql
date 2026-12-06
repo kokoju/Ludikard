@@ -1,3 +1,5 @@
+-- Tablas, restricciones e índices de Ludikard.
+
 CREATE TABLE "filetypes"(
     "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
     "extension" VARCHAR(10) NOT NULL,
@@ -19,7 +21,7 @@ CREATE TABLE "files"(
     "deleted_at" DATETIME2 NULL
 );
 
-ALTER TABLE "files" 
+ALTER TABLE "files"
     ADD CONSTRAINT "fk_files_file_type_id" FOREIGN KEY("file_type_id") REFERENCES "filetypes"("id");
 
 ---
@@ -61,11 +63,6 @@ ALTER TABLE
     "users" ADD CONSTRAINT "fk_users_suspended_by" FOREIGN KEY("suspended_by") REFERENCES "users"("id");
 ALTER TABLE
     "users" ADD CONSTRAINT "fk_users_avatar_id" FOREIGN KEY("avatar_id") REFERENCES "avatars"("id");
--- Cierre del ciclo avatars <-> users: ahora que ambas tablas ya existen,
--- se agrega la FK que faltaba para que la base se pueda crear desde cero.
-ALTER TABLE "avatars"
-    ADD CONSTRAINT "fk_avatars_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
-
 ALTER TABLE "users" ADD CONSTRAINT "ck_unique_username" UNIQUE ("username");
 ALTER TABLE "users" ADD CONSTRAINT "ck_unique_email" UNIQUE ("email");
 ALTER TABLE "users" ADD CONSTRAINT "ck_valid_role" CHECK ("role" IN ('client', 'admin'));
@@ -298,7 +295,7 @@ CREATE TABLE "shopping_cart"(
 
 ALTER TABLE
     "shopping_cart" ADD CONSTRAINT "fk_shopping_cart_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
-ALTER TABLE 
+ALTER TABLE
     "shopping_cart" ADD CONSTRAINT "fk_shopping_cart_coupon_code" FOREIGN KEY("coupon_code") REFERENCES "coupons"("code");
 
 ALTER TABLE "shopping_cart" ADD CONSTRAINT "ck_shopping_cart_unique_user_id" UNIQUE ("user_id");
@@ -514,20 +511,6 @@ ALTER TABLE "order_status_transitions" ADD CONSTRAINT "ck_order_status_transitio
 ALTER TABLE "order_status_transitions" ADD CONSTRAINT "ck_order_status_transitions_distintos" CHECK ("from_status" <> "to_status");
 ALTER TABLE "order_status_transitions" ADD CONSTRAINT "ck_order_status_transitions_unique" UNIQUE ("from_status", "to_status");
 
--- Catálogo de transiciones: es el maestro que consulta "sp_pedidos_cambiar_estado".
-INSERT INTO "order_status_transitions" ("from_status", "to_status", "description")
-VALUES
-    ('pending',    'confirmed',  'El administrador confirma el pedido.'),
-    ('pending',    'cancelled',  'El cliente o el administrador cancela antes de preparar.'),
-    ('confirmed',  'processing', 'El pedido pasa a preparación en bodega.'),
-    ('confirmed',  'cancelled',  'Cancelación antes de la preparación.'),
-    ('processing', 'shipped',    'El pedido sale de la bodega hacia el cliente.'),
-    ('processing', 'cancelled',  'Cancelación antes del envío.'),
-    ('shipped',    'delivered',  'El pedido fue entregado al cliente.'),
-    ('shipped',    'completed',  'Alias histórico de entregado.'),
-    ('delivered',  'refunded',   'Devolución económica posterior a la entrega.'),
-    ('completed',  'refunded',   'Devolución económica posterior a la entrega.');
-
 ---
 
 -- Auditoría genérica de cambios sobre cualquier entidad.
@@ -539,7 +522,8 @@ CREATE TABLE "audit_log"(
     "old_value" VARCHAR(255) NULL,
     "new_value" VARCHAR(255) NULL,
     "changed_by" BIGINT NULL,
-    "changed_at" DATETIME2 NOT NULL CONSTRAINT "df_audit_log_changed_at" DEFAULT SYSDATETIME()
+    "changed_at" DATETIME2 NOT NULL CONSTRAINT "df_audit_log_changed_at" DEFAULT SYSDATETIME(),
+    "changed_by_name" VARCHAR(128) NULL
 );
 
 ALTER TABLE
@@ -547,17 +531,15 @@ ALTER TABLE
 
 ---
 
--- Zonas y tarifas de envío.
+-- Cobertura geográfica del envío.
 CREATE TABLE "shipping_zones"(
     "id" BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
     "name" VARCHAR(100) NOT NULL,
     "province" VARCHAR(100) NULL,
     "city" VARCHAR(100) NULL,
-    "cost" BIGINT NOT NULL,
     "is_active" BIT NOT NULL CONSTRAINT "df_shipping_zones_is_active" DEFAULT 1
 );
 
-ALTER TABLE "shipping_zones" ADD CONSTRAINT "ck_shipping_zones_cost" CHECK ("cost" >= 0);
 ALTER TABLE "shipping_zones" ADD CONSTRAINT "ck_shipping_zones_unique" UNIQUE ("name", "province", "city");
 
 ---
@@ -604,40 +586,6 @@ CREATE TABLE "error_catalog"(
 );
 
 ALTER TABLE "error_catalog" ADD CONSTRAINT "ck_error_catalog_codigo_negocio" UNIQUE ("codigo_negocio");
-
-INSERT INTO "error_catalog" ("codigo", "codigo_negocio", "modulo", "mensaje_base")
-VALUES
-    (50001, 'STOCK_INSUFICIENTE',   'inventario',  'No hay existencias suficientes para completar la operación.'),
-    (50002, 'STOCK_NEGATIVO',       'inventario',  'La operación dejaría la existencia en negativo.'),
-    (50003, 'TRANSICION_INVALIDA',  'pedidos',     'La transición de estado solicitada no está permitida.'),
-    (50004, 'CANCELACION_INVALIDA', 'pedidos',     'El pedido no se puede cancelar en su estado actual.'),
-    (50005, 'CANCELACION_YA_APLICADA', 'pedidos',  'El pedido ya fue cancelado y las existencias ya fueron reintegradas.'),
-    (50006, 'PARAMETRO_INVALIDO',   'general',     'Uno o más parámetros tienen un valor inválido.'),
-    (50007, 'NO_ENCONTRADO',        'general',     'El registro solicitado no existe.'),
-    (50008, 'DUPLICADO',            'general',     'Ya existe un registro con esos valores únicos.'),
-    (50009, 'CARRITO_VACIO',        'carrito',     'El carrito no tiene líneas para procesar.'),
-    (50010, 'PRODUCTO_INACTIVO',    'productos',   'El producto no está disponible en el catálogo.'),
-    (50011, 'DIRECCION_INVALIDA',   'direcciones', 'La dirección no existe o no pertenece al usuario.'),
-    (50012, 'METODO_PAGO_INVALIDO', 'pedidos',     'El método de pago no está permitido.'),
-    (50013, 'CUPON_INVALIDO',       'carrito',     'El cupón no existe o no está activo.'),
-    (50014, 'CUPON_VENCIDO',        'carrito',     'El cupón está vencido.'),
-    (50015, 'PROMOCION_INVALIDA',   'promociones', 'La promoción tiene un período o descuento inválido.'),
-    (50016, 'RANGO_FECHA_INVALIDO', 'general',     'El rango de fechas es inválido.'),
-    (50017, 'USUARIO_NO_ENCONTRADO','usuarios',    'El usuario no existe.'),
-    (50018, 'USUARIO_INACTIVO',     'usuarios',    'El usuario está inactivo.'),
-    (50019, 'RESENA_DUPLICADA',     'resenas',     'El cliente ya publicó una reseña para ese producto.'),
-    (50020, 'RESENA_SIN_COMPRA',    'resenas',     'Solo los clientes que compraron el producto pueden reseñarlo.'),
-    (50021, 'MOVIMIENTO_INVALIDO',  'inventario',  'El tipo o el motivo del movimiento no son válidos.'),
-    (50022, 'EXISTENCIA_NEGATIVA',  'inventario',  'La existencia no puede quedar en negativo.'),
-    (50023, 'ENVIO_SIN_ZONA',       'envios',      'No existe una zona de envío para el destino indicado.'),
-    (50024, 'ORDEN_ESTADO_INVALIDO','pedidos',     'El valor de ordenamiento solicitado no es válido.'),
-    (50025, 'CARRITO_CANTIDAD_INVALIDA', 'carrito','La cantidad debe ser un entero entre 1 y 999.'),
-    (50026, 'STOCK_SIN_REGISTRO',   'inventario',  'El producto no tiene registro de existencias en esa bodega.'),
-    (50027, 'USUARIO_NO_AUTORIZADO','general',     'El usuario no tiene permisos para realizar la operación.'),
-    (50028, 'DELETE_FISICO_PROHIBIDO', 'general', 'El borrado físico está prohibido: use la desactivación lógica.'),
-    (50029, 'PRODUCTO_NO_LANZADO',  'preventa',     'El producto ya está en el mercado o no admite preventas.'),
-    (50030, 'CONTACTO_INVALIDO',    'preventa',     'El medio de contacto seleccionado no es válido.'),
-    (50031, 'CAMPOS_OBLIGATORIOS',  'general',     'Faltan campos obligatorios para completar la operación.');
 
 ---
 
@@ -723,3 +671,89 @@ INCLUDE ("user_id", "total_price", "subtotal", "discount_amount", "shipping_cost
 CREATE NONCLUSTERED INDEX "ix_product_categories_category_id"
 ON "product_categories" ("category_id")
 INCLUDE ("product_id");
+
+-- Devoluciones y sus líneas.
+CREATE TABLE dbo.devolucion(
+    id              BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    pedido_id       BIGINT NOT NULL,
+    usuario_id      BIGINT NOT NULL,
+    motivo          NVARCHAR(500) NOT NULL,
+    -- Estados: solicitada → aprobada | rechazada | completada.
+    estado          VARCHAR(20) NOT NULL CONSTRAINT df_devolucion_estado DEFAULT 'solicitada',
+    fecha_solicitud DATETIME2 NOT NULL CONSTRAINT df_devolucion_fecha_solicitud DEFAULT SYSDATETIME(),
+    fecha_resolucion DATETIME2 NULL,
+    -- Administrador que resolvió la devolución.
+    resuelto_por    BIGINT NULL,
+    -- Monto en colones enteros (IVA incluido en los precios del pedido).
+    monto_total     BIGINT NOT NULL CONSTRAINT df_devolucion_monto_total DEFAULT 0
+);
+
+ALTER TABLE dbo.devolucion
+    ADD CONSTRAINT fk_devolucion_pedido_id FOREIGN KEY (pedido_id) REFERENCES dbo.[order] (id);
+ALTER TABLE dbo.devolucion
+    ADD CONSTRAINT fk_devolucion_usuario_id FOREIGN KEY (usuario_id) REFERENCES dbo.users (id);
+ALTER TABLE dbo.devolucion
+    ADD CONSTRAINT fk_devolucion_resuelto_por FOREIGN KEY (resuelto_por) REFERENCES dbo.users (id);
+
+ALTER TABLE dbo.devolucion
+    ADD CONSTRAINT ck_devolucion_estado CHECK (estado IN ('solicitada', 'aprobada', 'rechazada', 'completada'));
+ALTER TABLE dbo.devolucion
+    ADD CONSTRAINT ck_devolucion_monto_total CHECK (monto_total >= 0);
+ALTER TABLE dbo.devolucion
+    ADD CONSTRAINT ck_devolucion_resolucion CHECK (
+        (estado = 'solicitada' AND fecha_resolucion IS NULL AND resuelto_por IS NULL)
+     OR (estado <> 'solicitada' AND fecha_resolucion IS NOT NULL)
+    );
+
+CREATE NONCLUSTERED INDEX ix_devolucion_pedido_id
+    ON dbo.devolucion (pedido_id);
+CREATE NONCLUSTERED INDEX ix_devolucion_usuario_estado
+    ON dbo.devolucion (usuario_id, estado);
+CREATE NONCLUSTERED INDEX ix_devolucion_estado_fecha
+    ON dbo.devolucion (estado, fecha_solicitud DESC);
+
+CREATE TABLE dbo.devolucion_detalle(
+    id              BIGINT NOT NULL IDENTITY(1, 1) PRIMARY KEY,
+    devolucion_id   BIGINT NOT NULL,
+    producto_id     BIGINT NOT NULL,
+    cantidad        INT NOT NULL,
+    -- Precio unitario histórico (el del pedido, con IVA incluido).
+    precio_unitario BIGINT NOT NULL CONSTRAINT df_devolucion_detalle_precio_unitario DEFAULT 0,
+    -- Monto neto de las unidades devueltas de esta línea, en colones enteros.
+    monto           BIGINT NOT NULL CONSTRAINT df_devolucion_detalle_monto DEFAULT 0
+);
+
+ALTER TABLE dbo.devolucion_detalle
+    ADD CONSTRAINT fk_devolucion_detalle_devolucion_id FOREIGN KEY (devolucion_id) REFERENCES dbo.devolucion (id);
+ALTER TABLE dbo.devolucion_detalle
+    ADD CONSTRAINT fk_devolucion_detalle_producto_id FOREIGN KEY (producto_id) REFERENCES dbo.products (id);
+
+ALTER TABLE dbo.devolucion_detalle
+    ADD CONSTRAINT ck_devolucion_detalle_cantidad CHECK (cantidad > 0);
+ALTER TABLE dbo.devolucion_detalle
+    ADD CONSTRAINT ck_devolucion_detalle_monto CHECK (monto >= 0);
+ALTER TABLE dbo.devolucion_detalle
+    ADD CONSTRAINT ck_devolucion_detalle_unico UNIQUE (devolucion_id, producto_id);
+
+CREATE NONCLUSTERED INDEX ix_devolucion_detalle_producto_id
+    ON dbo.devolucion_detalle (producto_id);
+
+-- Regla de costo de envío.
+CREATE TABLE dbo.shipping_rule (
+    rule_code  NVARCHAR(50) NOT NULL CONSTRAINT PK_shipping_rule PRIMARY KEY,
+    rate       NUMERIC(6,4) NOT NULL,
+    base       NVARCHAR(20) NOT NULL CONSTRAINT DF_shipping_rule_base DEFAULT N'subtotal',
+    rounding   NVARCHAR(20) NOT NULL CONSTRAINT DF_shipping_rule_rounding DEFAULT N'entero',
+    created_at DATETIME2    NOT NULL CONSTRAINT DF_shipping_rule_created DEFAULT SYSDATETIME(),
+    updated_at DATETIME2    NOT NULL CONSTRAINT DF_shipping_rule_updated DEFAULT SYSDATETIME(),
+    CONSTRAINT CK_shipping_rule_rate CHECK (rate > 0 AND rate <= 1),
+    CONSTRAINT CK_shipping_rule_base CHECK (base = N'subtotal'),
+    CONSTRAINT CK_shipping_rule_rounding CHECK (rounding = N'entero')
+);
+
+CREATE UNIQUE INDEX ux_avatars_usuario_activo ON dbo.avatars(user_id) WHERE is_active = 1;
+
+-- Cierre del ciclo avatars <-> users: ahora que ambas tablas ya existen,
+-- se agrega la FK que faltaba para que la base se pueda crear desde cero.
+ALTER TABLE "avatars"
+    ADD CONSTRAINT "fk_avatars_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");

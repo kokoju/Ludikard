@@ -84,7 +84,8 @@ CREATE TABLE #tmp_resenas (
     score      SMALLINT,
     content    NVARCHAR(500),
     created_at DATETIME2(7),
-    updated_at DATETIME2(7)
+    updated_at DATETIME2(7),
+    compra_verificada BIT
 );
 
 CREATE TABLE #tmp_conteo (
@@ -680,7 +681,7 @@ BEGIN TRY
                    WHERE id = @suscripcion_id AND estado = N'notificado' AND fecha_notificacion IS NOT NULL)
         THROW 50006, N'[PRUEBA] La preventa no quedó notificada.', 1;
 
-    EXEC dbo.sp_preventas_cancelar @suscripcion_id = @suscripcion_id;
+    EXEC dbo.sp_preventas_cancelar @suscripcion_id = @suscripcion_id, @usuario_id = @usuario_id;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.preventa_suscripcion WHERE id = @suscripcion_id AND estado = N'cancelado')
         THROW 50006, N'[PRUEBA] La preventa no quedó cancelada.', 1;
@@ -832,10 +833,10 @@ BEGIN TRY
         THROW 50006, N'[PRUEBA] La reseña no devolvió identificador.', 1;
 
     DELETE FROM #tmp_resenas;
-    INSERT INTO #tmp_resenas (id, product_id, user_id, user_name, score, content, created_at, updated_at)
+    INSERT INTO #tmp_resenas (id, product_id, user_id, user_name, score, content, created_at, updated_at, compra_verificada)
     EXEC dbo.sp_resenas_listar_por_producto @producto_id = @producto_id;
 
-    IF NOT EXISTS (SELECT 1 FROM #tmp_resenas WHERE id = @resena_id AND score = 5)
+    IF NOT EXISTS (SELECT 1 FROM #tmp_resenas WHERE id = @resena_id AND score = 5 AND compra_verificada = 1)
         THROW 50006, N'[PRUEBA] La reseña no aparece en el listado del producto.', 1;
 
     EXEC dbo.sp_Resenas_DescartarSpam @resena_id = @resena_id;
@@ -947,10 +948,6 @@ GO
      1. Cada producto tiene exactamente una imagen principal.
      2. Los precios y existencias usados por las pruebas siguen vigentes.
 
-   La regla definitiva de envío (8 % del subtotal) se incorpora en la
-   migración posterior que unifica BD, backend y frontend; esta fase
-   comprueba únicamente que los productos y existencias de referencia
-   provienen de la semilla actual.
    ===================================================================== */
 DECLARE @imagenes_invalidas INT;
 DECLARE @referencias_invalidas INT;

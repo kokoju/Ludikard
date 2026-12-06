@@ -7,7 +7,7 @@ Tienda en línea de juegos de mesa y cartas, pensada para Costa Rica. El proyect
 
 | Componente | Estado |
 |---|---|
-| Base de datos | SQL Server 2022 con Flyway: esquema en `V1…V11`, **31 tablas** de aplicación, **119 procedimientos almacenados** y semilla de datos |
+| Base de datos | SQL Server 2022 con Flyway: esquema en `V1…V7`, **31 tablas** de aplicación, **123 procedimientos almacenados** y semilla de datos |
 | Backend | FastAPI + pyodbc: **85 rutas / 106 operaciones** en `openapi.json`, JWT con roles `admin` y `client`, errores normalizados |
 | Frontend | **18 de 18 pantallas conectadas a la API real** (7 de cliente + 11 de admin), cada una con su JS propio y la capa común `Ludikard` |
 
@@ -43,7 +43,7 @@ Ludikard/
 │   └── Dockerfile
 ├── database/sql/
 │   ├── init/                 # creación de la base de datos
-│   └── migrations/           # V1…V9: tablas, datos, procedimientos, vistas, triggers y reportes
+│   └── migrations/           # V1…V7 por rol
 ├── frontend/
 │   ├── client/               # 7 pantallas de la tienda (html + js propio)
 │   ├── admin/                # 11 pantallas del panel (html + js propio)
@@ -209,23 +209,19 @@ La base de la API es `http://localhost:8000/api/v1` y se puede sobrescribir con
 | Auditoría y soporte | `audit_log`, `shipping_zones`, `preventa_suscripcion`, `error_catalog` |
 | Archivos | `files`, `filetypes` |
 
-Los cambios al esquema se agregan como archivos nuevos en `database/sql/migrations/`
-(`V10__descripcion.sql`, `V11__...`). No se deben editar las migraciones ya aplicadas.
-La serie vigente es `V1…V9`:
+Edita el archivo de `database/sql/migrations/` que corresponda al rol del cambio. La serie de la base de aplicación se mantiene en `V1…V7`. Después de cada cambio de BD, reconstruye la base local con `docker compose down -v` y `docker compose up --build -d`.
 
-| Migración | Qué aplica |
+| Migración | Contenido |
 |---|---|
-| `V1__structureBDLudikard.sql` | Esquema completo: tablas, restricciones, índices y semillas de referencia |
-| `V2__data.sql` | Datos iniciales (usuarios, catálogo, warehouses) |
-| `V3__procedures.sql` | Procedimientos almacenados de la aplicación |
-| `V4__views.sql` | Vistas de consulta |
-| `V5__triggers.sql` | Triggers (incluida la bitácora `audit_log`) |
-| `V6__reports.sql` | Procedimientos de reportes R1–R10 |
-| `V7__tests.sql` | Objetos de prueba (fuera de transacción) |
-| `V8__devoluciones_y_moderacion_resenas.sql` | Devoluciones, moderación de reseñas, auditoría, envíos y 12 rutas nuevas |
-| `V9__extension_archivos_producto.sql` | Extensión de archivos/imágenes del producto |
+| `V1__tablas.sql` | Tablas, restricciones e índices |
+| `V2__datos.sql` | Semillas y catálogos de referencia |
+| `V3__funciones_vistas_triggers.sql` | Función de envío, vistas y triggers |
+| `V4__procedimientos_clientes_catalogo.sql` | Procedimientos de clientes y catálogo |
+| `V5__procedimientos_administracion_reportes.sql` | Procedimientos de administración, reportes y auditoría |
+| `V6__seguridad.sql` | Cuenta de aplicación, rol y permisos por objeto |
+| `V7__tests.sql` | 11 pruebas SQL de aceptación fuera de la transacción de Flyway |
 
-La consolidación de la serie y sus decisiones están en `database/AUDITORIA_CONTRATO.md` §8.
+La distribución y la verificación están en [CAMBIOS_REVISION.md](CAMBIOS_REVISION.md).
 
 ## Pruebas
 

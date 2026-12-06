@@ -1,6 +1,6 @@
 """Aplica un archivo .sql por lotes (separados por GO) con pyodbc.
 
-Uso: python tools/apply_sql.py database/sql/migrations/V8__....sql
+Uso: python tools/apply_sql.py ruta/al/script.sql
 
 Los lotes se ejecutan uno por uno porque SQL Server no acepta que un lote
 contenga CREATE PROCEDURE seguido de otra sentencia.

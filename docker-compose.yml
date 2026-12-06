@@ -41,7 +41,7 @@ services:
     image: flyway/flyway:latest
     container_name: flyway_migrator
     environment:
-      # Flyway sustituye ${appPassword} en V10. La cuenta administrativa
+      # Flyway sustituye ${appPassword} en V6__seguridad.sql. La cuenta administrativa
       # sigue siendo `sa`; este placeholder solo crea la credencial de la API.
       FLYWAY_PLACEHOLDERS_APPPASSWORD: ${MSSQL_APP_PASSWORD}
     depends_on:

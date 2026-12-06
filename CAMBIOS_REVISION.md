@@ -268,3 +268,50 @@ Ninguno de la tarea 4.
 - Una prueba SQL con rollback comprobó que una suscripción pendiente desaparece de la lista al cambiar el producto a `lanzado`.
 - Se revisaron las siete páginas del cliente a 1440 px y 390 px. Los flujos probados no registraron excepciones JavaScript.
 - Flyway aplicó V1 a V21 desde cero y pytest aprobó 266 pruebas con advertencias tratadas como errores. Se restauró la semilla después de las comprobaciones de navegador.
+
+## Tarea 27 · Migraciones por rol
+
+Los cambios de BD se integran en el archivo que corresponda dentro de `database/sql/migrations/V1` a `V7`. Después de cada cambio se reconstruye la BD local con `docker compose down -v` y `docker compose up --build -d`. Flyway sigue creando `LudikardDB` con el script separado de `database/sql/init` en `master` y luego aplica las siete migraciones a la base de aplicación.
+
+| Archivo vigente | Contenido |
+|---|---|
+| `V1__tablas.sql` | 31 tablas, restricciones e índices. Incluye `shipping_rule`, agrega al final la FK de `avatars` hacia `users` y define las zonas únicamente como cobertura geográfica. |
+| `V2__datos.sql` | Catálogos, imágenes de los 50 productos, cuenta suspendida y datos semilla. Calcula los totales de los 32 pedidos al insertarlos con la tasa de `shipping_rule`; pagos, envíos y existencias también se insertan con sus importes y cantidades finales. |
+| `V3__funciones_vistas_triggers.sql` | `fn_envio_costo`, 7 vistas y 4 triggers. Los triggers se instalan después de los datos semilla y antes de las operaciones de aceptación. |
+| `V4__procedimientos_clientes_catalogo.sql` | Autenticación, perfil, avatares, catálogo, direcciones, carrito, pedidos, devoluciones, preventas, envíos y reseñas del cliente. El reintegro interno se declara antes de los procedimientos que lo llaman. |
+| `V5__procedimientos_administracion_reportes.sql` | Administración, auditoría y reportes. Usa el auxiliar de reintegro de V4 y declara el registro de auditoría antes de los procedimientos de moderación. |
+| `V6__seguridad.sql` | Usuario `ludikard_app` con `${appPassword}`, rol `LudikardAppRole`, denegaciones en `dbo` y concesiones `EXECUTE` por objeto. El auxiliar interno de reintegro conserva su acceso únicamente por la cadena de propiedad. Flyway migra con `sa`. |
+| `V7__tests.sql` | 11 pruebas de aceptación. Se conserva `V7__tests.sql.conf` para ejecutar fuera de la transacción de Flyway. T08 pasa el propietario al cancelar una preventa y T10 comprueba `compra_verificada` en el listado de reseñas. |
+
+### Mapa de archivos anteriores
+
+| Archivo anterior | Destino vigente |
+|---|---|
+| `V1__structureBDLudikard.sql` | V1 (esquema) y V2 (transiciones y errores) |
+| `V2__data.sql` | V2 |
+| `V3__procedures.sql` | V4, V5 y V6 |
+| `V4__views.sql` | V3 |
+| `V5__triggers.sql` | V1 (`audit_log.changed_by_name`) y V3 (triggers) |
+| `V6__reports.sql` | V5 y V6 |
+| `V7__tests.sql` y `V7__tests.sql.conf` | V7 y su configuración |
+| `V8__devoluciones_y_moderacion_resenas.sql` | V1, V2, V4, V5 y V6 |
+| `V9__extension_archivos_producto.sql` | V5 |
+| `V10__usuario_aplicacion_minimo_privilegio.sql` | V5 y V6 |
+| `V11__regla_envio_porcentaje.sql` | V1 a V6, por rol. Los ajustes de importes se incorporan en la inserción de V2. |
+| `V12__avatares_por_url.sql` | V1, V2, V4 y V6 |
+| `V13__reintegro_stock_pedidos.sql` | V4, V5 y V6 |
+| `V14__detalle_producto.sql` | V4 y V6 |
+| `V15__cuenta_suspendida_de_prueba.sql` | V2 |
+| `V16__tipos_catalogo.sql`, `V17__paginacion_catalogo.sql`, `V18__busqueda_literal_catalogo.sql` | V4 y V6, con la definición final del catálogo de V18 |
+| `V19__mis_resenas_paginadas.sql` | V4 |
+| `V20__lista_espera_preventas.sql` | V4, V5 y V6 |
+| `V21__historial_avatares.sql` | V4 y V6 |
+
+### Equivalencia de la base
+
+- La referencia se capturó sobre V1–V21 recién aplicadas antes de ejecutar pytest. El inventario y las huellas SHA-256 se guardaron en la carpeta temporal fuera del repositorio.
+- Coinciden las 31 tablas de aplicación, las columnas y defaults, las restricciones PK/FK/UNIQUE/CHECK y los índices. Se normalizaron los nombres automáticos de PK, sus índices y los defaults generados por SQL Server en cada instalación. El historial de Flyway se comprobó por separado.
+- Los 135 módulos conservan sus definiciones y opciones de sesión. La comparación de `OBJECT_DEFINITION` normalizó finales de línea, espacios y comentarios de sección. Coinciden roles, usuario, login, membresías, cinco denegaciones y 123 concesiones `EXECUTE`.
+- Coinciden los conteos de las 31 tablas y las 970 filas de semilla. Los checksums SHA-256 coinciden al normalizar exclusivamente las marcas de instalación de `address`, `brands`, `categories`, `product_images`, `shipping_rule`, los `updated_at` de pedidos, pagos y envíos, y `users.joined_at` del usuario suspendido. Las fechas históricas conservan sus valores. El usuario suspendido mantiene el ID 23. El contador de `users` termina en 24 porque T01 consume un ID al ejecutar y revertir el registro después de sembrar esa cuenta. En la línea base T01 se ejecutaba antes de sembrarla y el contador terminaba en 23.
+- Flyway aplicó exactamente V1 a V7 y V7 aprobó 11 de 11 pruebas. Pytest aprobó 266 pruebas con cero advertencias antes y después. `sp_envios_auditar_regla` devolvió cero inconsistencias y una regla activa para los 32 pedidos en ambas instalaciones.
+- Edge mostró ocho productos en la primera página del catálogo, la tarifa de envío del 8 %, el historial de pedidos del cliente y un reporte de administración con filas. El recorrido registró cero errores JavaScript. La base se reconstruyó desde cero al terminar.

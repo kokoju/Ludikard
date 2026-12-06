@@ -12,7 +12,7 @@ la operación (por ejemplo, confirmar un pedido sin existencias). Lo que no
 debe pasar nunca es un 500.
 
 Los identificadores que se usan (producto 1, marca 1, categoría 1, pedido 17,
-dirección 1, preventa 1, envío 1…) salen de la semilla `V2__data.sql`, así que
+dirección 1, preventa 1, envío 1…) salen de la semilla `V2__datos.sql`, así que
 el barrido es reproducible.
 """
 

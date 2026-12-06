@@ -39,7 +39,7 @@ from app.core.config import get_settings  # noqa: E402
 from app.database.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 
-# Credenciales de la semilla (`V2__data.sql`).
+# Credenciales de la semilla (`V2__datos.sql`).
 ADMIN_EMAIL = "admin@ludikard.cr"
 ADMIN_PASSWORD = "Ludikard2026!"
 CLIENTE_EMAIL = "cliente01@correo.cr"
