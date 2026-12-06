@@ -20,7 +20,7 @@
    | `body`       | objeto  | cuerpo JSON (se manda `Content-Type: application/json`) |
    | `auth`       | boolean | `false` = no mandar la cabecera `Authorization` (por defecto `true`) |
    | `manejar401` | boolean | `false` = un 401 no cierra la sesión ni redirige (por defecto `true`) |
-   | `descargar(ruta, nombreArchivo)` | descarga un binario (PDF) mandando `Authorization` |
+   | `descargar(ruta, nombreArchivo, opciones)` | descarga un binario mandando `Authorization`; acepta `query` |
 
    **Token.** Se manda `Authorization: Bearer <token>` en **toda** petición
    que tenga sesión vigente. No hay lista de rutas "públicas": el backend
@@ -332,11 +332,13 @@
    *
    * @param {string} ruta           relativa a `API_BASE` (o URL absoluta).
    * @param {string} [nombreArchivo] nombre con el que se guarda.
+   * @param {object} [opciones]      `{query}` con parámetros de descarga.
    * @returns {Promise<boolean>} `true` cuando se disparó la descarga.
    * @throws {ApiError} si la API responde un error o si falla la red.
    */
-  async function descargar(ruta, nombreArchivo) {
-    var url = construirUrl(ruta);
+  async function descargar(ruta, nombreArchivo, opciones) {
+    var ajustes = opciones || {};
+    var url = construirUrl(ruta) + construirQuery(ajustes.query);
     var cabeceras = {Accept: 'application/pdf, application/octet-stream, */*'};
     var token = tokenVigente();
     if (token) {

@@ -1,13 +1,13 @@
 # Auditoría del contrato Backend ↔ Base de datos
 
 **Proyecto:** Ludikard (e-commerce de juegos de mesa)
-**Primera auditoría:** 2026-12-02 · **Estado tras las correcciones:** 2026-12-03
-**Alcance:** backend FastAPI (`backend/app/`) ↔ SQL Server 2022 (`database/sql/migrations/V1…V8`).
+**Primera auditoría:** 2026-12-02 · **Estado tras las correcciones:** 2026-12-03 · **Recuento vigente:** 2026-12-05
+**Alcance:** backend FastAPI (`backend/app/`) ↔ SQL Server 2022 (`database/sql/migrations/V1…V9`).
 
 > **Estado actual: contrato alineado.** La primera pasada (2026-12-02) detectó 49 diferencias en 82
 > llamadas a procedimientos almacenados: 9 de columnas, 39 de traducción de errores y 1 de firma.
-> Todas están corregidas y verificadas con la suite `backend/tests/` (**106 pruebas, todas en verde,
-> 0 warnings**) ejecutada contra la base en ejecución dentro de Docker.
+> Todas están corregidas y verificadas con la suite `backend/tests/` (todas en verde,
+> 0 warnings) ejecutada contra la base en ejecución dentro de Docker.
 
 > **Ampliación del contrato (2026-12-03, migración `V8`).** Se cerraron cuatro faltantes que
 > bloqueaban pantallas del frontend: **auditoría** (`GET /auditoria`), **moderación de reseñas**
@@ -16,6 +16,16 @@
 > (`POST /devoluciones`, `GET /devoluciones`, `GET /devoluciones/{id}`,
 > `GET /devoluciones/admin/listar`, `PUT /devoluciones/admin/{id}/resolver`). Son **12 rutas nuevas**
 > y **13 llamadas** a la base; el detalle está en §3.11, §3.15–§3.17 y §8.4.
+
+> **Ampliación posterior (2026-12-04, migración `V9`).** `V9__extension_archivos_producto.sql`
+> agrega la extensión de **archivos/imágenes del producto** (tablas `files`/`filetypes` y los
+> procedimientos `sp_productos_crear` / `sp_productos_agregar_imagen` con el parámetro de
+> imagen). No cambia rutas de la API: amplía el cuerpo de producto y su SP.
+
+> **Frontend (2026-12-05, rondas 3a–3c).** Las **18 pantallas** (7 de cliente + 11 de admin)
+> están conectadas a esta API real: cada una pide sus datos por `Ludikard.api` y **oculta** lo
+> que el contrato no respalda (no lo simula). El detalle pantalla por pantalla está en
+> `frontend/MAPEO.md`.
 
 **Restricciones respetadas:** las correcciones de la base de datos se aplicaron **dentro de las
 migraciones existentes** (serie consolidada `V1…V7`, §8.1) y, las de esta ampliación, **en una
@@ -32,7 +42,7 @@ fuente de verdad**.
 | Motor | SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), contenedor `LudikardDB` |
 | Conexión de prueba | `127.0.0.1:1433` (en esta máquina `localhost` resuelve a IPv6 y falla) |
 | Base | `LudikardDB` |
-| Esquema | Flyway **V8 al día** (`Current version of schema [dbo]: 8`) |
+| Esquema | Flyway **V9 al día** (`Current version of schema [dbo]: 9`) |
 | Collation | `SQL_Latin1_General_CP1_CI_AS` (**no distingue mayúsculas/minúsculas**) |
 | Objetos | 117 procedimientos, 7 vistas, 4 triggers, 30 tablas de la aplicación, 38 códigos en `dbo.error_catalog` |
 | Backend | FastAPI 0.165 · Pydantic 2.14 · pyodbc 5.5 · Python 3.13 |
@@ -68,17 +78,18 @@ Método empleado, en tres capas:
 
 ### 1.2 Resumen numérico
 
-| Métrica | 1ª auditoría (V8) | Estado actual (V8 consolidado + ampliación V8) |
+| Métrica | 1ª auditoría (V8) | Estado actual (V8 consolidado + ampliación V8 + `V9`) |
 |---|---|---|
-| Rutas HTTP de la API | 86 | **104** (103 bajo `/api/v1` + `GET /health_router/health`) |
+| Rutas HTTP de la API | 86 | **105** (103 bajo `/api/v1` + `GET /` + `GET /health_router/health`) |
 | Llamadas a BD (`call_procedure`) | 82 | **101** (91 literales + 10 reportes por nombre) |
-| Procedimientos en la BD | 110 | **117** (+7 de la ampliación) |
+| Procedimientos en la BD | 110 | **117** (los de las migraciones `V1…V9`; `V9` amplió `sp_productos_crear` y creó `sp_productos_agregar_imagen`) |
 | Objetos de la BD con endpoint | 82 SP | **101 SP** |
-| Objetos de la BD **sin** endpoint | 28 SP + 7 vistas + 4 triggers = **39** | **16 SP + 7 vistas + 4 triggers = 27** |
-| Endpoints **sin** objeto de BD | 1 (`GET /health_router/health`, por diseño) | 1 (el mismo) |
+| Objetos de la BD **sin** endpoint | 28 SP + 7 vistas + 4 triggers = **39** | **16 SP** (alias/administrativos) **+ 7 vistas + 4 triggers = 27** |
+| Endpoints **sin** objeto de BD | 1 (`GET /health_router/health`, por diseño) | 2 (`GET /health_router/health` y `GET /`, por diseño) |
 | Llamadas con diferencias de estructura (parámetros/columnas) | 10 (9 de columnas + 1 de parámetros) | **0** |
 | Códigos de negocio del catálogo sin traducción en el backend | 22 de 31 | **0 de 38** |
-| Pruebas automatizadas | 0 | **229** (`backend/tests/`, todas en verde) |
+| Pruebas automatizadas | 0 | **229** (`backend/tests/`, todas en verde, 0 warnings) |
+| Pantallas del frontend conectadas a la API | 0 de 18 | **18 de 18** (rondas 3a–3c) |
 
 ---
 
@@ -372,7 +383,16 @@ el frontend real consume la API REST, por lo que estos alias son **código muert
 > `sp_envios_actualizar_estado`) y **`sp_auditoria_listar`** también tienen endpoint desde la
 > ampliación `V8` (§3.14–§3.15).
 
-### 4.3 Vistas — 7
+### 4.3 Procedimientos de sistema de SQL Server — 0 en la base migrada
+
+SQL Server crea 7 procedimientos de diagramado (`sp_alterdiagram`,
+`sp_creatediagram`, `sp_dropdiagram`, `sp_helpdiagramdefinition`,
+`sp_helpdiagrams`, `sp_renamediagram`, `sp_upgraddiagrams`) **junto con la tabla
+`sysdiagrams`**: aparecen solo si alguien crea esa tabla en la base. En una base
+recién migrada con `V1…V9` **no existen** (0 procedimientos de sistema, 30
+tablas). Si aparecen, son código muerto del motor: no tienen endpoint.
+
+### 4.4 Vistas — 7
 
 Ninguna la usa un procedimiento (grep sobre `V4`/vistas y `V5`/triggers: solo aparecen en comentarios) ni el backend.
 Son consultas ad-hoc para análisis manual.
@@ -387,7 +407,7 @@ Son consultas ad-hoc para análisis manual.
 | `vw_productos_mas_vendidos` | `product_id, producto_nombre, marca, categoria, unidades_vendidas, ingresos, puesto_unidades, puesto_ingresos` | Sin endpoint |
 | `vw_matriz_cliente_categoria` | `cliente_id, cliente_nombre` + una columna `BIGINT` por categoría (10 pivotes) | Sin endpoint |
 
-### 4.4 Triggers — 4
+### 4.5 Triggers — 4
 
 Actúan de forma implícita sobre DML; no tienen endpoint por diseño, pero **sí producen errores que el backend debe saber traducir**.
 
@@ -404,7 +424,8 @@ Actúan de forma implícita sobre DML; no tienen endpoint por diseño, pero **s�
 
 | Endpoint | Router | Motivo |
 |---|---|---|
-| `GET /health_router/health` | `backend/app/routers/health.py` | **Único endpoint sin acceso a la BD**, por diseño: devuelve `{"status": "ok", "service": "ludikard-backend"}` y es el health check que usa `deploy.sh`. |
+| `GET /health_router/health` | `backend/app/routers/health.py` | **Endpoint sin acceso a la BD**, por diseño: devuelve `{"status": "ok", "service": "ludikard-backend"}` y es el health check que usa `deploy.sh`. |
+| `GET /` | `backend/app/main.py` | **Endpoint sin acceso a la BD**, por diseño: devuelve el nombre del servicio, la versión y dónde está la documentación. |
 
 **No hay ningún otro endpoint sin objeto de BD.** Las 103 rutas restantes invocan uno de los 101 procedimientos
 (listados en §3). Los procedimientos que **atacan más de una ruta** son:
@@ -788,6 +809,38 @@ El mapeo decía «sin body», pero el `openapi.json` es explícito:
 
 La ruta es de **administración** (`Administrador`): un cliente recibe **403**. Se añadió la
 descripción al `openapi.json` para que el uso correcto se vea en `/docs` sin consultar el código.
+
+### 8.6 Ronda 3c · A1, A10, A11 y cierre documental (2026-12-05)
+
+#### 8.6.1 `V9__extension_archivos_producto.sql` — archivos e imágenes del producto
+
+| Objeto | Tipo | Qué aporta |
+|---|---|---|
+| `dbo.files`, `dbo.filetypes` | tablas | Extensión de archivos/imágenes del producto (`files` con `producto_id`, `url`, `tipo_id`, `orden`; `filetypes` con el catálogo de tipos). |
+| `sp_productos_crear` | SP redefinido | Acepta el parámetro de imagen además de los campos de producto ya existentes. |
+| `sp_productos_agregar_imagen` | SP | Agrega una imagen a un producto existente (la usa `POST /productos/{id}/imagenes`). |
+
+> **Sin rutas nuevas**: `V9` amplía el cuerpo de producto y su procedimiento; la API expone las
+> imágenes con las rutas que ya existían (`POST /productos/{id}/imagenes`).
+
+#### 8.6.2 Frontend: las 18 pantallas conectadas a la API real
+
+| Pantalla | Qué aporta al contrato |
+|---|---|
+| **A1 Dashboard** | Consume R4, R9, R10, R7, `GET /pedidos/admin/listar`, `GET /clientes/{id}` y `GET /inventario/bajo-minimo`; el estado del backend sale de `GET /health_router/health`. |
+| **A10 Auditoría** | Consume `GET /auditoria` con filtros `entidad`, `entidad_id`, `desde`, `hasta` y paginación `limit + 1`; muestra el diff de campo (`old_value` → `new_value`). |
+| **A11 Reportes** | Consume R1, R2, R3, R4, R6, R7, R8, R9, R10 y `GET /devoluciones/admin/listar`; exporta CSV/Excel de cada fuente con `GET /reportes/{codigo}/csv|excel` y los filtros del informe. |
+
+Las 18 pantallas (7 de cliente + 11 de admin) quedaron conectadas: cada una pide sus datos
+por `Ludikard.api`, muestra estados de carga/vacío/error y **oculta** lo que el contrato no
+respalda. Se retiraron de las 8 pantallas de admin (A2–A9) los rótulos decorativos que
+inventaban un estado del motor («ENGINE READY», «HOST: 127.0.0.1:1433», «MSSQL v16.0 ONLINE»,
+«TRAN ISOLATION: RC», «ACID ENGINE», «CR-UTC-6») y la identidad quemada («Admin Master»,
+«superuser@ludikard.cr»): ahora el chip muestra el resultado real de
+`GET /health_router/health` y la cabecera, el nombre y el correo de la sesión.
+
+**No hubo migración de base de datos en esta ronda**: `V9` ya estaba aplicada y el resto son
+cambios de frontend y documentación.
 
 ---
 

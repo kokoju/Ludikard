@@ -126,6 +126,10 @@ guard `Ludikard.auth.requerirAdmin()` en un JS propio mínimo de cada pantalla (
 sesión de admin van al login. El guard **no** va en la cabecera, para no cambiar el
 comportamiento de las pantallas de la ronda 3c antes de conectarlas.
 
+> **Histórico (superado por la ronda 3c).** A1, A10 y A11 **ya no son maquetas**: en la ronda 3c
+> se escribieron completas y se conectaron a la API real. La decisión del guard en el JS propio
+> de cada pantalla se mantiene (ver **D18**).
+
 ### D11. A6 · Las fechas de vigencia se muestran como calendario, no como instante
 
 `start_date`, `end_date` y `valid_until` son las fronteras de una campaña: la base las guarda a
@@ -211,11 +215,15 @@ pedidos.
 
 `dashboard.js`, `auditoria.js` y `reportes.js` se crearon **solo** con el
 `Ludikard.auth.requerirAdmin()` (las tres pantallas ya cargaban `header-admin.js` desde la ronda
-3a). Las tres siguen siendo **maqueta** hasta la ronda 3c: el guard solo evita que un cliente
+3a). En esta ronda las tres seguían siendo **maqueta**: el guard solo evitaba que un cliente
 entre al área de admin.
 
 **Alternativa descartada.** Poner el guard dentro de `header-admin.js`. Se descartó porque la
 cabecera es común a las once pantallas de admin y siete de ellas todavía son maqueta: con el
 guard en la cabecera, esas siete empezarían a redirigir al login antes de tiempo (la ronda 3c
 las conecta).
+
+> **Histórico (superado por la ronda 3c).** Los tres archivos se escribieron completos y las tres
+> pantallas quedaron conectadas a la API real. El guard **sigue** en el JS de cada pantalla, no
+> en `header-admin.js`: la decisión se confirmó cuando ya no había pantallas de maqueta.
 
