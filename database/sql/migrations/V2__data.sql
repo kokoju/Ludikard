@@ -217,59 +217,81 @@ CREATE TABLE #tmp_productos
     es_expansion BIT          NOT NULL
 );
 
-INSERT INTO #tmp_productos (nombre, precio, costo, descuento, marca, categoria, categoria2, destacada, preorder, estado, es_expansion)
+INSERT INTO #tmp_productos (nombre, precio, costo, descuento, marca, categoria, categoria2, destacada, preorder, estado)
 VALUES
- ('Catan: El juego',                35000, 21000, 0.00,  6, 1, 8,  1, 0, 'lanzado', 0),
- ('Catan: Piratas y exploradores',     34000, 20400, 0.00,  6, 1, 8,  1, 0, 'lanzado', 1),
- ('Catan: Ciudades y Colonias',   32000, 19200, 0.05,  6, 1, 8,  1, 0, 'lanzado', 1),
- ('Cascadia',                      28000, 17000, 0.00,  7, 1, NULL,1, 0, 'lanzado', 0),
- ('Terraforming Mars',             42000, 25500, 0.00,  7, 1, NULL,1, 0, 'lanzado', 0),
- ('Azul',                          25000, 15000, 0.00,  6, 1, 8,  0, 0, 'lanzado', 0),
- ('Pandemic',                      30000, 18000, 0.10,  7, 2, NULL,1, 0, 'lanzado', 0),
- ('Pandemic Legacy',               31000, 18600, 0.00,  7, 2, NULL,0, 0, 'lanzado', 0),
- ('The Crew',                      27000, 16000, 0.00,  7, 2, NULL,1, 0, 'lanzado', 0),
- ('Wingspan',                      38000, 22800, 0.00,  4, 1, NULL,1, 0, 'lanzado', 0),
- ('Dorfromantik',                  26000, 15600, 0.00,  4, 5, NULL,1, 0, 'lanzado', 0),
- ('Carcassonne',                   29000, 17400, 0.00,  5, 2, NULL,0, 0, 'lanzado', 0),
- ('Dobble',                         9500,  5700, 0.00,  5, 3, NULL,1, 0, 'lanzado', 0),
- ('Exploding Kittens',             15000,  9000, 0.00,  1, 3, 4,  1, 0, 'lanzado', 0),
- ('Monopoly',                      22000, 13200, 0.00,  3, 5, NULL,1, 0, 'lanzado', 0),
- ('Scrabble',                      13000,  7800, 0.00,  3, 4, NULL,0, 0, 'lanzado', 0),
- ('UNO',                           11000,  6600, 0.00,  3, 4, NULL,1, 0, 'lanzado', 0),
- ('Codigo Secreto',                32000, 19200, 0.00,  2, 4, 3,  0, 0, 'lanzado', 0),
- ('Jenga',                         14000,  8400, 0.00,  2, 5, 8,  1, 0, 'lanzado', 0),
- ('Twister',                        9000,  5400, 0.00,  2, 3, NULL,0, 0, 'lanzado', 0),
- ('Risk',                          26000, 15600, 0.00,  2, 1, NULL,0, 0, 'lanzado', 0),
- ('Sushi Go Party!',               17000, 10200, 0.00,  9, 3, 4,  0, 0, 'lanzado', 0),
- ('Sushi Go!',                     12000,  7200, 0.00,  9, 4, NULL,1, 0, 'lanzado', 0),
- ('Virus',                          16000,  9600, 0.00,  9, 3, 4,  1, 0, 'lanzado', 0),
- ('Virus 2',                        14000,  8400, 0.10,  9, 3, 4,  0, 0, 'lanzado', 0),
- ('Ticket to Ride',                24000, 14400, 0.00,  9, 4, NULL,0, 0, 'lanzado', 0),
- ('Gloomhaven',                    52000, 31200, 0.00,  4, 7, NULL,1, 0, 'lanzado', 0),
- ('Skull',                          10000, 6000, 0.00,  4, 7, NULL,0, 0, 'lanzado', 1),
- ('Munchkin',                      13000,  7800, 0.00,  1, 4, NULL,0, 0, 'lanzado', 0),
- ('Munchkin: Zombies del Hambre',  15000,  9000, 0.00,  1, 4, NULL,0, 0, 'lanzado', 0),
- ('Dixit',                         20000, 12000, 0.00,  9, 4, NULL,0, 0, 'lanzado', 0),
- ('Dixit Odyssey',                 27000, 16200, 0.00,  9, 4, NULL,1, 0, 'lanzado', 1),
- ('7 Wonders Duel',                23000, 13800, 0.00,  4, 2, 4,  0, 0, 'lanzado', 0),
- ('7 Wonders',                     28000, 16800, 0.00,  4, 1, NULL,1, 0, 'lanzado', 0),
- ('Everdell',                      31000, 18600, 0.00,  4, 5, NULL,1, 0, 'lanzado', 0),
- ('Gingerbread House',             30000, 18000, 0.00,  4, 5, NULL,0, 0, 'lanzado', 0),
- ('Calico',                        18000, 10800, 0.00,  4, 5, NULL,0, 0, 'lanzado', 0),
- ('Forbidden Island',              26000, 15600, 0.00,  7, 2, NULL,0, 0, 'lanzado', 0),
- ('Sleeping Gods',                 25000, 15000, 0.00,  7, 2, NULL,0, 0, 'lanzado', 0),
- ('Great Western Trail',           30000, 18000, 0.00,  4, 1, NULL,0, 0, 'lanzado', 0),
- ('Harmonies',                     34000, 20400, 0.00,  4, 2, NULL,1, 0, 'lanzado', 0),
- ('Sky Team',                      19000, 11400, 0.00,  4, 2, NULL,0, 0, 'lanzado', 0),
- ('Dune Fight for Arrakis',        29000, 17400, 0.00,  4, 2, NULL,0, 0, 'lanzado', 0),
- ('Puzzle 1000 Piezas: Montañas',  12000,  6600, 0.00,  8, 6, NULL,1, 0, 'lanzado', 0),
- ('Puzzle 500 Piezas: Selva',       7000,  3500, 0.30,  8, 6, NULL,0, 0, 'lanzado', 0),
- ('Simon',                          10000,  5000, 0.00,  1, 8, NULL,0, 0, 'lanzado', 0),
- ('Polilla tramposa',              8000,  3800, 0.00,  1, 8, NULL,0, 0, 'lanzado', 0),
- ('Jumanji',                        15000, 8000, 0.00, 10, 10,NULL,1, 0, 'lanzado', 0),
- ('Root',                           24000, 14000, 0.00,  5, 1, 9,  1, 1, 'preventas', 0),
- ('Mazo de cartas',  3000, 800, 0.00,  6, 1, 9,  1, 1, 'preventas', 0);
+ ('Catan: El juego',                35000, 21000, 0.00,  6, 1, 8,  1, 0, 'lanzado'),
+ ('Cascadia',                      28000, 17000, 0.00,  7, 1, NULL,1, 0, 'lanzado'),
+ ('Terraforming Mars',             42000, 25500, 0.00,  7, 1, NULL,1, 0, 'lanzado'),
+ ('Azul',                          25000, 15000, 0.00,  6, 1, 8,  0, 0, 'lanzado'),
+ ('Pandemic',                      30000, 18000, 0.10,  7, 2, NULL,1, 0, 'lanzado'),
+ ('Pandemic Legacy',               31000, 18600, 0.00,  7, 2, NULL,0, 0, 'lanzado'),
+ ('The Crew',                      27000, 16000, 0.00,  7, 2, NULL,1, 0, 'lanzado'),
+ ('Wingspan',                      38000, 22800, 0.00,  4, 1, NULL,1, 0, 'lanzado'),
+ ('Dorfromantik',                  26000, 15600, 0.00,  4, 5, NULL,1, 0, 'lanzado'),
+ ('Carcassonne',                   29000, 17400, 0.00,  5, 2, NULL,0, 0, 'lanzado'),
+ ('Dobble',                         9500,  5700, 0.00,  5, 3, NULL,1, 0, 'lanzado'),
+ ('Exploding Kittens',             15000,  9000, 0.00,  1, 3, 4,  1, 0, 'lanzado'),
+ ('Monopoly',                      22000, 13200, 0.00,  3, 5, NULL,1, 0, 'lanzado'),
+ ('Scrabble',                      13000,  7800, 0.00,  3, 4, NULL,0, 0, 'lanzado'),
+ ('UNO',                           11000,  6600, 0.00,  3, 4, NULL,1, 0, 'lanzado'),
+ ('Codigo Secreto',                32000, 19200, 0.00,  2, 4, 3,  0, 0, 'lanzado'),
+ ('Jenga',                         14000,  8400, 0.00,  2, 5, 8,  1, 0, 'lanzado'),
+ ('Twister',                        9000,  5400, 0.00,  2, 3, NULL,0, 0, 'lanzado'),
+ ('Risk',                          26000, 15600, 0.00,  2, 1, NULL,0, 0, 'lanzado'),
+ ('Sushi Go Party!',               17000, 10200, 0.00,  9, 3, 4,  0, 0, 'lanzado'),
+ ('Sushi Go!',                     12000,  7200, 0.00,  9, 4, NULL,1, 0, 'lanzado'),
+ ('Virus',                          16000,  9600, 0.00,  9, 3, 4,  1, 0, 'lanzado'),
+ ('Virus 2',                        14000,  8400, 0.10,  9, 3, 4,  0, 0, 'lanzado'),
+ ('Ticket to Ride',                24000, 14400, 0.00,  9, 4, NULL,0, 0, 'lanzado'),
+ ('Gloomhaven',                    52000, 31200, 0.00,  4, 7, NULL,1, 0, 'lanzado'),
+ ('Skull',                          10000, 6000, 0.00,  4, 7, NULL,0, 0, 'lanzado'),
+ ('Munchkin',                      13000,  7800, 0.00,  1, 4, NULL,0, 0, 'lanzado'),
+ ('Munchkin: Zombies del Hambre',  15000,  9000, 0.00,  1, 4, NULL,0, 0, 'lanzado'),
+ ('Dixit',                         20000, 12000, 0.00,  9, 4, NULL,0, 0, 'lanzado'),
+ ('7 Wonders Duel',                23000, 13800, 0.00,  4, 2, 4,  0, 0, 'lanzado'),
+ ('7 Wonders',                     28000, 16800, 0.00,  4, 1, NULL,1, 0, 'lanzado'),
+ ('Everdell',                      31000, 18600, 0.00,  4, 5, NULL,1, 0, 'lanzado'),
+ ('Gingerbread House',             30000, 18000, 0.00,  4, 5, NULL,0, 0, 'lanzado'),
+ ('Calico',                        18000, 10800, 0.00,  4, 5, NULL,0, 0, 'lanzado'),
+ ('Forbidden Island',              26000, 15600, 0.00,  7, 2, NULL,0, 0, 'lanzado'),
+ ('Sleeping Gods',                 25000, 15000, 0.00,  7, 2, NULL,0, 0, 'lanzado'),
+ ('Great Western Trail',           30000, 18000, 0.00,  4, 1, NULL,0, 0, 'lanzado'),
+ ('Harmonies',                     34000, 20400, 0.00,  4, 2, NULL,1, 0, 'lanzado'),
+ ('Sky Team',                      19000, 11400, 0.00,  4, 2, NULL,0, 0, 'lanzado'),
+ ('Dune Fight for Arrakis',        29000, 17400, 0.00,  4, 2, NULL,0, 0, 'lanzado'),
+ ('Puzzle 1000 Piezas: Montañas',  12000,  6600, 0.00,  8, 6, NULL,1, 0, 'lanzado'),
+ ('Puzzle 500 Piezas: Selva',       7000,  3500, 0.30,  8, 6, NULL,0, 0, 'lanzado'),
+ ('Simon',                          10000,  5000, 0.00,  1, 8, NULL,0, 0, 'lanzado'),
+ ('Polilla tramposa',              8000,  3800, 0.00,  1, 8, NULL,0, 0, 'lanzado'),
+ ('Jumanji',                        15000, 8000, 0.00, 10, 10,NULL,1, 0, 'lanzado'),
+ ('Root',                           24000, 14000, 0.00,  5, 1, 9,  1, 1, 'preventas'),
+ ('Mazo de cartas',  3000, 800, 0.00,  6, 1, 9,  1, 1, 'preventas');
+GO
 
+--- Crearemos una tabla de productos temporales como expansiones para no violar la constraint de las expansiones (que deben tener un juego base válido)
+CREATE TABLE #tmp_expansiones
+(
+    nombre     VARCHAR(100) NOT NULL PRIMARY KEY,
+    precio     INT          NOT NULL,
+    costo      INT          NOT NULL,
+    descuento  NUMERIC(3,2) NOT NULL,
+    marca      INT          NOT NULL,
+    categoria  INT          NOT NULL,
+    categoria2 INT          NULL,
+    destacada  BIT          NOT NULL,
+    preorder   BIT          NOT NULL,
+    estado     VARCHAR(20)  NOT NULL,
+    es_expansion BIT          NOT NULL,
+    nombre_juego_base VARCHAR(100) NOT NULL
+);
+
+INSERT INTO #tmp_expansiones (nombre, precio, costo, descuento, marca, categoria, categoria2, destacada, preorder, estado, nombre_juego_base)
+VALUES
+ ('Catan: Piratas y exploradores',     34000, 20400, 0.00,  6, 1, 8,  1, 0, 'lanzado', 'Catan: El juego'),
+ ('Catan: Ciudades y Colonias',   32000, 19200, 0.05,  6, 1, 8,  1, 0, 'lanzado', 'Catan: El juego'),
+ ('Dixit Odyssey',                 27000, 16200, 0.00,  9, 4, NULL,1, 0, 'lanzado', 'Dixit');
+
+--- Inserción de juegos base 
 INSERT INTO dbo.products (gtin, name, price, cost, discount, description, brand, is_active, is_expansion, is_preorder, release_date, created_at, updated_at, is_featured, estado_lanzamiento)
 SELECT
     'LUD' + RIGHT('0000000' + CAST(ROW_NUMBER() OVER (ORDER BY t.marca, t.nombre) AS VARCHAR(10)), 7),
@@ -280,7 +302,7 @@ SELECT
     'Producto de la tienda Ludikard: ' + t.nombre + '.',
     b.id,
     1,
-    t.es_expansion,
+    0,
     t.preorder,
     CASE WHEN t.preorder = 1 THEN CAST('2026-11-15' AS DATETIME2) ELSE CAST('2025-06-01' AS DATETIME2) END,
     CAST('2025-01-10 10:00:00' AS DATETIME2),
@@ -291,18 +313,38 @@ FROM #tmp_productos t
 JOIN dbo.brands b ON b.id = t.marca;
 GO
 
---- Actualización para los juegos de Catan, los cuales son expansiones del juego original
-UPDATE dbo.products
-SET base_game_id = 1
-FROM dbo.products
-WHERE id = 2 OR id = 3;
-GO
+--- Inserción de expansiones (ya con el juego base válido)
+DECLARE @max_gtin BIGINT = (
+    SELECT COALESCE(MAX(TRY_CAST(SUBSTRING(gtin, 4, 10) AS BIGINT)), 0)
+    FROM dbo.products
+    WHERE gtin LIKE 'LUD%'
+);
 
---- Actualización para Dixit Odyssey, que es una expansión de Dixit
-UPDATE dbo.products
-SET base_game_id = 31
-FROM dbo.products
-WHERE id = 32; 
+INSERT INTO dbo.products (
+    gtin, name, price, cost, discount, description,
+    brand, base_game_id, is_active, is_expansion, is_preorder,
+    release_date, created_at, updated_at, is_featured, estado_lanzamiento
+)
+SELECT
+    'LUD' + RIGHT('0000000' + CAST(@max_gtin + ROW_NUMBER() OVER (ORDER BY e.nombre) AS VARCHAR(10)), 7),
+    e.nombre,
+    e.precio,
+    e.costo,
+    e.descuento,
+    'Expansión de la tienda Ludikard: ' + e.nombre + '.',
+    b.id,
+    base.id,
+    1,
+    1,
+    e.preorder,
+    CASE WHEN e.preorder = 1 THEN CAST('2026-11-15' AS DATETIME2) ELSE CAST('2025-06-01' AS DATETIME2) END,
+    CAST('2025-01-10 10:00:00' AS DATETIME2),
+    CAST('2025-01-10 10:00:00' AS DATETIME2),
+    e.destacada,
+    e.estado
+FROM #tmp_expansiones e
+JOIN dbo.brands b ON b.id = e.marca
+JOIN dbo.products base ON base.name = e.nombre_juego_base;
 GO
 
 INSERT INTO dbo.product_categories (product_id, category_id)
@@ -315,6 +357,19 @@ SELECT p.id, t.categoria2
 FROM dbo.products p
 JOIN #tmp_productos t ON t.nombre = p.name
 WHERE t.categoria2 IS NOT NULL;
+GO
+
+INSERT INTO dbo.product_categories (product_id, category_id)
+SELECT p.id, e.categoria
+FROM dbo.products p
+JOIN #tmp_expansiones e ON e.nombre = p.name;
+GO
+
+INSERT INTO dbo.product_categories (product_id, category_id)
+SELECT p.id, e.categoria2
+FROM dbo.products p
+JOIN #tmp_expansiones e ON e.nombre = p.name
+WHERE e.categoria2 IS NOT NULL;
 GO
 
 /* ---------------------------------------------------------------------
