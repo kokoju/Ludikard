@@ -213,61 +213,62 @@ CREATE TABLE #tmp_productos
     categoria2 INT          NULL,
     destacada  BIT          NOT NULL,
     preorder   BIT          NOT NULL,
-    estado     VARCHAR(20)  NOT NULL
+    estado     VARCHAR(20)  NOT NULL,
+    es_expansion BIT          NOT NULL
 );
 
-INSERT INTO #tmp_productos (nombre, precio, costo, descuento, marca, categoria, categoria2, destacada, preorder, estado)
+INSERT INTO #tmp_productos (nombre, precio, costo, descuento, marca, categoria, categoria2, destacada, preorder, estado, es_expansion)
 VALUES
- ('Catan: La Isla',                35000, 21000, 0.00,  6, 1, 8,  1, 0, 'lanzado'),
- ('Catan: Marinos y Merchant',     34000, 20400, 0.00,  6, 1, 8,  1, 0, 'lanzado'),
- ('Catan: Ciudades y Colonias',   32000, 19200, 0.05,  6, 1, 8,  1, 0, 'lanzado'),
- ('Cascadia',                      28000, 17000, 0.00,  7, 1, NULL,1, 0, 'lanzado'),
- ('Terraforming Mars',             42000, 25500, 0.00,  7, 1, NULL,1, 0, 'lanzado'),
- ('Azul',                          25000, 15000, 0.00,  6, 1, 8,  0, 0, 'lanzado'),
- ('Pandemic',                      30000, 18000, 0.10,  7, 2, NULL,1, 0, 'lanzado'),
- ('Pandemic Legacy',               31000, 18600, 0.00,  7, 2, NULL,0, 0, 'lanzado'),
- ('The Crew',                      27000, 16000, 0.00,  7, 2, NULL,1, 0, 'lanzado'),
- ('Wingspan',                      38000, 22800, 0.00,  4, 1, NULL,1, 0, 'lanzado'),
- ('Dorfromantik',                  26000, 15600, 0.00,  4, 5, NULL,1, 0, 'lanzado'),
- ('Carcassonne',                   29000, 17400, 0.00,  5, 2, NULL,0, 0, 'lanzado'),
- ('Dobble',                         9500,  5700, 0.00,  5, 3, NULL,1, 0, 'lanzado'),
- ('Exploding Kittens',             15000,  9000, 0.00,  1, 3, 4,  1, 0, 'lanzado'),
- ('Monopoly',                      22000, 13200, 0.00,  3, 5, NULL,1, 0, 'lanzado'),
- ('Scrabble',                      13000,  7800, 0.00,  3, 4, NULL,0, 0, 'lanzado'),
- ('UNO',                           11000,  6600, 0.00,  3, 4, NULL,1, 0, 'lanzado'),
- ('Codigo Secreto',                32000, 19200, 0.00,  2, 4, 3,  0, 0, 'lanzado'),
- ('Jenga',                         14000,  8400, 0.00,  2, 5, 8,  1, 0, 'lanzado'),
- ('Twister',                        9000,  5400, 0.00,  2, 3, NULL,0, 0, 'lanzado'),
- ('Risk',                          26000, 15600, 0.00,  2, 1, NULL,0, 0, 'lanzado'),
- ('Sushi Go Party!',               17000, 10200, 0.00,  9, 3, 4,  0, 0, 'lanzado'),
- ('Sushi Go!',                     12000,  7200, 0.00,  9, 4, NULL,1, 0, 'lanzado'),
- ('Codenames',                     16000,  9600, 0.00,  9, 3, 4,  1, 0, 'lanzado'),
- ('Codenames: Dueto',               14000,  8400, 0.10,  9, 3, 4,  0, 0, 'lanzado'),
- ('Ticket to Ride',                24000, 14400, 0.00,  9, 4, NULL,0, 0, 'lanzado'),
- ('Gloomhaven',                    52000, 31200, 0.00,  4, 7, NULL,1, 0, 'lanzado'),
- ('Gloomhaven: Campaña de Cenizas',58000, 34800, 0.00,  4, 7, NULL,0, 0, 'lanzado'),
- ('Munchkin',                      13000,  7800, 0.00,  1, 4, NULL,0, 0, 'lanzado'),
- ('Munchkin: Zombies del Hambre',  15000,  9000, 0.00,  1, 4, NULL,0, 0, 'lanzado'),
- ('Dixit',                         20000, 12000, 0.00,  9, 4, NULL,0, 0, 'lanzado'),
- ('Dixit Odyssey',                 27000, 16200, 0.00,  9, 4, NULL,1, 0, 'lanzado'),
- ('7 Wonders Duel',                23000, 13800, 0.00,  4, 2, 4,  0, 0, 'lanzado'),
- ('7 Wonders',                     28000, 16800, 0.00,  4, 1, NULL,1, 0, 'lanzado'),
- ('Everdell',                      31000, 18600, 0.00,  4, 5, NULL,1, 0, 'lanzado'),
- ('Gingerbread House',             30000, 18000, 0.00,  4, 5, NULL,0, 0, 'lanzado'),
- ('Calico',                        18000, 10800, 0.00,  4, 5, NULL,0, 0, 'lanzado'),
- ('Forbidden Island',              26000, 15600, 0.00,  7, 2, NULL,0, 0, 'lanzado'),
- ('Sleeping Gods',                 25000, 15000, 0.00,  7, 2, NULL,0, 0, 'lanzado'),
- ('Great Western Trail',           30000, 18000, 0.00,  4, 1, NULL,0, 0, 'lanzado'),
- ('Harmonies',                     34000, 20400, 0.00,  4, 2, NULL,1, 0, 'lanzado'),
- ('Sky Team',                      19000, 11400, 0.00,  4, 2, NULL,0, 0, 'lanzado'),
- ('Transcendentes',                29000, 17400, 0.00,  4, 2, NULL,0, 0, 'lanzado'),
- ('Puzzle 1000 Piezas: Montañas',  12000,  6600, 0.00,  8, 6, NULL,1, 0, 'lanzado'),
- ('Puzzle 500 Piezas: Selva',       7000,  3500, 0.30,  8, 6, NULL,0, 0, 'lanzado'),
- ('Dados de Poliedro (set 5)',      6500,  3000, 0.00,  1, 8, NULL,0, 0, 'lanzado'),
- ('Dados Europeos (set 7)',         8000,  3800, 0.00,  1, 8, NULL,0, 0, 'lanzado'),
- ('Miniaturas Heroicos',           35000, 21000, 0.00, 10, 10,NULL,1, 0, 'lanzado'),
- ('Drakkar: La Sega del Norte',   39000, 23400, 0.00,  5, 1, 9,  1, 1, 'preventas'),
- ('Isla Perdida: El Definitivo',  42000, 25200, 0.00,  6, 1, 9,  1, 1, 'preventas');
+ ('Catan: El juego',                35000, 21000, 0.00,  6, 1, 8,  1, 0, 'lanzado', 0),
+ ('Catan: Piratas y exploradores',     34000, 20400, 0.00,  6, 1, 8,  1, 0, 'lanzado', 1),
+ ('Catan: Ciudades y Colonias',   32000, 19200, 0.05,  6, 1, 8,  1, 0, 'lanzado', 1),
+ ('Cascadia',                      28000, 17000, 0.00,  7, 1, NULL,1, 0, 'lanzado', 0),
+ ('Terraforming Mars',             42000, 25500, 0.00,  7, 1, NULL,1, 0, 'lanzado', 0),
+ ('Azul',                          25000, 15000, 0.00,  6, 1, 8,  0, 0, 'lanzado', 0),
+ ('Pandemic',                      30000, 18000, 0.10,  7, 2, NULL,1, 0, 'lanzado', 0),
+ ('Pandemic Legacy',               31000, 18600, 0.00,  7, 2, NULL,0, 0, 'lanzado', 0),
+ ('The Crew',                      27000, 16000, 0.00,  7, 2, NULL,1, 0, 'lanzado', 0),
+ ('Wingspan',                      38000, 22800, 0.00,  4, 1, NULL,1, 0, 'lanzado', 0),
+ ('Dorfromantik',                  26000, 15600, 0.00,  4, 5, NULL,1, 0, 'lanzado', 0),
+ ('Carcassonne',                   29000, 17400, 0.00,  5, 2, NULL,0, 0, 'lanzado', 0),
+ ('Dobble',                         9500,  5700, 0.00,  5, 3, NULL,1, 0, 'lanzado', 0),
+ ('Exploding Kittens',             15000,  9000, 0.00,  1, 3, 4,  1, 0, 'lanzado', 0),
+ ('Monopoly',                      22000, 13200, 0.00,  3, 5, NULL,1, 0, 'lanzado', 0),
+ ('Scrabble',                      13000,  7800, 0.00,  3, 4, NULL,0, 0, 'lanzado', 0),
+ ('UNO',                           11000,  6600, 0.00,  3, 4, NULL,1, 0, 'lanzado', 0),
+ ('Codigo Secreto',                32000, 19200, 0.00,  2, 4, 3,  0, 0, 'lanzado', 0),
+ ('Jenga',                         14000,  8400, 0.00,  2, 5, 8,  1, 0, 'lanzado', 0),
+ ('Twister',                        9000,  5400, 0.00,  2, 3, NULL,0, 0, 'lanzado', 0),
+ ('Risk',                          26000, 15600, 0.00,  2, 1, NULL,0, 0, 'lanzado', 0),
+ ('Sushi Go Party!',               17000, 10200, 0.00,  9, 3, 4,  0, 0, 'lanzado', 0),
+ ('Sushi Go!',                     12000,  7200, 0.00,  9, 4, NULL,1, 0, 'lanzado', 0),
+ ('Virus',                          16000,  9600, 0.00,  9, 3, 4,  1, 0, 'lanzado', 0),
+ ('Virus 2',                        14000,  8400, 0.10,  9, 3, 4,  0, 0, 'lanzado', 0),
+ ('Ticket to Ride',                24000, 14400, 0.00,  9, 4, NULL,0, 0, 'lanzado', 0),
+ ('Gloomhaven',                    52000, 31200, 0.00,  4, 7, NULL,1, 0, 'lanzado', 0),
+ ('Skull',                          10000, 6000, 0.00,  4, 7, NULL,0, 0, 'lanzado', 1),
+ ('Munchkin',                      13000,  7800, 0.00,  1, 4, NULL,0, 0, 'lanzado', 0),
+ ('Munchkin: Zombies del Hambre',  15000,  9000, 0.00,  1, 4, NULL,0, 0, 'lanzado', 0),
+ ('Dixit',                         20000, 12000, 0.00,  9, 4, NULL,0, 0, 'lanzado', 0),
+ ('Dixit Odyssey',                 27000, 16200, 0.00,  9, 4, NULL,1, 0, 'lanzado', 1),
+ ('7 Wonders Duel',                23000, 13800, 0.00,  4, 2, 4,  0, 0, 'lanzado', 0),
+ ('7 Wonders',                     28000, 16800, 0.00,  4, 1, NULL,1, 0, 'lanzado', 0),
+ ('Everdell',                      31000, 18600, 0.00,  4, 5, NULL,1, 0, 'lanzado', 0),
+ ('Gingerbread House',             30000, 18000, 0.00,  4, 5, NULL,0, 0, 'lanzado', 0),
+ ('Calico',                        18000, 10800, 0.00,  4, 5, NULL,0, 0, 'lanzado', 0),
+ ('Forbidden Island',              26000, 15600, 0.00,  7, 2, NULL,0, 0, 'lanzado', 0),
+ ('Sleeping Gods',                 25000, 15000, 0.00,  7, 2, NULL,0, 0, 'lanzado', 0),
+ ('Great Western Trail',           30000, 18000, 0.00,  4, 1, NULL,0, 0, 'lanzado', 0),
+ ('Harmonies',                     34000, 20400, 0.00,  4, 2, NULL,1, 0, 'lanzado', 0),
+ ('Sky Team',                      19000, 11400, 0.00,  4, 2, NULL,0, 0, 'lanzado', 0),
+ ('Dune Fight for Arrakis',        29000, 17400, 0.00,  4, 2, NULL,0, 0, 'lanzado', 0),
+ ('Puzzle 1000 Piezas: Montañas',  12000,  6600, 0.00,  8, 6, NULL,1, 0, 'lanzado', 0),
+ ('Puzzle 500 Piezas: Selva',       7000,  3500, 0.30,  8, 6, NULL,0, 0, 'lanzado', 0),
+ ('Simon',                          10000,  5000, 0.00,  1, 8, NULL,0, 0, 'lanzado', 0),
+ ('Polilla tramposa',              8000,  3800, 0.00,  1, 8, NULL,0, 0, 'lanzado', 0),
+ ('Jumanji',                        15000, 8000, 0.00, 10, 10,NULL,1, 0, 'lanzado', 0),
+ ('Root',                           24000, 14000, 0.00,  5, 1, 9,  1, 1, 'preventas', 0),
+ ('Mazo de cartas',  3000, 800, 0.00,  6, 1, 9,  1, 1, 'preventas', 0);
 
 INSERT INTO dbo.products (gtin, name, price, cost, discount, description, brand, is_active, is_expansion, is_preorder, release_date, created_at, updated_at, is_featured, estado_lanzamiento)
 SELECT
@@ -279,7 +280,7 @@ SELECT
     'Producto de la tienda Ludikard: ' + t.nombre + '.',
     b.id,
     1,
-    0,
+    t.es_expansion,
     t.preorder,
     CASE WHEN t.preorder = 1 THEN CAST('2026-11-15' AS DATETIME2) ELSE CAST('2025-06-01' AS DATETIME2) END,
     CAST('2025-01-10 10:00:00' AS DATETIME2),
@@ -289,6 +290,18 @@ SELECT
 FROM #tmp_productos t
 JOIN dbo.brands b ON b.id = t.marca;
 GO
+
+--- Actualización para los juegos de Catan, los cuales son expansiones del juego original
+UPDATE dbo.products
+SET base_game_id = 1
+FROM dbo.products
+WHERE id = 2 OR id = 3;
+
+--- Actualización para Dixit Odyssey, que es una expansión de Dixit
+UPDATE dbo.products
+SET base_game_id = 31
+FROM dbo.products
+WHERE id = 32; 
 
 INSERT INTO dbo.product_categories (product_id, category_id)
 SELECT p.id, t.categoria
@@ -307,14 +320,58 @@ GO
    --------------------------------------------------------------------- */
 
 INSERT INTO dbo.files (file_name, file_url, file_size, file_type_id, uploaded_at)
-SELECT
-    REPLACE(p.name, ' ', '_') + '.jpg',
-    'https://cdn.ludikard.cr/productos/' + REPLACE(REPLACE(p.name, ' ', '_'), ':', '') + '.jpg',
-    120000 + (p.id * 37),
-    ft.id,
-    CAST('2025-01-10 10:05:00' AS DATETIME2)
-FROM dbo.products p
-CROSS JOIN (SELECT id FROM dbo.filetypes WHERE extension = '.jpg') ft;
+VALUES
+    ('catanJuego.jpg', 'https://devirinvestments.s3.eu-west-1.amazonaws.com/img/catalog/product/8436017220100-1200-face3d.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('catanPiratas.jpg', 'https://devirinvestments.s3.eu-west-1.amazonaws.com/img/catalog/product/8436017220209-1200-face3d.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('catanCiudades.jpg', 'https://devirinvestments.s3.eu-west-1.amazonaws.com/img/catalog/product/8436017220124-1200-face3d.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('cascadia.jpg', 'https://cdn.pacifiko.com/image/cache/catalog/p/YzE5NjYyYj-1000x1000.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('terraformingMars.jpg', 'https://m.media-amazon.com/images/I/91x5bb0PyaL.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('azul.jpg', 'https://store.asmodee.com/cdn/shop/products/NM6010-1.jpg?v=1690217148', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('pandemic.jpg', 'https://m.media-amazon.com/images/I/61UK0jvyq0L._AC_UF894,1000_QL80_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('pandemicLegacy.jpg', 'https://m.media-amazon.com/images/I/91pULhz5QyL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('theCrew.jpg', 'https://thamesandkosmos.com/cdn/shop/products/TheCrew_3DBox.jpg?v=1667421243&width=1200', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('wingspan.jpg', 'https://northwestnatureshop.com/wp-content/uploads/2021/02/Wingspan-1.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('dorfromantik.jpg', 'https://www.redballoontoystore.com/cdn/shop/files/Dorfromantik-The-Board-Game-Games-Funko.jpg?v=1747307628', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('carcassonne.jpg', 'https://m.media-amazon.com/images/X/dawp/M/idawpxtR6Lecj2v._FMjpg_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('dobble.jpg', 'https://m.media-amazon.com/images/I/81SIAkM6E8L._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('explodingKittensPartyPack.jpg', 'https://m.media-amazon.com/images/X/dawp/M/edawph3DOJDTRCL._FMjpg_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('monopoly.jpg', 'https://m.media-amazon.com/images/I/81cSIk5U1TL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('scrabble.jpg', 'https://m.media-amazon.com/images/I/518NWGoY3eL._AC_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('uno.jpg', 'https://m.media-amazon.com/images/X/dawp/M/YdawpxqriQfvlSn._FMjpg_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('codigoSecreto.jpg', 'https://media.nidux.net/pull/1200/1200/10251/16036-product-6675e1621c6cf-dv3354-1.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('jenga.jpg', 'https://m.media-amazon.com/images/I/81yiXHwgQWL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('twister.jpg', 'https://m.media-amazon.com/images/I/71bGdaSM6yL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('risk.jpg', 'https://m.media-amazon.com/images/I/61LKyGafwhL._SY800_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('sushiGoParty.jpg', 'https://m.media-amazon.com/images/I/71wEPRYdpdL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('sushiGo.jpg', 'https://m.media-amazon.com/images/I/71D+ImvcqSL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('virus.jpg', 'https://cf.geekdo-images.com/7Xx4ipXV4lf0Q9mWwitf2w__original/img/reScLMXXNowNt1koQwV5IhYRUc0=/0x0/filters:format(jpeg)/pic6008974.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('virus2.jpg', 'https://cf.geekdo-images.com/4EiAemAumbUpbnfZpd_YWw__imagepage/img/atjy35kVqiZ-9PvujCNjy2ld6K0=/fit-in/900x600/filters:no_upscale():strip_icc()/pic7281385.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('ticketToRide.jpg', 'https://gamerstable.ca/cdn/shop/files/DW7201N_1-Z_370x.jpg?v=1767985695', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('gloomhaven.jpg', 'https://cephalofair.com/cdn/shop/files/Gloomhaven_GRY_2048.jpg?v=1780958549&width=2048', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('skull.jpg', 'https://m.media-amazon.com/images/X/dawp/M/QdawpRKaBsRQvAJ._FMjpg_UC500,500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('munchkin.jpg', 'https://m.media-amazon.com/images/X/dawp/M/tdawpBh2JgWHPfr._FMjpg_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('munchkinZombies.jpg', 'https://munchkin.game/site-munchkin/assets/files/1143/munchkin-zombies-2ptbox.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('dixit.jpg', 'https://m.media-amazon.com/images/I/81PnoP5z2PL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('dixitOdyssey.jpg', 'https://m.media-amazon.com/images/I/61uyYiBm0TL._AC_SL1007_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('7wondersDuel.jpg', 'https://m.media-amazon.com/images/I/81YwMWy3ttS._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('7wonders.jpg', 'https://m.media-amazon.com/images/I/81DF9OaRQiL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('everdell.jpg', 'https://m.media-amazon.com/images/I/71trYqXnSGL._AC_SL1098_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('gingerbreadHouse.jpg', 'https://m.media-amazon.com/images/X/dawp/M/JdawphG3jP9eJDX._FMjpg_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('calico.jpg', 'https://m.media-amazon.com/images/I/81Zzr5HzwHL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('forbiddenIsland.jpg', 'https://m.media-amazon.com/images/I/71pGcv2wdkL._AC_SL1498_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('sleepingGods.jpg', 'https://m.media-amazon.com/images/I/71SSMpiGxJL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('greatWesternTrail.jpg', 'https://m.media-amazon.com/images/I/81Ht5oSaVJL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('harmonies.jpg', 'https://m.media-amazon.com/images/I/81HaLmsD5kL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('skyTeam.jpg', 'https://m.media-amazon.com/images/I/71Kp7sgYcjL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('duneFightForArrakis.jpg', 'https://www.thegamesteward.com/cdn/shop/files/dune-war-for-arrakis-core-game-retail-edition-retail-board-game-cmon-1260211681_400x.jpg?v=1790632989', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('puzzleMontanas.jpg', 'https://m.media-amazon.com/images/I/8127CO0kn0L._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('puzzleSelva.jpg', 'https://m.media-amazon.com/images/I/81LXtk4rtvL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('simon.jpg', 'https://m.media-amazon.com/images/I/61OnA6pSo6L._AC_SL1001_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('polillaTramposa.jpg', 'https://m.media-amazon.com/images/I/71meMWbA3HL._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('jumanji.jpg', 'https://m.media-amazon.com/images/I/91u9dVHGM+L._AC_SL1500_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('root.jpg', 'https://m.media-amazon.com/images/X/dawp/M/OdawpRBPcpebUo2._FMjpg_.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2)),
+    ('mazoCartas.jpg', 'https://media.nidux.net/pull/1200/1200/10251/15082-12433.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2));
+GO
 
 INSERT INTO dbo.product_images (product_id, image_id, number_image)
 SELECT p.id, f.id, 1
