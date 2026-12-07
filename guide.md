@@ -146,7 +146,7 @@ El túnel usa las mismas URL web de desarrollo. En SSMS o DBeaver, conecta a `12
 | 4 | [04_vistas.sql](database/sql/04_vistas.sql) | Vistas operativas de catálogo y existencias. |
 | 5 | [05_triggers.sql](database/sql/05_triggers.sql) | Triggers de integridad y auditoría. |
 | 6 | [06_reportes.sql](database/sql/06_reportes.sql) | Vistas estadísticas, reportes y consultas de auditoría con sus permisos. |
-| 7 | [07_pruebas.sql](database/sql/07_pruebas.sql) | Once pruebas de aceptación. Se ejecuta en su propia sesión para que los rollbacks no afecten al inicializador. |
+| 7 | [07_pruebas.sql](database/sql/07_pruebas.sql) | Catorce pruebas de aceptación. Se ejecuta en su propia sesión para que los rollbacks no afecten al inicializador. |
 
 Edita el archivo correspondiente a cada cambio. Para aplicar cambios sobre una base local descartable, recrea el volumen.
 
@@ -301,6 +301,7 @@ Abre las pantallas modificadas en escritorio y móvil. Comprueba los estados de 
 
 ## 13. Anexos técnicos
 
+- [Documento de diseño relacional](docs/modelo-relacional.pdf) y [matriz de cumplimiento](docs/cumplimiento.md).
 - [Especificación original](Proyecto_II_Bases_de_Datos_SQL_Server_Especificacion.pdf).
 - [Auditoría histórica del contrato](database/AUDITORIA_CONTRATO.md) y [bitácora](CAMBIOS_REVISION.md).
 - [Licencia MIT](LICENSE).

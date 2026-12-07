@@ -483,3 +483,11 @@ Se retiraron las seis guías absorbidas y se actualizaron sus referencias. `fron
 La URL, la vista previa y el historial ahora forman una sola sección al inicio del formulario de perfil. Se eliminaron la plantilla, la consulta y los listeners exclusivos del historial de Mis pedidos. La tarjeta de identidad de pedidos y la cabecera siguen mostrando el avatar de la sesión.
 
 Edge verificó a 1440 y 390 px la vista previa válida, el rechazo de SVG, el guardado, el reemplazo, la actualización inmediata de cabecera e historial, un solo avatar activo y la persistencia al recargar. Mis pedidos conservó sus pedidos y su lista de espera.
+
+## Tarea 41 · Cumplimiento de la especificación
+
+La [matriz de cumplimiento](docs/cumplimiento.md) desglosa 128 requisitos del enunciado original. Tras las correcciones quedan 122 cumplidos, 2 parciales, 0 incumplidos y 4 no verificables. Los parciales corresponden a SKU frente a GTIN y tarifa fija o por zona frente al 8 % ya establecido. La nómina, participación individual y cita de defensa se confirman con el docente.
+
+Se agregó el [PDF de diseño relacional](docs/modelo-relacional.pdf), con diccionario, ER, cardinalidades y comparación de cuatro planes de índices. Los casos SQL T12 a T14 verifican rollback de dos líneas, auditoría multifila con conservación del precio histórico y rechazo por UNIQUE. Se retiró el permiso directo sobre la función de envío. Los procedimientos mantienen el cálculo interno y el login limitado conserva 122 concesiones EXECUTE y los DENY de esquema.
+
+La prueba manual de permisos dio cuatro PASS y la compra concurrente dio tres. Se cotejaron los diez reportes por HTTP y SQL directo, se verificaron 401/403 y sus CSV, y Edge recorrió las 18 pantallas a 1440 y 390 px con cero errores JavaScript. La reconstrucción final aplicó los siete scripts en orden y pasó sus 14 casos. Pytest aprobó 272 pruebas con cero advertencias. La base quedó en la semilla con cero inconsistencias para 32 pedidos.

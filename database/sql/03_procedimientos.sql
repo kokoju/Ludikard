@@ -4654,7 +4654,6 @@ GO
 
 -- ===== Permisos de ejecución de la aplicación =====
 -- El auxiliar sp_pedidos_reintegrar_stock es interno.
-GRANT EXECUTE ON OBJECT::dbo.fn_envio_costo TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_Admin_GuardarCategoria TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_Admin_InsertarOActualizarProducto TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_AgregarItemCarrito TO [LudikardAppRole];

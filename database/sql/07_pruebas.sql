@@ -6,7 +6,7 @@
    procedimientos con SET XACT_ABORT ON que pueden revertirla y eliminar
    las tablas temporales de trabajo de la prueba.
 
-   11 casos de prueba con veredicto PASS/FAIL. Cada caso es independiente
+   14 casos de prueba con veredicto PASS/FAIL. Cada caso es independiente
    y deja la base en el mismo estado en que la encontró:
 
    · Las fases positivas se ejecutan dentro de una transacción que se
@@ -982,6 +982,103 @@ VALUES (N'T11 · Imágenes de producto y referencias de la semilla', @veredicto,
 PRINT CONCAT(N'[', @veredicto, N'] T11 · Imágenes de producto y referencias de la semilla');
 GO
 
+-- ===== T12 · Checkout de dos productos con una línea sin stock =====
+DECLARE @cliente BIGINT = 5, @carrito BIGINT, @pedido BIGINT, @error INT = 0;
+DECLARE @azul BIGINT = (SELECT id FROM dbo.products WHERE name = N'Azul');
+DECLARE @cascadia BIGINT = (SELECT id FROM dbo.products WHERE name = N'Cascadia');
+DECLARE @stock_azul INT = (SELECT quantity FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @azul);
+DECLARE @stock_cascadia INT = (SELECT quantity FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @cascadia);
+DECLARE @cantidad INT = @stock_azul + 1;
+DECLARE @pedidos INT = (SELECT COUNT(*) FROM dbo.[order]);
+DECLARE @movimientos INT = (SELECT COUNT(*) FROM dbo.audit_inventory);
+
+BEGIN TRY
+    EXEC dbo.sp_carrito_agregar @usuario_id = @cliente, @producto_id = @cascadia,
+        @cantidad = 1, @carrito_id = @carrito OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = @cliente, @producto_id = @azul,
+        @cantidad = @cantidad, @carrito_id = @carrito OUTPUT;
+    BEGIN TRY
+        EXEC dbo.sp_pedidos_confirmar @usuario_id = @cliente, @direccion_id = 4,
+            @metodo_pago = N'bank_transfer', @referencia = N'QA-T12-ROLLBACK',
+            @codigo_cupon = NULL, @pedido_id = @pedido OUTPUT;
+    END TRY
+    BEGIN CATCH
+        SET @error = ERROR_NUMBER();
+    END CATCH;
+
+    IF @error <> 50001 OR @pedido IS NOT NULL
+        OR (SELECT COUNT(*) FROM dbo.[order]) <> @pedidos
+        OR (SELECT COUNT(*) FROM dbo.audit_inventory) <> @movimientos
+        OR EXISTS (SELECT 1 FROM dbo.payment WHERE reference = N'QA-T12-ROLLBACK')
+        OR NOT EXISTS (SELECT 1 FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @azul AND quantity = @stock_azul)
+        OR NOT EXISTS (SELECT 1 FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @cascadia AND quantity = @stock_cascadia)
+        THROW 50099, N'El checkout mixto modificó datos o no devolvió el error 50001.', 1;
+
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T12 · Checkout mixto', 'PASS', N'50001, sin pedido, pago, movimiento ni cambio de existencias.');
+END TRY
+BEGIN CATCH
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T12 · Checkout mixto', 'FAIL', ERROR_MESSAGE());
+END CATCH;
+
+EXEC dbo.sp_carrito_vaciar @usuario_id = @cliente;
+GO
+
+-- ===== T13 · Auditoría multi-fila y precios históricos =====
+DECLARE @objetivos TABLE (id BIGINT PRIMARY KEY, precio BIGINT);
+INSERT @objetivos (id, precio)
+SELECT TOP (2) p.id, p.price FROM dbo.products p
+WHERE EXISTS (SELECT 1 FROM dbo.order_details l WHERE l.product_id = p.id)
+ORDER BY p.id;
+DECLARE @historico TABLE (id BIGINT PRIMARY KEY, precio BIGINT);
+INSERT @historico (id, precio)
+SELECT l.id, l.price FROM dbo.order_details l JOIN @objetivos p ON p.id = l.product_id;
+DECLARE @auditoria BIGINT = ISNULL((SELECT MAX(id) FROM dbo.audit_log), 0);
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC sys.sp_set_session_context @key = N'ludikard_usuario_producto', @value = 1;
+    UPDATE p SET price = p.price + 100 FROM dbo.products p JOIN @objetivos a ON a.id = p.id;
+    IF @@ROWCOUNT <> 2 OR
+       (SELECT COUNT(*) FROM dbo.audit_log a JOIN @objetivos p ON p.id = a.entity_id
+        WHERE a.id > @auditoria AND a.entity_name = N'products' AND a.field_name = N'price'
+          AND TRY_CONVERT(BIGINT, a.old_value) = p.precio AND TRY_CONVERT(BIGINT, a.new_value) = p.precio + 100
+          AND a.changed_by = 1 AND a.changed_at IS NOT NULL) <> 2
+       OR EXISTS (SELECT id, precio FROM @historico
+                  EXCEPT SELECT id, price FROM dbo.order_details)
+        THROW 50099, N'La actualización de precios perdió auditoría o alteró el histórico.', 1;
+
+    ROLLBACK TRANSACTION;
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T13 · Auditoría y precio histórico', 'PASS', N'Dos filas auditadas con actor y valores; detalles históricos intactos.');
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T13 · Auditoría y precio histórico', 'FAIL', ERROR_MESSAGE());
+END CATCH;
+EXEC sys.sp_set_session_context @key = N'ludikard_usuario_producto', @value = NULL;
+GO
+
+-- ===== T14 · Restricción UNIQUE observada directamente =====
+DECLARE @categoria VARCHAR(100) = (SELECT TOP (1) name FROM dbo.categories ORDER BY id);
+DECLARE @error INT = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.categories (name) VALUES (@categoria);
+    ROLLBACK TRANSACTION;
+END TRY
+BEGIN CATCH
+    SET @error = ERROR_NUMBER();
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+END CATCH;
+
+INSERT #tmp_resultados (prueba, veredicto, detalle)
+VALUES (N'T14 · Rechazo UNIQUE', CASE WHEN @error IN (2601, 2627) THEN 'PASS' ELSE 'FAIL' END,
+        CONCAT(N'Intento de duplicar el nombre de una categoría; error de SQL Server: ', @error, N'.'));
+GO
+
 /* =====================================================================
    Limpieza y resumen
    ---------------------------------------------------------------------
@@ -1005,8 +1102,9 @@ SELECT veredicto, COUNT(*) AS total
 FROM #tmp_resultados
 GROUP BY veredicto;
 
-IF EXISTS (SELECT 1 FROM #tmp_resultados WHERE veredicto = 'FAIL')
+IF (SELECT COUNT(*) FROM #tmp_resultados) <> 14
+   OR EXISTS (SELECT 1 FROM #tmp_resultados WHERE veredicto = 'FAIL')
     THROW 50099, '[PRUEBAS_FALLIDAS] Al menos un caso de prueba de la capa de datos falló; revise la tabla de resultados.', 1;
 
-PRINT 'Ludikard 07: las 11 pruebas de aceptación pasaron.';
+PRINT 'Ludikard 07: las 14 pruebas de aceptación pasaron.';
 GO
