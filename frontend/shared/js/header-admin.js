@@ -74,12 +74,13 @@
   var CLASES_INACTIVAS = ['text-outline-variant', 'hover:bg-on-surface/10', 'hover:text-inverse-on-surface'];
 
   /* Contadores del menú: cada uno se calcula con la API. */
+  var generacionBadges = 0;
   var BADGES = [
     {
       id: IDS.badgeBajoMinimo,
       ruta: '/inventario/bajo-minimo',
       contar: function (lista) {
-        return Array.isArray(lista) ? lista.length : 0;
+        return Array.isArray(lista) ? new Set(lista.map(function (fila) { return fila.product_id; })).size : 0;
       }
     }
   ];
@@ -261,15 +262,16 @@
     if (!Raiz.auth || !Raiz.auth.esAdmin()) {
       return Promise.resolve([]);
     }
+    var consulta = ++generacionBadges;
     var peticiones = BADGES.map(function (badge) {
       return Raiz.api.request('GET', badge.ruta)
         .then(function (datos) {
           var total = badge.contar(datos);
-          pintarBadge(badge, total);
+          if (consulta === generacionBadges) pintarBadge(badge, total);
           return total;
         })
         .catch(function () {
-          pintarBadge(badge, 0);
+          if (consulta === generacionBadges) pintarBadge(badge, 0);
           return null;
         });
     });
@@ -347,6 +349,10 @@
     refrescarBadges: cargarBadges,
     comprobarApi: comprobarApi
   };
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) cargarBadges();
+  });
 
   // Los scripts se cargan con `defer`: el DOM ya está listo aquí.
   iniciar();

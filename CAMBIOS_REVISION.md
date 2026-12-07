@@ -367,3 +367,7 @@ Al cambiar el indicador de preventa en Productos, V5 actualiza también el estad
 ## Tarea 30 · CRUD de categorías y marcas
 
 Ambos paneles usan la misma tabla, búsqueda, paginación y modal de alta y edición. Ver productos conserva el vínculo al catálogo administrativo filtrado. Activar y desactivar usan la operación de estado existente, con confirmación y baja lógica. Los campos de marca se declaran en la configuración del panel.
+
+## Tarea 31 · Aviso de inventario
+
+La cabecera cuenta productos distintos en GET /inventario/bajo-minimo. El indicador queda a la derecha de Inventario, se oculta al llegar a cero y se actualiza al registrar un movimiento o al volver a la pestaña.
