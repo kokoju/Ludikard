@@ -436,3 +436,24 @@ Las once pantallas montan la misma barra lateral y cabecera desde `frontend/shar
 El indicador lateral se retiró. La cabecera consulta `GET /health_router/health` al iniciar, al volver a la pestaña y cada 15 segundos mientras está visible, con un límite de 2,5 segundos. El punto pasa de ámbar a verde o rojo según el resultado.
 
 Edge comprobó las once pantallas a 1440 y 390 px con cero errores JavaScript en el recorrido normal. Las capturas del indicador coinciden píxel a píxel y las del menú solo difieren en el resaltado del enlace activo. Al detener el contenedor del backend el indicador pasó a rojo y volvió a verde al reiniciarlo. Pytest aprobó 272 casos con cero advertencias.
+
+## Tarea 38 · Reportes R1–R10
+
+Se contrastó la sección 7 de la especificación original con el contrato A11, las pruebas, el OpenAPI servido y `06_reportes.sql`. La columna «Antes» distingue las fuentes que aparecían agrupadas sin una pestaña con su propio código.
+
+| Código | Resultado exigido | Procedimiento | GET bajo `/api/v1/reportes` | Antes | Ahora |
+|---|---|---|---|---|---|
+| R1 | Top 5 por monto, pedidos y productos distintos | `sp_reporte_r1_top_clientes` | `/r1/top-clientes` | Parcial, en Clientes | Sí |
+| R2 | Total comprado por cada cliente y categoría | `sp_reporte_r2_matriz_cliente_categoria` | `/r2/matriz-cliente-categoria` | Parcial, en Clientes | Sí |
+| R3 | Ventas por mes y marca, incluidos meses sin ventas | `sp_reporte_r3_ventas_mensuales_marca` | `/r3/ventas-mensuales-marca` | Parcial, en Rentabilidad | Sí |
+| R4 | Ventas, pedidos y ticket promedio mensuales, con gráfico | `sp_reporte_r4_evolucion_mensual` | `/r4/evolucion-mensual` | Parcial, tabla en Ventas | Sí |
+| R5 | Top por unidades e ingresos, con marca y categoría | `sp_reporte_r5_productos_mas_vendidos` | `/r5/productos-mas-vendidos` | No | Sí |
+| R6 | Existencias bajo mínimo, faltantes y reposición estimada | `sp_reporte_r6_inventario_critico` | `/r6/inventario-critico` | Parcial, sin código propio | Sí |
+| R7 | Ingresos, costo histórico y utilidad bruta por producto | `sp_reporte_r7_rentabilidad` | `/r7/rentabilidad` | Parcial, en Rentabilidad | Sí |
+| R8 | Clientes que nunca compraron o sin compras en el rango | `sp_reporte_r8_clientes_sin_compras` | `/r8/clientes-sin-compras` | Parcial, en Clientes | Sí |
+| R9 | Ventas y variación mensual absoluta y porcentual con LAG | `sp_reporte_r9_comparacion_temporal` | `/r9/comparacion-temporal` | Parcial, en Ventas | Sí |
+| R10 | Pedidos por estado, líneas, total, fecha y cliente | `sp_reporte_r10_resumen_pedidos` | `/r10/resumen-pedidos` | Parcial, sin filtro por cliente | Sí |
+
+Cada informe tiene pestaña propia y comparte los estados de carga, vacío y error. El gráfico de barras de R4 usa las mismas ventas mensuales que la tabla. R5 ofrece los dos rankings con diez entradas de forma predeterminada. R10 admite el ID de cliente. Se conservó Devoluciones como pestaña adicional, y el Dashboard conserva sus resúmenes. CSV y Excel usan el código y los filtros del resultado mostrado.
+
+Los diez endpoints respondieron 401 sin sesión, 403 como cliente y 200 como administrador. Cada respuesta coincidió con la ejecución directa del procedimiento como `ludikard_app`, que tiene `EXECUTE` y mantiene la denegación de lectura de las tablas. Se validaron los diez CSV con filtros y se comprobaron, entre otros valores, los meses sin ventas, la utilidad frente al costo, ambos rankings y las variaciones entre meses. Edge abrió los diez informes a 1440 y 390 px, aplicó filtros, cotejó conteos y columnas con SQL, comprobó el gráfico y el vacío de R5. El recorrido registró cero errores JavaScript.

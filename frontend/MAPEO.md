@@ -1275,26 +1275,25 @@ con el actor, la fecha y los valores anterior y nuevo.
 
 ### Estado actual (frontend conectado a la API)
 
-**Conectado (5 informes de los 10 del catálogo original):**
+La navegación usa los códigos R1–R10 de la especificación y deja Devoluciones
+como pestaña adicional sin código R. Los nombres numerados de la maqueta
+descritos arriba corresponden al catálogo histórico de diseño.
 
-| Informe | Fuentes reales | Endpoint |
-|---|---|---|
-| 1. Ventas | Detalle de pedidos · Evolución mensual · Comparación temporal | `r10/resumen-pedidos`, `r4/evolucion-mensual`, `r9/comparacion-temporal` |
-| 2. Rentabilidad | Rentabilidad por producto · Ventas por marca | `r7/rentabilidad`, `r3/ventas-mensuales-marca` |
-| 3. Inventario crítico | Inventario crítico | `r6/inventario-critico` |
-| 6. Clientes | Top de clientes · Clientes sin compras · Matriz cliente × categoría | `r1/top-clientes`, `r8/clientes-sin-compras`, `r2/matriz-cliente-categoria` |
-| 10. Reembolsos | Solicitudes de devolución | `GET /api/v1/devoluciones/admin/listar` (paginado) |
+| Código | Pantalla | GET bajo `/api/v1/reportes` | Filtros |
+|---|---|---|---|
+| R1 | Top 5 clientes | `/r1/top-clientes` | `desde`, `hasta` |
+| R2 | Matriz cliente × categoría | `/r2/matriz-cliente-categoria` | `desde`, `hasta` |
+| R3 | Ventas mensuales por marca | `/r3/ventas-mensuales-marca` | `anio` |
+| R4 | Evolución mensual, tabla y gráfico de ventas | `/r4/evolucion-mensual` | `anio` |
+| R5 | Productos más vendidos, ranking por unidades y por ingresos | `/r5/productos-mas-vendidos` | `anio`, `top_n` |
+| R6 | Inventario crítico | `/r6/inventario-critico` | `bodega_id` |
+| R7 | Rentabilidad | `/r7/rentabilidad` | `anio`, `categoria_id` |
+| R8 | Clientes sin compras | `/r8/clientes-sin-compras` | `desde`, `hasta` |
+| R9 | Comparación temporal | `/r9/comparacion-temporal` | `anio` |
+| R10 | Resumen de pedidos | `/r10/resumen-pedidos` | `desde`, `hasta`, `estado`, `cliente_id` |
 
-- Filtros reales: rango de fechas, año, categoría (`GET /api/v1/categorias`),
-  bodega (`GET /api/v1/inventario/bodegas`) y estado; cada informe usa solo los
-  que su SP admite y la pantalla lo indica.
-- KPIs calculados con datos reales: ingresos del período (suma de `total` de
-  R10), ticket promedio (`ingresos / pedidos`) y margen
-  `utilidad_bruta / ingresos` de R7, con el período visible a la vista.
-- Exportación CSV y Excel **por fuente real** (`GET /api/v1/reportes/{codigo}/csv`
-  y `GET /api/v1/reportes/{codigo}/excel`), con los filtros del informe:
-  `Ludikard.api.descargar(ruta, nombreArchivo, {query})`. Las devoluciones
-  **no** tienen exportación (no existe endpoint para ellas).
+- Los códigos R1–R10 comparten el manejo de carga, vacío, error y las descargas CSV y Excel por código con los filtros aplicados.
+- Devoluciones usa `GET /api/v1/devoluciones/admin/listar`, con fechas, estado y paginación `limit+1`.
 
 **Ocultado / eliminado (sin soporte en el contrato):**
 
@@ -1988,7 +1987,7 @@ Los enlaces abren `detalle-producto.html?id=…#resena-…`.
 | A8 | Reseñas | media (API) / **nula (UI)** | conectada (3b) | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar`, `GET /api/v1/resenas/producto/{id}` | Compra verificada, motivo de rechazo, spoiler, estado «pendiente», estadísticas y bloqueo de IP |
 | A9 | Clientes | media | conectada (3b) | `GET /api/v1/clientes`, `GET/PUT /api/v1/clientes/{id}`, `PUT /api/v1/clientes/{id}/estado`, `GET/POST /api/v1/usuarios…`, `GET /api/v1/reportes/r1/top-clientes` | Cédula, loyalty/puntos, reputación, direcciones de otro cliente, exportación y auditoría |
 | A10 | Auditoría | baja (API) / **alta (UI)** | conectada (3c) | `GET /api/v1/auditoria` | KPIs, ACID, hash, diff avanzado, streaming y exportación forense (sin endpoint: se ocultaron) |
-| A11 | Reportes | media | conectada (3c) | `GET /api/v1/reportes/r1/top-clientes` … `GET /api/v1/reportes/r10/resumen-pedidos`, `GET /api/v1/devoluciones/admin/listar`, `GET /api/v1/reportes/{codigo}/csv`, `GET /api/v1/reportes/{codigo}/excel` | 3 de 10 informes sin endpoint (4, 7 y 8) más sin metadatos, sin PDF/XML/JSON/OData; la pantalla expone los informes 1, 2, 3, 6 y 10 |
+| A11 | Reportes | media | conectada (3c) | `GET /api/v1/reportes/r1/top-clientes` … `GET /api/v1/reportes/r10/resumen-pedidos`, `GET /api/v1/devoluciones/admin/listar`, `GET /api/v1/reportes/{codigo}/csv`, `GET /api/v1/reportes/{codigo}/excel` | R1–R10 de la especificación, más Devoluciones. Sin metadatos de ejecución ni exportación PDF/XML/JSON/OData |
 | C1 | Login / Registro | alta | conectada | `POST /api/v1/usuarios/login`, `POST /api/v1/usuarios/registro` | Recuperación de contraseña, «olvidé mi contraseña» y banner de commit (bug de ids) |
 | C2 | Catálogo | media-alta | conectada | `GET /api/v1/productos`, `/destacados`, `/ofertas`, `GET /api/v1/categorias`, `/marcas`, `GET /api/v1/carrito`, `POST /api/v1/carrito/items`, `POST /api/v1/preventas` | Filtros de jugadores/tiempo/stock, conteos por faceta, logout y `data-sku`→`product_id` |
 | C3 | Detalle de producto | media-alta | conectada | `GET /api/v1/productos/{id}`, `GET /api/v1/resenas/producto/{id}`, `POST /api/v1/resenas`, `POST/PUT /api/v1/carrito/items` | Combos, specs lúdicas, histograma de estrellas, compra verificada y garantía |

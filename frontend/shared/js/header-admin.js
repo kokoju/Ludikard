@@ -33,7 +33,7 @@
         <div class="flex flex-col gap-1">
           <span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span>
           <a class="admin-nav-link rounded-lg transition-all font-body-md" href="auditoria.html"><span class="material-symbols-outlined" aria-hidden="true">history</span><span>Auditoría</span></a>
-          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="reportes.html"><span class="material-symbols-outlined" aria-hidden="true">analytics</span><span>Reportes (5 Informes)</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="reportes.html"><span class="material-symbols-outlined" aria-hidden="true">analytics</span><span>Reportes</span></a>
         </div>
       </nav>
     </div>
