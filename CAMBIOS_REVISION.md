@@ -457,3 +457,23 @@ Se contrastó la sección 7 de la especificación original con el contrato A11, 
 Cada informe tiene pestaña propia y comparte los estados de carga, vacío y error. El gráfico de barras de R4 usa las mismas ventas mensuales que la tabla. R5 ofrece los dos rankings con diez entradas de forma predeterminada. R10 admite el ID de cliente. Se conservó Devoluciones como pestaña adicional, y el Dashboard conserva sus resúmenes. CSV y Excel usan el código y los filtros del resultado mostrado.
 
 Los diez endpoints respondieron 401 sin sesión, 403 como cliente y 200 como administrador. Cada respuesta coincidió con la ejecución directa del procedimiento como `ludikard_app`, que tiene `EXECUTE` y mantiene la denegación de lectura de las tablas. Se validaron los diez CSV con filtros y se comprobaron, entre otros valores, los meses sin ventas, la utilidad frente al costo, ambos rankings y las variaciones entre meses. Edge abrió los diez informes a 1440 y 390 px, aplicó filtros, cotejó conteos y columnas con SQL, comprobó el gráfico y el vacío de R5. El recorrido registró cero errores JavaScript.
+
+## Tarea 39 · Guía única
+
+| Documento inventariado | Destino |
+|---|---|
+| `README.md` | Secciones 1–12 de `guide.md`. El README queda como presentación y enlace. |
+| `Guia.md`, `guia_frontend.md` | Ejecución, túnel SSH, documentación HTTP y acceso al frontend. |
+| `guia_db.md` | Túnel SQL, configuración del cliente y diagnóstico de conexión. |
+| `backend/README.md` | Requisitos, entorno, API, roles y parámetros SQL de salida. |
+| `frontend/shared/README.md` | Orden de scripts, contratos de los componentes, paginación y CORS. |
+| `database/CONTRACT_PROCEDURES.md` | Modelo, reglas, reportes, pruebas y anexos de procedimientos, vistas y triggers. |
+
+Se retiraron las seis guías absorbidas y se actualizaron sus referencias. `frontend/MAPEO.md` sigue como contrato. Se conservaron `CAMBIOS_REVISION.md`, las notas de ronda y `database/AUDITORIA_CONTRATO.md` como registros históricos. Los archivos `AGENTS.md` son instrucciones operativas. También se conservan la especificación original, el diseño de Stitch, las imágenes de referencia y la licencia. Se comprobaron los enlaces locales y las anclas de la guía y de los documentos actualizados.
+
+## Cierre de las tareas 37–39
+
+- **37.** Once pantallas revisadas de nuevo en Edge a 1440 y 390 px. Se unificaron la barra, la cabecera, el resaltado y el badge. La prueba con el backend detenido y recuperado confirmó los cambios de color del indicador.
+- **38.** R1–R10 visibles y filtrables, con cotejo contra SQL Server y el rol limitado. Se conservaron Devoluciones y los resúmenes del Dashboard. Los recorridos de Reportes y administración terminaron con cero errores JavaScript.
+- **39.** Guía consolidada, README breve y referencias verificadas. Se comprobó el despliegue local. La guía documenta el túnel y el workflow remoto tal como están configurados.
+- **Docker y pruebas.** Pytest aprobó 272 casos con cero advertencias. Tras el recorrido final se ejecutó `docker compose down -v` y `docker compose up --build -d`. Los siete scripts se aplicaron en orden, pasaron las 11 pruebas SQL, la API respondió con salud correcta y la auditoría indicó cero inconsistencias en 32 pedidos. La base quedó en la semilla.

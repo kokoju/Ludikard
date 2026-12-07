@@ -2,7 +2,7 @@
 
 **Proyecto:** Ludikard (e-commerce de juegos de mesa)
 **Primera auditoría:** 2026-12-02 · **Estado tras las correcciones:** 2026-12-03 · **Recuento vigente:** 2026-12-05
-> Registro histórico del esquema V1–V9. El mapa vigente de scripts por rol está en [CONTRACT_PROCEDURES.md](CONTRACT_PROCEDURES.md#2-scripts-sql-numerados) y la equivalencia con V1–V21 se documenta en [CAMBIOS_REVISION.md](../CAMBIOS_REVISION.md).
+> Registro histórico del esquema V1–V9. El mapa vigente de scripts por rol está en [la guía](../guide.md#6-base-de-datos) y la equivalencia con V1–V21 se documenta en [CAMBIOS_REVISION.md](../CAMBIOS_REVISION.md).
 
 **Alcance:** backend FastAPI (`backend/app/`) ↔ SQL Server 2022 (`database/sql/migrations/V1…V9`).
 

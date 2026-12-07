@@ -35,7 +35,6 @@ frontend/
 │       ├── tailwind.config.js # config Tailwind del área admin (distinta a la del cliente)
 │       └── <slug>.js          # JS propio de la pantalla (solo si existe)
 ├── shared/                    # capa común compartida por las 18 pantallas
-│   ├── README.md              # contrato de la capa común (orden de carga, API, errores)
 │   └── js/                    # config · api · auth · format · paginacion · ui ·
 │                              #        header-cliente · header-admin
 └── docs/screens/{client,admin}/  # screen.png de cada pantalla, renombrados con su slug
@@ -96,12 +95,10 @@ Las pantallas de **admin** cargan los mismos seis scripts y, en lugar de
 - **La cabecera no pone el guard de admin.** `header-admin.js` no llama a
   `Ludikard.auth.requerirAdmin()`: el guard va en el JS de cada pantalla
   (las **18** pantallas están conectadas a la API real), para que la cabecera
-  sea un componente sin permisos. Por eso el `header-admin.js` solo pinta los
-  ids que la pantalla trae (`admin-nombre`, `admin-correo`,
-  `cerrar-sesion-admin`, `badge-inventario-bajo-minimo` y los del estado de la
-  API) y, si no hay sesión, no borra el texto del diseño.
+  sea un componente sin permisos. Monta el menú y la cabecera en los espacios
+  `data-admin-menu` y `data-admin-cabecera` de cada pantalla.
 - El contrato completo (errores normalizados, paginación, CORS) está en
-  [`shared/README.md`](shared/README.md).
+  [guía del proyecto](../guide.md#8-frontend).
 
 Las clases que usa `ui.js` son las mismas del proyecto (`surface-container-*`,
 `on-surface-variant`, `error-container`, `outline-variant`, `material-symbols-outlined`,

@@ -1,6 +1,6 @@
 ## Reglas de trabajo en el frontend (leer antes de tocar cualquier pantalla)
 - Contrato: frontend/MAPEO.md es la fuente de verdad (lee SOLO la sección de la pantalla con grep/sed, no el archivo entero) y el openapi.json del backend en ejecución. No inventes rutas.
-- Capa común: frontend/shared/README.md (config, api, auth, format, paginacion, ui, header-cliente, header-admin). Scripts clásicos, un solo global Ludikard, orden de carga del README.
+- Capa común: guide.md, sección Frontend (config, api, auth, format, paginacion, ui, header-cliente, header-admin). Scripts clásicos, un solo global Ludikard, orden de carga de la guía.
 - Conserva diseño, clases Tailwind y apariencia; no toques tailwind.config.js. Se permiten los controles mínimos que el contrato exige (modal, campo de motivo), con clases del proyecto.
 - Dinero en colones enteros sin IVA ni decimales. Los totales salen del backend.
 - Todo texto de la API entra con textContent o Ludikard.ui.escapar.

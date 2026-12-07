@@ -5,7 +5,7 @@ contra el **contrato real** del backend FastAPI.
 
 - **Fuente de verdad del contrato:** `http://localhost:8000/openapi.json` (Ludikard API v1.0.0,
   **85 paths / 106 operaciones**, descargado el 2026-12-03) y el contrato BD↔backend en
-  `database/AUDITORIA_CONTRATO.md` / `database/CONTRACT_PROCEDURES.md`.
+  `database/AUDITORIA_CONTRATO.md` y [la guía de procedimientos](../guide.md#13-anexos-técnicos).
 - **Fuente de verdad del frontend:** `frontend/client/html/*.html` (7 pantallas) y
   `frontend/admin/html/*.html` (11 pantallas), más su JS propio en `frontend/{client,admin}/js/`.
 - **Base de la API:** prefijo `/api/v1` (`backend/app/main.py:70-83`). Únicas rutas fuera del prefijo:
@@ -97,7 +97,7 @@ Authorization: Bearer <access_token>
 > `auth: false`. El cliente HTTP normaliza los errores del backend (404/409/…) y
 > los 422 de validación a un solo formato (`ApiError` con `status`, `code`,
 > `mensaje`, `detalle`, `errores` y `campos`). Ver
-> [`frontend/shared/README.md`](shared/README.md).
+> [capa común en la guía](../guide.md#8-frontend).
 
 ### 1.4 Registro
 
@@ -139,7 +139,7 @@ Todos los listados usan **offset/limit**, sin metadatos de página:
 - **La respuesta es una lista plana**: `list[X]`, **sin** `total`, `page`, `next_cursor` ni cabecera de conteo.
   Para pintar *"Mostrando 1–5 de 38"* hay que pedir `limit+1` (o `limit*2`) y deduucir, o hacer un
   `COUNT` aparte — la API no lo expone.
-- `database/CONTRACT_PROCEDURES.md:28` — «`@offset` (por omisión 0) y `@limit` (por omisión 50;
+- [paginación en la guía](../guide.md#8-frontend) — «`@offset` (por omisión 0) y `@limit` (por omisión 50;
   máximo 500, salvo `sp_pedidos_listar_todos` con 100)».
 - **Listados paginados en la API:** `/categorias`, `/marcas`, `/clientes`, `/usuarios`, `/productos`,
   `/productos/admin/listar`, `/pedidos`, `/pedidos/admin/listar`, `/promociones`, `/inventario/stock`,

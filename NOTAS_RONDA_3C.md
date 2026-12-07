@@ -172,12 +172,12 @@ es el mismo en todas.
 |---|---|
 | `README.md` (raíz) | Estado real (18/18 pantallas conectadas, 84/105 rutas, 30 tablas, 117 SP), estructura `backend/app`, migraciones `V1…V9`, ejecución, pruebas y usuarios de la semilla |
 | `frontend/MAPEO.md` | Estado global 18/18, §1.3 (`/promociones/cupones/listar` **no** es público), §1.4 (el registro **no** acepta `role`), índice con los JS de A1/A10/A11, «Estado actual» de A1/A10/A11, devoluciones de A11 respaldadas por `V8` y §9 con la columna de cobertura real |
-| `frontend/shared/README.md` | Firma nueva de `descargar`, estado de las 18 pantallas y chip de estado real de la API |
+| [Capa común en la guía](guide.md#8-frontend) | Firma nueva de `descargar`, estado de las 18 pantallas y chip de estado real de la API |
 | `frontend/AGENTS.md` | Cero pantallas de maqueta, firma nueva de `descargar`, guard en el JS de la pantalla |
 | `database/AUDITORIA_CONTRATO.md` | `V9`, recuentos vigentes (117 SP, 30 tablas, 105 rutas), §8.6 (ronda 3c) y §4.3 con los procedimientos de sistema de SQL Server |
 | `AGENTS.md` (raíz) | Nada de estado de motor inventado; estado 18/18; guard en el JS de la pantalla |
 | `NOTAS_RONDA_3B.md` | D10 y D18 marcados como históricos (superados por la ronda 3c) |
-| `backend/README.md` | La sección «Procedimientos almacenados pendientes» (que decía «cero procedimientos») se reemplazó por el estado real |
+| [Backend en la guía](guide.md#7-backend-y-api) | La sección «Procedimientos almacenados pendientes» (que decía «cero procedimientos») se reemplazó por el estado real |
 
 **Motivo.** La documentación era la última parte del proyecto que todavía
 describía el estado anterior: `MAPEO.md` decía que no había «una sola llamada
