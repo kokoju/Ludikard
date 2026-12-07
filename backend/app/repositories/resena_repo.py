@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_resenas_crear: @producto_id, @usuario_id, @puntaje, @comentario | OUTPUT @resena_id
 #   - sp_resenas_listar_por_producto: @producto_id

@@ -1,5 +1,6 @@
+-- ===== Datos semilla =====
 /* =====================================================================
-   Ludikard · V2 · Datos de prueba (sección 8 de la especificación)
+   Ludikard · 02 · Datos de prueba (sección 8 de la especificación)
    ---------------------------------------------------------------------
    Volumen mínimo exigido por la especificación:
      · 10 marcas
@@ -89,9 +90,7 @@ VALUES (50032, 'RESENA_YA_APROBADA',          'resenas',     'La reseña ya est�
        (50038, 'DEVOLUCION_ESTADO_INVALIDO',  'devoluciones','El estado de la devolución no es válido.');
 GO
 
-/* ---------------------------------------------------------------------
-   1. Tipos de archivo
-   --------------------------------------------------------------------- */
+-- ===== 1. Tipos de archivo =====
 
 INSERT INTO dbo.filetypes (extension, description)
 VALUES ('.jpg', 'Imagen JPEG de producto'),
@@ -101,9 +100,7 @@ VALUES ('.jpg', 'Imagen JPEG de producto'),
        ('.gif', 'Imagen GIF');
 GO
 
-/* ---------------------------------------------------------------------
-   2. Marcas (10) y categorías (10)
-   --------------------------------------------------------------------- */
+-- ===== 2. Marcas (10) y categorías (10) =====
 
 INSERT INTO dbo.brands (name, slug, web_url, logo_url, description, is_active)
 VALUES ('Devir',             'devir',              'https://www.devir.com',                'https://cdn.ludikard.cr/logos/devir.png',       'Editorial de juegos de mesa y cartas.', 1),
@@ -124,9 +121,7 @@ VALUES ('Estrategia', 1), ('Cooperativo', 1), ('Party', 1), ('Cartas', 1),
        ('Preventa', 1), ('Coleccionables', 1);
 GO
 
-/* ---------------------------------------------------------------------
-   3. Bodegas y zonas de envío
-   --------------------------------------------------------------------- */
+-- ===== 3. Bodegas y zonas de envío =====
 
 INSERT INTO dbo.warehouses (name, location, is_active)
 VALUES ('Bodega Central', 'San José, Costa Rica', 1),
@@ -173,9 +168,7 @@ FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),
              (11),(12),(13),(14),(15),(16),(17),(18),(19),(20)) AS v(n);
 GO
 
-/* ---------------------------------------------------------------------
-   5. Direcciones de los clientes (para el checkout)
-   --------------------------------------------------------------------- */
+-- ===== 5. Direcciones de los clientes (para el checkout) =====
 
 INSERT INTO dbo.address (user_id, province, city, zip_code, line_1, line_2, latitude, longitude, is_active)
 SELECT
@@ -367,9 +360,7 @@ JOIN #tmp_expansiones e ON e.nombre = p.name
 WHERE e.categoria2 IS NOT NULL;
 GO
 
-/* ---------------------------------------------------------------------
-   7. Imágenes de producto (una por producto, sobre files/filetypes)
-   --------------------------------------------------------------------- */
+-- ===== 7. Imágenes de producto (una por producto, sobre files/filetypes) =====
 
 INSERT INTO dbo.files (file_name, file_url, file_size, file_type_id, uploaded_at)
 VALUES
@@ -529,9 +520,7 @@ INTO #tmp_stock_inicial
 FROM dbo.products p;
 GO
 
-/* ---------------------------------------------------------------------
-   9. Cupones y promociones (5 promociones: vigente, vencidas y futura)
-   --------------------------------------------------------------------- */
+-- ===== 9. Cupones y promociones (5 promociones: vigente, vencidas y futura) =====
 
 INSERT INTO dbo.coupons (code, discount, valid_until, created_at, updated_at, is_active)
 VALUES ('BIENVENIDA10', 0.10, CAST('2027-12-31' AS DATETIME2), CAST('2025-01-01' AS DATETIME2), CAST('2025-01-01' AS DATETIME2), 1),
@@ -641,7 +630,7 @@ CROSS APPLY (
 GO
 
 -- 10.4 El envío se calcula sobre el bruto, con la regla del catálogo.
---      V2 prepara los importes sin depender de la función que instala V3.
+--      La semilla prepara los importes antes de instalar la función de envío.
 SET IDENTITY_INSERT dbo.[order] ON;
 
 INSERT INTO dbo.[order] (id, user_id, status, total_price, discount, created_at, updated_at, subtotal, discount_amount, shipping_cost)

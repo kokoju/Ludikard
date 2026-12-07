@@ -8,7 +8,8 @@ La huella describe, para cada objeto de la base:
   · constraints (PK, UNIQUE, CHECK, FK y default) con su definición;
   · índices con sus columnas, included, filtro y unicidad;
   · triggers;
-  · conteo de filas por tabla.
+  · permisos y membresías del rol de aplicación;
+  · conteo y SHA-256 de los datos semilla de cada tabla.
 
 El texto es determinista: el mismo esquema produce siempre el mismo archivo,
 de modo que dos huellas se comparan con `diff` sin ruido.
@@ -19,7 +20,9 @@ Uso:
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -28,12 +31,23 @@ sys.path.insert(0, str(RAIZ / "backend"))
 os.environ.setdefault("MSSQL_HOST", "127.0.0.1")
 
 import pyodbc  # noqa: E402
+from dotenv import dotenv_values  # noqa: E402
 
 from app.core.config import get_settings  # noqa: E402
 
 # Tablas de bookkeeping de Flyway: su contenido cambia con el versionado y no
 # forma parte del esquema de la aplicación.
 TABLAS_FLYWAY = {"flyway_schema_history"}
+MARCAS_RELOJ_SEMILLA = {
+    "address": {"created_at", "updated_at"},
+    "brands": {"created_at", "updated_at"},
+    "categories": {"created_at", "updated_at"},
+    "order": {"updated_at"},
+    "payment": {"updated_at"},
+    "product_images": {"created_at", "updated_at"},
+    "shipping": {"updated_at"},
+    "shipping_rule": {"created_at", "updated_at"},
+}
 
 
 def _consulta(cur: pyodbc.Cursor, sql: str) -> list[tuple]:
@@ -52,6 +66,14 @@ def _hash(texto: str | None) -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
+def _hash_modulo(definicion: str | None) -> str:
+    if definicion is None:
+        return _hash(None)
+    sql = definicion.replace("\r\n", "\n")
+    inicio = re.search(r"(?im)^CREATE\s+(?:OR\s+ALTER\s+)?(?:FUNCTION|PROCEDURE|VIEW|TRIGGER)\b", sql)
+    return _hash(sql[inicio.start():].strip() if inicio else sql.strip())
+
+
 def construir(cur: pyodbc.Cursor) -> str:
     lineas: list[str] = []
 
@@ -67,11 +89,12 @@ def construir(cur: pyodbc.Cursor) -> str:
         FROM sys.objects o
         WHERE o.is_ms_shipped = 0
           AND o.type IN ('U', 'V', 'P', 'FN', 'IF', 'TF', 'TR')
+          AND o.name <> 'flyway_schema_history'
         ORDER BY o.type_desc, SCHEMA_NAME(o.schema_id), o.name
         """,
     )
     for tipo, nombre, definicion in objetos:
-        lineas.append(f"{tipo}|{nombre}|{_hash(definicion)}")
+        lineas.append(f"{tipo}|{nombre}|{_hash_modulo(definicion)}")
     lineas.append(f"TOTAL OBJETOS: {len(objetos)}")
     lineas.append("")
 
@@ -91,7 +114,7 @@ def construir(cur: pyodbc.Cursor) -> str:
         FROM sys.columns c
         LEFT JOIN sys.default_constraints dc ON dc.parent_object_id = c.object_id AND dc.parent_column_id = c.column_id
         LEFT JOIN sys.computed_columns cc ON cc.object_id = c.object_id AND cc.column_id = c.column_id
-        WHERE c.object_id IN (SELECT object_id FROM sys.objects WHERE is_ms_shipped = 0 AND type = 'U')
+        WHERE c.object_id IN (SELECT object_id FROM sys.objects WHERE is_ms_shipped = 0 AND type = 'U' AND name <> 'flyway_schema_history')
         ORDER BY OBJECT_NAME(c.object_id), c.column_id
         """,
     )
@@ -114,7 +137,8 @@ def construir(cur: pyodbc.Cursor) -> str:
     constraints = _consulta(
         cur,
         """
-        SELECT OBJECT_NAME(kc.parent_object_id), kc.name,
+        SELECT OBJECT_NAME(kc.parent_object_id),
+               CASE WHEN kc.is_system_named = 1 THEN '(automático)' ELSE kc.name END,
                CASE WHEN kc.type = 'PK' THEN 'PRIMARY KEY' ELSE 'UNIQUE' END,
                STUFF((SELECT ', ' + c.name
                       FROM sys.index_columns ic
@@ -125,9 +149,11 @@ def construir(cur: pyodbc.Cursor) -> str:
                       FOR XML PATH('')), 1, 2, ''),
                NULL
         FROM sys.key_constraints kc
+        WHERE OBJECT_NAME(kc.parent_object_id) <> 'flyway_schema_history'
         UNION ALL
         SELECT OBJECT_NAME(cc.parent_object_id), cc.name, 'CHECK', cc.definition, NULL
         FROM sys.check_constraints cc
+        WHERE OBJECT_NAME(cc.parent_object_id) <> 'flyway_schema_history'
         UNION ALL
         SELECT OBJECT_NAME(fk.parent_object_id), fk.name, 'FOREIGN KEY',
                STUFF((SELECT ', ' + cp.name
@@ -147,9 +173,13 @@ def construir(cur: pyodbc.Cursor) -> str:
                       FOR XML PATH('')), 1, 2, '') + ')'
         FROM sys.foreign_keys fk
         JOIN sys.tables rt ON rt.object_id = fk.referenced_object_id
+        WHERE OBJECT_NAME(fk.parent_object_id) <> 'flyway_schema_history'
         UNION ALL
-        SELECT OBJECT_NAME(dc.parent_object_id), dc.name, 'DEFAULT', dc.definition, NULL
+        SELECT OBJECT_NAME(dc.parent_object_id),
+               CASE WHEN dc.is_system_named = 1 THEN COL_NAME(dc.parent_object_id, dc.parent_column_id) ELSE dc.name END,
+               'DEFAULT', dc.definition, NULL
         FROM sys.default_constraints dc
+        WHERE OBJECT_NAME(dc.parent_object_id) <> 'flyway_schema_history'
         ORDER BY 1, 2
         """,
     )
@@ -166,7 +196,9 @@ def construir(cur: pyodbc.Cursor) -> str:
     indices = _consulta(
         cur,
         """
-        SELECT OBJECT_NAME(i.object_id), i.name, i.type_desc, i.is_unique, i.is_primary_key,
+        SELECT OBJECT_NAME(i.object_id),
+               CASE WHEN kc.is_system_named = 1 THEN '(automático)' ELSE i.name END,
+               i.type_desc, i.is_unique, i.is_primary_key,
                i.filter_definition,
                STUFF((SELECT ', ' + c.name + CASE WHEN ic.is_descending_key = 1 THEN ' DESC' ELSE '' END
                       FROM sys.index_columns ic
@@ -183,9 +215,10 @@ def construir(cur: pyodbc.Cursor) -> str:
                       ORDER BY ic.index_column_id
                       FOR XML PATH('')), 1, 2, '')
         FROM sys.indexes i
+        LEFT JOIN sys.key_constraints kc ON kc.parent_object_id = i.object_id AND kc.unique_index_id = i.index_id
         WHERE i.object_id IN (SELECT object_id FROM sys.objects WHERE is_ms_shipped = 0 AND type IN ('U', 'V'))
-          AND i.type > 0
-        ORDER BY OBJECT_NAME(i.object_id), i.name
+          AND i.type > 0 AND OBJECT_NAME(i.object_id) <> 'flyway_schema_history'
+        ORDER BY 1, 2
         """,
     )
     for tabla, nombre, tipo, unico, pk, filtro, cols, incl in indices:
@@ -212,7 +245,7 @@ def construir(cur: pyodbc.Cursor) -> str:
     )
     for tabla, nombre, tipo, disabled, nocheck, definicion in triggers:
         lineas.append(
-            f"{tabla}|{nombre}|{tipo}|DISABLED={disabled}|NOT_FOR_REPLICATION={nocheck}|{_hash(definicion)}"
+            f"{tabla}|{nombre}|{tipo}|DISABLED={disabled}|NOT_FOR_REPLICATION={nocheck}|{_hash_modulo(definicion)}"
         )
     lineas.append(f"TOTAL TRIGGERS: {len(triggers)}")
     lineas.append("")
@@ -220,7 +253,7 @@ def construir(cur: pyodbc.Cursor) -> str:
     # ------------------------------------------------------------------
     # 6. Conteo de filas por tabla
     # ------------------------------------------------------------------
-    lineas.append("=== SECCION 6: CONTEO POR TABLA ===")
+    lineas.append("=== SECCION 6: CONTEO Y SHA-256 POR TABLA ===")
     tablas = [
         nombre
         for (nombre,) in _consulta(
@@ -234,10 +267,44 @@ def construir(cur: pyodbc.Cursor) -> str:
     for tabla in tablas:
         if tabla in TABLAS_FLYWAY:
             continue
-        filas = int(_tipo(cur, f"SELECT COUNT(*) FROM [{tabla}]"))
-        total_filas += filas
-        lineas.append(f"{tabla}|{filas}")
+        nombre_sql = "[" + tabla.replace("]", "]]") + "]"
+        cur.execute(f"SELECT * FROM dbo.{nombre_sql}")
+        columnas_semilla = [columna[0] for columna in cur.description]
+        marcas_reloj = MARCAS_RELOJ_SEMILLA.get(tabla, set())
+        filas = []
+        for fila in cur:
+            valores = dict(zip(columnas_semilla, fila))
+            for columna in marcas_reloj:
+                del valores[columna]
+            if tabla == "users" and valores["id"] == 23:
+                # El usuario suspendido recibe esta fecha por DEFAULT.
+                del valores["joined_at"]
+            filas.append(json.dumps(valores, default=str, ensure_ascii=False))
+        filas.sort()
+        total_filas += len(filas)
+        checksum = _hash("\n".join(filas))
+        lineas.append(f"{tabla}|{len(filas)}|{checksum}")
     lineas.append(f"TOTAL FILAS (sin flyway_schema_history): {total_filas}")
+    lineas.append("")
+
+    lineas.append("=== PERMISOS Y MEMBRESÍAS DE APLICACIÓN ===")
+    permisos = _consulta(cur, """
+        SELECT p.state_desc, p.permission_name, p.class_desc,
+               CASE p.class WHEN 1 THEN OBJECT_SCHEMA_NAME(p.major_id) + '.' + OBJECT_NAME(p.major_id)
+                            WHEN 3 THEN SCHEMA_NAME(p.major_id) END,
+               p.minor_id, USER_NAME(p.grantee_principal_id)
+        FROM sys.database_permissions p
+        WHERE USER_NAME(p.grantee_principal_id) IN ('LudikardAppRole', 'ludikard_app')
+        ORDER BY 1, 2, 3, 4, 5, 6
+    """)
+    miembros = _consulta(cur, """
+        SELECT USER_NAME(role_principal_id), USER_NAME(member_principal_id)
+        FROM sys.database_role_members
+        WHERE USER_NAME(member_principal_id) = 'ludikard_app'
+        ORDER BY 1, 2
+    """)
+    for fila in permisos + miembros:
+        lineas.append("|".join(map(str, fila)))
     lineas.append("")
 
     # ------------------------------------------------------------------
@@ -245,12 +312,12 @@ def construir(cur: pyodbc.Cursor) -> str:
     # ------------------------------------------------------------------
     lineas.append("=== SECCION 7: RESUMEN ===")
     for etiqueta, sql in (
-        ("TABLAS", "SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0"),
+        ("TABLAS", "SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0 AND name <> 'flyway_schema_history'"),
         ("VISTAS", "SELECT COUNT(*) FROM sys.views WHERE is_ms_shipped = 0"),
         ("PROCEDIMIENTOS", "SELECT COUNT(*) FROM sys.procedures WHERE is_ms_shipped = 0"),
         ("FUNCIONES", "SELECT COUNT(*) FROM sys.objects WHERE type IN ('FN','IF','TF') AND is_ms_shipped = 0"),
         ("TRIGGERS", "SELECT COUNT(*) FROM sys.triggers WHERE parent_class = 1"),
-        ("OBJETOS_TOTAL", "SELECT COUNT(*) FROM sys.objects WHERE is_ms_shipped = 0"),
+        ("OBJETOS_TOTAL", "SELECT COUNT(*) FROM sys.objects WHERE is_ms_shipped = 0 AND OBJECT_NAME(CASE WHEN parent_object_id = 0 THEN object_id ELSE parent_object_id END) <> 'flyway_schema_history'"),
     ):
         lineas.append(f"{etiqueta}|{_tipo(cur, sql)}")
     lineas.append("")
@@ -260,7 +327,12 @@ def construir(cur: pyodbc.Cursor) -> str:
 
 def main() -> None:
     destino = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("huella.txt")
-    conn = pyodbc.connect(get_settings().connection_string, timeout=30)
+    credencial = os.getenv("MSSQL_SA_PASSWORD") or dotenv_values(RAIZ / ".env").get("MSSQL_SA_PASSWORD")
+    if not credencial:
+        raise SystemExit("Define MSSQL_SA_PASSWORD para leer el esquema y los datos.")
+    clave_odbc = "{" + credencial.replace("}", "}}") + "}"
+    settings = get_settings().model_copy(update={"mssql_user": "sa", "mssql_app_password": clave_odbc})
+    conn = pyodbc.connect(settings.connection_string, timeout=30)
     try:
         cur = conn.cursor()
         contenido = construir(cur)

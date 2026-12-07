@@ -11,7 +11,7 @@ from app.database.session import call_procedure
 from app.database.transformadores import materializar_pedido
 
 # ---------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_pedidos_confirmar: @usuario_id, @direccion_id, @metodo_pago,
 #     @referencia, @codigo_cupon | OUTPUT @pedido_id

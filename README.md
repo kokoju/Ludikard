@@ -7,7 +7,7 @@ Tienda en línea de juegos de mesa y cartas, pensada para Costa Rica. El proyect
 
 | Componente | Estado |
 |---|---|
-| Base de datos | SQL Server 2022 con Flyway: esquema en `V1…V7`, **31 tablas** de aplicación, **123 procedimientos almacenados** y semilla de datos |
+| Base de datos | SQL Server 2022 con `sqlcmd`: siete scripts numerados, **31 tablas** de aplicación, **123 procedimientos almacenados** y semilla de datos |
 | Backend | FastAPI + pyodbc: **85 rutas / 106 operaciones** en `openapi.json`, JWT con roles `admin` y `client`, errores normalizados |
 | Frontend | **18 de 18 pantallas conectadas a la API real** (7 de cliente + 11 de admin), cada una con su JS propio y la capa común `Ludikard` |
 
@@ -20,7 +20,7 @@ ocultó porque el contrato no lo respalda) está en
 
 ## Tecnologías
 
-- **Base de datos:** SQL Server 2022 (Developer), Flyway
+- **Base de datos:** SQL Server 2022 (Developer), `sqlcmd`
 - **Backend:** Python 3.12, FastAPI, Uvicorn, pyodbc (ODBC Driver 18)
 - **Frontend:** HTML5, JavaScript, Tailwind CSS v3 (CDN)
 - **Infraestructura:** Docker Compose, GitHub Actions
@@ -41,9 +41,7 @@ Ludikard/
 │   ├── tests/                # suite pytest contra la base real
 │   ├── requirements.txt
 │   └── Dockerfile
-├── database/sql/
-│   ├── init/                 # creación de la base de datos
-│   └── migrations/           # V1…V7 por rol
+├── database/sql/             # siete scripts numerados por rol
 ├── frontend/
 │   ├── client/               # 7 pantallas de la tienda (html + js propio)
 │   ├── admin/                # 11 pantallas del panel (html + js propio)
@@ -84,7 +82,7 @@ Ludikard/
 
    | Variable | Descripción |
    |---|---|
-   | `MSSQL_SA_PASSWORD` | Contraseña administrativa de `sa`, usada solo por Flyway. Debe cumplir la política de complejidad de SQL Server |
+   | `MSSQL_SA_PASSWORD` | Contraseña administrativa de `sa`, usada para administrar e inicializar SQL Server. Debe cumplir la política de complejidad de SQL Server |
    | `MSSQL_APP_PASSWORD` | Contraseña de `ludikard_app`, usada por la API. Debe tener al menos 12 caracteres |
    | `MSSQL_USER` | Mantener en `ludikard_app` |
    | `MSSQL_PORT` | Mantener en `1433` |
@@ -95,9 +93,7 @@ Ludikard/
 3. Levantar la base de datos, aplicar las migraciones e iniciar la API y el frontend:
 
    ```bash
-   docker compose up -d LudikardDB
-   docker compose run --rm flyway
-   docker compose up -d --build backend frontend
+   docker compose up --build -d
    ```
 
    El frontend también se puede servir sin Docker, desde `frontend/`, con
@@ -209,17 +205,19 @@ La base de la API es `http://localhost:8000/api/v1` y se puede sobrescribir con
 | Auditoría y soporte | `audit_log`, `shipping_zones`, `preventa_suscripcion`, `error_catalog` |
 | Archivos | `files`, `filetypes` |
 
-Edita el archivo de `database/sql/migrations/` que corresponda al rol del cambio. La serie de la base de aplicación se mantiene en `V1…V7`. Después de cada cambio de BD, reconstruye la base local con `docker compose down -v` y `docker compose up --build -d`.
+Edita el archivo de `database/sql/` correspondiente al cambio. Tras cada cambio de BD, reconstruye la base local con `docker compose down -v` y `docker compose up --build -d`. El primer comando elimina los datos del volumen local.
 
-| Migración | Contenido |
+El servicio `migraciones` ejecuta los scripts con `sqlcmd` en orden. La API arranca cuando los siete terminan correctamente. Consulta la salida con `docker compose logs migraciones`. Si la inicialización se interrumpe, reconstruye el volumen antes de reintentar.
+
+| Script | Contenido |
 |---|---|
-| `V1__tablas.sql` | Tablas, restricciones e índices |
-| `V2__datos.sql` | Semillas y catálogos de referencia |
-| `V3__funciones_vistas_triggers.sql` | Función de envío, vistas y triggers |
-| `V4__procedimientos_clientes_catalogo.sql` | Procedimientos de clientes y catálogo |
-| `V5__procedimientos_administracion_reportes.sql` | Procedimientos de administración, reportes y auditoría |
-| `V6__seguridad.sql` | Cuenta de aplicación, rol y permisos por objeto |
-| `V7__tests.sql` | 11 pruebas SQL de aceptación fuera de la transacción de Flyway |
+| `01_esquema.sql` | Base, tablas, restricciones, índices, cuenta de aplicación y rol |
+| `02_datos.sql` | Semillas con sus valores finales |
+| `03_procedimientos.sql` | Funciones, procedimientos de aplicación y permisos de ejecución |
+| `04_vistas.sql` | Vistas operativas de catálogo e inventario |
+| `05_triggers.sql` | Triggers de auditoría e integridad |
+| `06_reportes.sql` | Vistas estadísticas, procedimientos de reportes y consultas de auditoría con sus permisos |
+| `07_pruebas.sql` | 11 pruebas SQL de aceptación |
 
 La distribución y la verificación están en [CAMBIOS_REVISION.md](CAMBIOS_REVISION.md).
 

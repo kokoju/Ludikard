@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_categorias_crear: @name | OUTPUT @categoria_id
 #   - sp_categorias_listar: @busqueda, @is_active, @offset, @limit

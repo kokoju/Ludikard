@@ -1,3 +1,13 @@
+-- ===== Base de datos =====
+IF DB_ID('LudikardDB') IS NULL
+BEGIN
+    CREATE DATABASE [LudikardDB];
+END;
+GO
+USE [LudikardDB];
+GO
+
+-- ===== Tablas, restricciones e índices =====
 -- Tablas, restricciones e índices de Ludikard.
 
 CREATE TABLE "filetypes"(
@@ -759,3 +769,25 @@ CREATE UNIQUE INDEX ux_avatars_usuario_activo ON dbo.avatars(user_id) WHERE is_a
 -- se agrega la FK que faltaba para que la base se pueda crear desde cero.
 ALTER TABLE "avatars"
     ADD CONSTRAINT "fk_avatars_user_id" FOREIGN KEY("user_id") REFERENCES "users"("id");
+GO
+
+-- ===== Cuenta y permisos de aplicación =====
+-- sqlcmd recibe el secreto como bytes UTF-16LE en hexadecimal.
+DECLARE @password NVARCHAR(MAX) = CONVERT(NVARCHAR(MAX), 0x$(appPassword));
+
+IF @password IS NULL OR LEN(@password) < 12 OR DATALENGTH(@password) > 256
+    THROW 50006, '[PARAMETRO_INVALIDO] MSSQL_APP_PASSWORD debe tener entre 12 y 128 caracteres.', 1;
+
+DECLARE @login_sql NVARCHAR(MAX) =
+    N'CREATE LOGIN [ludikard_app] WITH PASSWORD = ' + QUOTENAME(@password, N'''')
+    + N', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;';
+EXEC sys.sp_executesql @login_sql;
+GO
+
+CREATE USER [ludikard_app] FOR LOGIN [ludikard_app];
+CREATE ROLE [LudikardAppRole];
+ALTER ROLE [LudikardAppRole] ADD MEMBER [ludikard_app];
+
+-- Los procedimientos acceden a las tablas mediante la cadena de propiedad dbo.
+DENY SELECT, INSERT, UPDATE, DELETE, REFERENCES ON SCHEMA::dbo TO [LudikardAppRole];
+GO

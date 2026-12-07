@@ -11,7 +11,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_promociones_crear: @categoria_id, @nombre, @descripcion, @descuento, @fecha_inicio, @fecha_fin | OUTPUT @promocion_id
 #   - sp_promociones_listar: @solo_vigentes, @categoria_id, @offset, @limit

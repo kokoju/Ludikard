@@ -118,7 +118,7 @@ def test_devolucion_reintegra_el_stock(
 ) -> None:
     """Camino feliz: la devolución reintegra existencias y deja rastro.
 
-    Es la corrección del hallazgo H8, resuelta en la migración V8.
+    Es la corrección del hallazgo H8, resuelta en `03_procedimientos.sql`.
     """
     resultado = call_procedure(
         conexion,

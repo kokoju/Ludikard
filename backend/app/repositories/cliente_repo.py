@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_clientes_listar: @busqueda, @is_active, @offset, @limit
 #   - sp_clientes_obtener_por_id: @cliente_id

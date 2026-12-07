@@ -1959,7 +1959,7 @@ Los enlaces abren `detalle-producto.html?id=…#resena-…`.
   `PUT /api/v1/direcciones/{id}` (edición) y `DELETE /api/v1/direcciones/{id}`
   (baja, 204). Un **409** (la dirección está referenciada por un envío) se
   muestra con `error.mensaje`.
-- `latitude` y `longitude` son **NOT NULL** en la BD (`V1__tablas.sql`),
+- `latitude` y `longitude` son **NOT NULL** en la BD (`database/sql/01_esquema.sql`),
   así que el formulario los captura con el valor por defecto de San José
   (`9.9281`, `-84.0907`), editable.
 

@@ -23,49 +23,37 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: ludikard_backend
-    env_file:
-      - .env
     environment:
-      MSSQL_HOST: ${MSSQL_DB_NAME}
-      MSSQL_PORT: ${MSSQL_PORT}
+      MSSQL_HOST: LudikardDB
+      MSSQL_PORT: 1433
+      MSSQL_DB_NAME: ${MSSQL_DB_NAME}
+      MSSQL_DRIVER: ${MSSQL_DRIVER:-ODBC Driver 18 for SQL Server}
       MSSQL_USER: ludikard_app
       MSSQL_APP_PASSWORD: ${MSSQL_APP_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      CORS_ORIGINS: '${CORS_ORIGINS:-["http://localhost:8080","http://127.0.0.1:8080"]}'
     ports:
       - "127.0.0.1:8000:8000"
     restart: unless-stopped
     depends_on:
-      LudikardDB:
-        condition: service_healthy
+      migraciones:
+        condition: service_completed_successfully
 
-  flyway:
-    image: flyway/flyway:latest
-    container_name: flyway_migrator
+  migraciones:
+    platform: linux/amd64
+    image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
-      # Flyway sustituye ${appPassword} en V6__seguridad.sql. La cuenta administrativa
-      # sigue siendo `sa`; este placeholder solo crea la credencial de la API.
-      FLYWAY_PLACEHOLDERS_APPPASSWORD: ${MSSQL_APP_PASSWORD}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_APP_PASSWORD: ${MSSQL_APP_PASSWORD}
     depends_on:
       LudikardDB:
         condition: service_healthy
     volumes:
-      - "./database/sql:/flyway/sql"
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        flyway -url="jdbc:sqlserver://${MSSQL_DB_NAME}:1433;databaseName=master;encrypt=true;trustServerCertificate=true" \
-               -user=sa \
-               -password="${MSSQL_SA_PASSWORD}" \
-               -locations="filesystem:/flyway/sql/init" \
-               -mixed=true \
-               -connectRetries=10 \
-               migrate && \
-        flyway -url="jdbc:sqlserver://${MSSQL_DB_NAME}:1433;databaseName=${MSSQL_DB_NAME};encrypt=true;trustServerCertificate=true" \
-               -user=sa \
-               -password="${MSSQL_SA_PASSWORD}" \
-               -locations="filesystem:/flyway/sql/migrations" \
-               -mixed=true \
-               -connectRetries=10 \
-               migrate
+      - "./database/sql:/sql:ro"
+      - "./tools/inicializar_bd.sh:/inicializar_bd.sh:ro"
+    entrypoint: ["/bin/bash", "/inicializar_bd.sh"]
 
   frontend:
     image: nginx:alpine

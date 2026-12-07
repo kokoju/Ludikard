@@ -4,7 +4,7 @@
 #
 # La suite de pruebas (`backend/tests/`) corre contra la base de datos real
 # del contenedor `LudikardDB`: no usa simulacros, así que necesita que
-# Docker esté levantado y las migraciones de Flyway aplicadas.
+# Docker esté levantado y los siete scripts SQL aplicados.
 -r requirements.txt
 
 pytest>=8.0

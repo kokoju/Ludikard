@@ -1,15 +1,10 @@
+-- ===== Pruebas de aceptación SQL =====
 /* =====================================================================
-   Ludikard · V7 · Pruebas de aceptación de la capa de datos
+   Ludikard · 07 · Pruebas de aceptación de la capa de datos
    ---------------------------------------------------------------------
-   NOTA IMPORTANTE
-   Este script se ejecuta FUERA de una transacción de Flyway. Eso se
-   declara en el archivo contiguo `V7__tests.sql.conf`
-   (`executeInTransaction=false`), y es obligatorio: las fases negativas
-   llaman a procedimientos con `SET XACT_ABORT ON`, cuyo error invalida
-   (dooms) la transacción completa. Si Flyway abriera su propia
-   transacción, el `ROLLBACK` interno de los procedimientos la revertiría
-   y con ella se perderían las tablas temporales de trabajo de este
-   script.
+   Ejecutar sin una transacción externa: las fases negativas llaman a
+   procedimientos con SET XACT_ABORT ON que pueden revertirla y eliminar
+   las tablas temporales de trabajo de la prueba.
 
    11 casos de prueba con veredicto PASS/FAIL. Cada caso es independiente
    y deja la base en el mismo estado en que la encontró:
@@ -942,7 +937,7 @@ GO
 /* =====================================================================
    T11 · Inventario de imágenes y reglas de envío de la semilla
    ---------------------------------------------------------------------
-   Valida dos invariantes que dependen de los datos reales de V2:
+   Valida dos invariantes que dependen de los datos reales de 02_datos.sql:
      1. Cada producto tiene exactamente una imagen principal.
      2. Los precios y existencias usados por las pruebas siguen vigentes.
 
@@ -1013,5 +1008,5 @@ GROUP BY veredicto;
 IF EXISTS (SELECT 1 FROM #tmp_resultados WHERE veredicto = 'FAIL')
     THROW 50099, '[PRUEBAS_FALLIDAS] Al menos un caso de prueba de la capa de datos falló; revise la tabla de resultados.', 1;
 
-PRINT 'Ludikard V7: las 11 pruebas de aceptación pasaron.';
+PRINT 'Ludikard 07: las 11 pruebas de aceptación pasaron.';
 GO

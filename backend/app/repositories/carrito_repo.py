@@ -10,7 +10,7 @@ from app.database.session import call_procedure
 from app.database.transformadores import materializar_carrito
 
 # ---------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_carrito_obtener: @usuario_id
 #   - sp_carrito_agregar: @usuario_id, @producto_id, @cantidad | OUTPUT @carrito_id

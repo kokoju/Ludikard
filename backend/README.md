@@ -91,14 +91,14 @@ Los parámetros `OUTPUT` se declaran así:
 ## Procedimientos almacenados
 
 La base ya tiene **todos** los procedimientos que la API invoca: los crea
-Flyway desde `database/sql/migrations/` (`V1…V7`). El estado vigente es:
+`sqlcmd` desde `database/sql/`. El estado vigente es:
 
 | Dato | Valor |
 |---|---|
 | OpenAPI | **85 paths / 106 operaciones** |
 | Llamadas a la base | **101** procedimientos distintos (91 literales + los 10 de reportes) |
 | Objetos en la base | 123 procedimientos, 1 función escalar, 7 vistas, 4 triggers, 31 tablas de aplicación |
-| Pruebas | `backend/tests/` — **266 pruebas** contra la base real |
+| Pruebas | `backend/tests/` — **272 pruebas** contra la base real |
 
 El detalle procedimiento por procedimiento (firma, columnas, códigos de error
 y traducción) está en

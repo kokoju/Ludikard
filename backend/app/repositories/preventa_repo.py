@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # ---------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_preventas_suscribir: @usuario_id, @producto_id, @canal_preferido,
 #     @correo, @telefono | OUTPUT @suscripcion_id

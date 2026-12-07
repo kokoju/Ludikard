@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql` y `database/sql/06_reportes.sql`).
 #
 #   - sp_envios_zonas_listar: (sin parámetros)
 #   - sp_envios_calcular_costo: @provincia, @ciudad, @subtotal | OUTPUT @costo

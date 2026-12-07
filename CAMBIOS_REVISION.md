@@ -271,7 +271,7 @@ Ninguno de la tarea 4.
 
 ## Tarea 27 · Migraciones por rol
 
-Los cambios de BD se integran en el archivo que corresponda dentro de `database/sql/migrations/V1` a `V7`. Después de cada cambio se reconstruye la BD local con `docker compose down -v` y `docker compose up --build -d`. Flyway sigue creando `LudikardDB` con el script separado de `database/sql/init` en `master` y luego aplica las siete migraciones a la base de aplicación.
+Registro de la primera reagrupación en el commit `804bcbc`. El formato vigente y el procedimiento de reconstrucción se documentan en la corrección de la tarea 27.
 
 | Archivo vigente | Contenido |
 |---|---|
@@ -342,11 +342,37 @@ El catálogo leía la URL solo al arrancar. Cada cambio usaba `replaceState`, y 
 - Edge comprobó el envío desde catálogo y login, la URL directa, la escritura sin enviar, quitar el chip, vaciar la barra, Limpiar filtros, Atrás y Adelante, paginar y volver a la página 1 al buscar. Verificó combinaciones con marca, tipo, categoría y precio contra los cuerpos de respuesta. Se guardaron capturas PNG y `verificacion-edge.json`. El recorrido registró cero errores JavaScript.
 - La firma SQL se cambió dentro de V4. Flyway aplicó V1 a V7 desde cero y V7 aprobó 11 de 11 casos. Se restauró la semilla al terminar.
 
+## Corrección de la tarea 27 · Scripts numerados
+
+Los siete scripts de `database/sql/` son la fuente de cambios de BD. Edita el archivo correspondiente y reconstruye la base local con `docker compose down -v` y `docker compose up --build -d`. Las comprobaciones manuales de concurrencia y permisos se conservan en `database/tests/`.
+
+| Archivo u objeto anterior | Archivo vigente |
+|---|---|
+| `init/V1__createDatabase.sql` y `V1__tablas.sql` | `01_esquema.sql` crea la base, tablas, restricciones e índices, incluida la FK del ciclo de avatares. |
+| `V2__datos.sql` | `02_datos.sql` conserva la semilla en su estado final. |
+| `V3__funciones_vistas_triggers.sql`, función `fn_envio_costo` | `03_procedimientos.sql`, antes de sus consumidores. |
+| `V3__funciones_vistas_triggers.sql`, catálogo y existencias bajas | `04_vistas.sql`. Se conserva la denegación de lectura directa del esquema al rol. |
+| `V3__funciones_vistas_triggers.sql`, cuatro triggers | `05_triggers.sql`. Se instalan después de sembrar los datos. |
+| `V3__funciones_vistas_triggers.sql`, cinco vistas de estadísticas | `06_reportes.sql`, antes de los procedimientos de reporte. |
+| `V4__procedimientos_clientes_catalogo.sql` | `03_procedimientos.sql`. |
+| `V5__procedimientos_administracion_reportes.sql` | Administración, inventario y registro de auditoría en `03_procedimientos.sql`. Reportes y consultas de auditoría, incluida la de envíos, en `06_reportes.sql`. |
+| `V6__seguridad.sql` | Login, usuario, rol y denegaciones en `01_esquema.sql`. Concesiones por objeto en `03_procedimientos.sql` y `06_reportes.sql`. |
+| `V7__tests.sql` y `V7__tests.sql.conf` | `07_pruebas.sql`. El ejecutor abre una sesión independiente para este archivo. |
+
+El servicio `migraciones` usa el `sqlcmd` de la imagen de SQL Server para ejecutar los nombres exigidos como archivos de entrada directos. Se conecta como `sa` y termina con código distinto de cero ante errores SQL de severidad mayor que 10. La API solo recibe la cuenta `ludikard_app`. El inicializador transmite `MSSQL_APP_PASSWORD` como variable `appPassword` en hexadecimal UTF-16LE para que el valor no altere la sintaxis SQL. Una propiedad de base registra la instalación completa después de las pruebas y permite conservar el volumen al reiniciar Compose.
+
+### Verificación de la corrección
+
+- Respecto de `817cd7c` instalado en un proyecto Docker aislado, coinciden 31 tablas, 243 columnas, 215 restricciones, 75 índices, 123 procedimientos, 7 vistas, 1 función, 4 triggers, los permisos y las membresías. Los 135 módulos coinciden en definición y opciones de sesión tras normalizar el formato de lote. Coinciden los conteos y SHA-256 de 970 filas, excluidas las marcas generadas por el reloj durante la instalación.
+- Respecto de la captura anterior a `804bcbc`, coinciden los datos de negocio, las claves foráneas y los checks. Las diferencias del contrato corresponden a la búsqueda de catálogo (26), preventas (28), estado de campañas (35) y auditoría de reseñas (36). En auditoría se ampliaron los valores y se añadieron `product_id` y `action`. La concesión para `sp_promociones_desactivar` pasó a `sp_promociones_cambiar_estado`. El cambio de 23 a 24 en la última identidad de `users` ya existía en `804bcbc` por el orden de la semilla y T01.
+- En la reconstrucción final se ejecutaron los siete scripts en orden. SQL aprobó 11 de 11 casos, pytest aprobó 272 en ambas instalaciones con cero advertencias y la auditoría de envío arrojó cero inconsistencias para 32 pedidos y una regla activa al 8 %.
+- Edge comprobó catálogo, tarifa, historial de pedidos y reportes con cero errores JavaScript. Se restauró la semilla tras el recorrido y se verificó la respuesta de salud HTTP.
+
 ## Tarea 28 · Preventas y lista de espera
 
-V4 valida el producto y el propietario del token al consultar una preventa del detalle. Un reintento de suscripción devuelve el ID vigente bajo el mismo bloqueo de la clave usuario/producto. El detalle muestra Suscrito, Suscribirme o Quitar según la consulta. Mis pedidos muestra el estado de contacto junto con el lanzamiento y retira la tarjeta una vez confirmada la baja por la API.
+`03_procedimientos.sql` valida el producto y el propietario del token al consultar una preventa del detalle. Un reintento de suscripción devuelve el ID vigente bajo el mismo bloqueo de la clave usuario/producto. El detalle muestra Suscrito, Suscribirme o Quitar según la consulta. Mis pedidos muestra el estado de contacto junto con el lanzamiento y retira la tarjeta una vez confirmada la baja por la API.
 
-Al cambiar el indicador de preventa en Productos, V5 actualiza también el estado de lanzamiento. Las ediciones que conservan el mismo indicador mantienen el estado existente.
+Al cambiar el indicador de preventa en Productos, `03_procedimientos.sql` actualiza también el estado de lanzamiento. Las ediciones que conservan el mismo indicador mantienen el estado existente.
 
 ## Tarea 29 · Continuidad de la administración
 
@@ -386,13 +412,13 @@ La discontinuidad estaba en las cinco pestañas visibles, que mostraban 1, 2, 3,
 
 ## Tarea 35 · Estado de campañas
 
-PUT /promociones/{id}/estado usa una sola operación SQL en V5 para los dos sentidos. El endpoint anterior de desactivación delega en la misma operación. La fecha de fin se valida con el reloj de SQL Server bajo el bloqueo de la fila. Para reactivar una campaña vencida primero se debe ampliar la fecha de fin. El interruptor refleja el estado solicitado mientras guarda y vuelve al anterior si la operación falla.
+PUT /promociones/{id}/estado usa una sola operación SQL en `03_procedimientos.sql` para los dos sentidos. El endpoint anterior de desactivación delega en la misma operación. La fecha de fin se valida con el reloj de SQL Server bajo el bloqueo de la fila. Para reactivar una campaña vencida primero se debe ampliar la fecha de fin. El interruptor refleja el estado solicitado mientras guarda y vuelve al anterior si la operación falla.
 
 ## Tarea 36 · Auditoría de reseñas
 
 La edición propia guarda una entrada por cambio de puntuación o comentario dentro de la transacción de la reseña. La baja lógica añade el cambio de is_active. La bitácora conserva el actor, producto, reseña, fecha y valores completos, y la interfaz distingue edición de eliminación. Pytest verifica los datos con el usuario limitado y que una edición ajena rechazada deje intacta la bitácora.
 
-## Cierre de la ronda 27–36
+## Cierre original de la ronda 27–36
 
 - La rama conserva la tarea 27 validada en 804bcbc. Los cambios de esta ronda quedaron en V1, V4, V5, V6 y V7 según su rol.
 - Pytest aprobó 272 pruebas con cero advertencias. Las pruebas nuevas cubren la visibilidad de preventas por usuario y el paso a lanzado, los dos sentidos del estado de campaña, el rechazo por vencimiento y el registro de ediciones y bajas de reseñas.

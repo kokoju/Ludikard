@@ -60,43 +60,31 @@ Los parámetros `OUTPUT` se declaran así: `{"usuario_id": "BIGINT"}`.
 
 ---
 
-## 2. Mapa de migraciones (Flyway)
+## 2. Scripts SQL numerados
 
-Flyway crea `LudikardDB` desde `database/sql/init/V1__createDatabase.sql` en `master` y luego aplica las siete migraciones de la base de aplicación.
+Los siete archivos de `database/sql/` se ejecutan en orden con `sqlcmd`. Después de cada cambio, reconstruye la base local con `docker compose down -v` y `docker compose up --build -d`.
 
-Edita el archivo de `database/sql/migrations/` que corresponda al rol del cambio. La serie de la base de aplicación se mantiene en `V1…V7`. Después de cada cambio de BD, reconstruye la base local con `docker compose down -v` y `docker compose up --build -d`.
-
-| Migración | Contenido |
+| Script | Contenido |
 |---|---|
-| `V1__tablas.sql` | Tablas, restricciones e índices |
-| `V2__datos.sql` | Semillas y catálogos de referencia |
-| `V3__funciones_vistas_triggers.sql` | Función de envío, vistas y triggers |
-| `V4__procedimientos_clientes_catalogo.sql` | Procedimientos de clientes y catálogo |
-| `V5__procedimientos_administracion_reportes.sql` | Procedimientos de administración, reportes y auditoría |
-| `V6__seguridad.sql` | Cuenta de aplicación, rol y permisos por objeto |
-| `V7__tests.sql` | 11 pruebas SQL de aceptación fuera de la transacción de Flyway |
+| `01_esquema.sql` | Base, tablas, restricciones, índices, cuenta de aplicación y rol |
+| `02_datos.sql` | Semillas con sus valores finales |
+| `03_procedimientos.sql` | Funciones, procedimientos de aplicación y permisos de ejecución |
+| `04_vistas.sql` | Vistas operativas de catálogo e inventario |
+| `05_triggers.sql` | Triggers de auditoría e integridad |
+| `06_reportes.sql` | Vistas estadísticas, procedimientos de reportes y consultas de auditoría con sus permisos |
+| `07_pruebas.sql` | 11 pruebas SQL de aceptación |
 
-> **Por qué V7 va fuera de la transacción de Flyway.** Las fases negativas de
-> las pruebas provoke un error en procedimientos que usan `SET XACT_ABORT ON`;
-> en T-SQL ese error *dooms* la transacción completa y el `ROLLBACK` interno
-> del procedimiento revierte **toda** la pila de transacciones. Si Flyway
-> tuviera abierta la suya, también se perderían las tablas temporales de
-> trabajo del script (`Invalid object name '#tmp_resultados'`). Con
-> `executeInTransaction=false` cada fase positiva abre y revierte su propia
-> transacción, que es exactamente la semántica deseada.
+`07_pruebas.sql` se ejecuta en una sesión propia y sin transacción externa. Los casos negativos llaman a procedimientos con `XACT_ABORT ON`, que pueden revertir la transacción y eliminar las tablas temporales de las pruebas.
 
-Fuera de Flyway (scripts manuales de verificación):
+Scripts manuales de verificación:
 
 | Archivo | Uso |
 |---|---|
-| `database/sql/tests/sesion_1_concurrencia.sql` | Sesión 1 de la prueba de concurrencia (prepara el escenario y bloquea el stock). |
-| `database/sql/tests/sesion_2_concurrencia.sql` | Sesión 2 (compra simultánea del mismo stock). |
-| `database/sql/tests/verificar_privilegios_rol.sql` | Comprueba que el rol de aplicación solo puede ejecutar procedimientos. |
+| `database/tests/sesion_1_concurrencia.sql` | Sesión 1 de la prueba de concurrencia (prepara el escenario y bloquea el stock). |
+| `database/tests/sesion_2_concurrencia.sql` | Sesión 2 (compra simultánea del mismo stock). |
+| `database/tests/verificar_privilegios_rol.sql` | Comprueba que el rol de aplicación solo puede ejecutar procedimientos. |
 
-Todos los scripts usan `CREATE OR ALTER`, separadores `GO` y son **idempotentes**
-en cuanto a estructura (las migraciones de objetos —`V3` procedimientos, `V4`
-vistas, `V5` triggers y `V6` reportes— se pueden volver a aplicar sin efectos
-adversos; el esquema de `V1` y la semilla de `V2` se crean una sola vez).
+Los lotes se separan con `GO`. La instalación se ejecuta sobre un volumen limpio; el inicializador registra su finalización después de las pruebas SQL.
 
 ---
 
@@ -111,11 +99,11 @@ adversos; el esquema de `V1` y la semilla de `V2` se crean una sola vez).
 | Transiciones de estado | `sp_pedidos_cambiar_estado` | Validadas contra `dbo.order_status_transitions`. Transición no permitida → `50003`. Estados: `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `completed`, `cancelled`, `refunded`. Al pasar a `refunded` **reintegra el stock una sola vez** (movimiento `add`/`return` en `audit_inventory`), marca el pago `refunded` y el envío `returned`. |
 | Descuentos | `sp_carrito_obtener`, `sp_pedidos_confirmar` | Por línea se aplica el **mayor** entre el descuento del producto y la promoción vigente de su categoría (no se acumulan). El cupón se aplica solo sobre las líneas **sin** promoción de categoría. El envío se suma al final. |
 | Reseñas | `sp_resenas_crear` | Solo quien compró el producto (pedido no cancelado/reembolsado) puede reseñar → `50020`. Un cliente no puede reseñar dos veces el mismo producto → `50019`. |
-| Moderación de reseñas | `sp_AprobarResena`, `sp_Resenas_DescartarSpam` (V8) | El estado se deriva de `reviews.is_active`: `1` → `aprobada`, `0` → `descartada`. Aplicar dos veces la misma acción → `50032` / `50033`. Cada moderación deja un renglón en `dbo.audit_log` (entidad `reviews`, campo `is_active`). |
-| Devoluciones | `sp_devoluciones_solicitar` (V8) | Solo el dueño del pedido puede solicitarla y solo si el pedido está `delivered` o `completed` → `50034`. Cada línea debe corresponder al pedido → `50035`; la cantidad no puede superar lo comprado ni lo ya devuelto → `50036`. |
-| Reintegro por devolución | `sp_devoluciones_resolver` (V8) | Resolver como `aprobada` o `completada` reintegral al inventario **solo las líneas devueltas**, **una sola vez** (patrón `NOT EXISTS` sobre `dbo.audit_inventory`, `action='add'`, `reason='return'`). `rechazada` no mueve existencias. Resolver dos veces → `50037`. La resolución **no** cambia el estado del pedido: el reembolso económico sigue en `PUT /pedidos/{id}/estado` con `refunded`. |
+| Moderación de reseñas | `sp_AprobarResena`, `sp_Resenas_DescartarSpam` | El estado se deriva de `reviews.is_active`: `1` → `aprobada`, `0` → `descartada`. Aplicar dos veces la misma acción → `50032` / `50033`. Cada moderación deja un renglón en `dbo.audit_log` (entidad `reviews`, campo `is_active`). |
+| Devoluciones | `sp_devoluciones_solicitar` | Solo el dueño del pedido puede solicitarla y solo si el pedido está `delivered` o `completed` → `50034`. Cada línea debe corresponder al pedido → `50035`; la cantidad no puede superar lo comprado ni lo ya devuelto → `50036`. |
+| Reintegro por devolución | `sp_devoluciones_resolver` | Resolver como `aprobada` o `completada` reintegral al inventario **solo las líneas devueltas**, **una sola vez** (patrón `NOT EXISTS` sobre `dbo.audit_inventory`, `action='add'`, `reason='return'`). `rechazada` no mueve existencias. Resolver dos veces → `50037`. La resolución **no** cambia el estado del pedido: el reembolso económico sigue en `PUT /pedidos/{id}/estado` con `refunded`. |
 | Preventas | `sp_preventas_*` | Solo productos con `estado_lanzamiento <> 'lanzado'` → `50029`. `UNIQUE(user_id, product_id)` → `50008`. Estados: `pendiente`, `notificado`, `cancelado`. Canal preferido: `correo`, `telefono`, `ambos` → `50030`. |
-| Auditoría | Triggers de V5 | Un renglón en `dbo.audit_log` por fila modificada (trigger multi-fila con `inserted JOIN deleted`). |
+| Auditoría | Triggers de `05_triggers.sql` | Un renglón en `dbo.audit_log` por fila modificada (trigger multi-fila con `inserted JOIN deleted`). |
 | Borrado lógico | `trg_address_delete_logico` | `DELETE` sobre `dbo.address` se traduce en `is_active = 0`. |
 | Borrado físico prohibido | `trg_order_preventir_delete` | `DELETE` sobre `dbo.[order]` falla con `50028`. |
 
@@ -300,10 +288,10 @@ existencia **absoluta** nueva). `@motivo` ∈ `restock`, `sale`, `return`,
 | `sp_resenas_obtener_por_id` | `@resena_id`, `@usuario_id=NULL` | idem `sp_resenas_listar_por_producto` |
 | `sp_resenas_actualizar` | `@resena_id`, `@usuario_id`, `@puntaje=NULL`, `@comentario=NULL` | — |
 | `sp_resenas_eliminar` | `@resena_id`, `@usuario_id=NULL` | — (borrado lógico) |
-| `sp_resenas_listar_todas` *(V8)* | `@estado=NULL`, `@puntaje=NULL`, `@producto_id=NULL`, `@offset=0`, `@limit=50` | `id, product_id, product_name, user_id, user_name, score, content, status, is_active, created_at, updated_at` |
-| `sp_resenas_obtener_moderacion` *(V8)* | `@resena_id` | idem `sp_resenas_listar_todas` (incluye las descartadas) |
-| `sp_AprobarResena` *(redefinido en V8)* | `@resena_id`, `@usuario_id` | — (reactiva: `is_active = 1`) |
-| `sp_Resenas_DescartarSpam` *(redefinido en V8)* | `@resena_id`, `@usuario_id` | — (desactiva: `is_active = 0`) |
+| `sp_resenas_listar_todas` | `@estado=NULL`, `@puntaje=NULL`, `@producto_id=NULL`, `@offset=0`, `@limit=50` | `id, product_id, product_name, user_id, user_name, score, content, status, is_active, created_at, updated_at` |
+| `sp_resenas_obtener_moderacion` | `@resena_id` | idem `sp_resenas_listar_todas` (incluye las descartadas) |
+| `sp_AprobarResena` | `@resena_id`, `@usuario_id` | — (reactiva: `is_active = 1`) |
+| `sp_Resenas_DescartarSpam` | `@resena_id`, `@usuario_id` | — (desactiva: `is_active = 0`) |
 
 `@estado` ∈ `aprobada`, `descartada`; `@puntaje` ∈ 1…5. Un valor fuera de rango
 → `50006`. Moderar dos veces la misma acción → `50032` / `50033`.
@@ -341,7 +329,7 @@ existencia **absoluta** nueva). `@motivo` ∈ `restock`, `sale`, `return`,
 | `sp_auditoria_registrar` | `@entidad`, `@entidad_id`, `@campo`, `@valor_anterior=NULL`, `@valor_nuevo=NULL`, `@usuario_id=NULL` | — |
 | `sp_auditoria_listar` | `@entidad=NULL`, `@entidad_id=NULL`, `@desde=NULL`, `@hasta=NULL`, `@offset=0`, `@limit=100` | `id, entity_name, entity_id, field_name, old_value, new_value, changed_by, changed_at` |
 
-### 5.13 Devoluciones *(V8)*
+### 5.13 Devoluciones
 
 Dos tablas nuevas: `dbo.devolucion` (`id`, `pedido_id`, `usuario_id`, `motivo`,
 `estado`, `fecha_solicitud`, `fecha_resolucion`, `resuelto_por`, `monto_total`)
@@ -392,8 +380,8 @@ nombres citados por la interfaz existan en la base de datos.
 | `sp_RegistrarReservaPreventa` | `sp_preventas_suscribir` | |
 | `sp_Promociones_CrearOModificar` | `sp_promociones_crear` / `sp_promociones_actualizar` | `@resultado_promocion_id OUTPUT`. |
 | `sp_Inventario_RegistrarMovimiento` | `sp_inventario_registrar_movimiento` | |
-| `sp_AprobarResena` | moderación de reseñas | `is_active = 1`; redefinido en V8: avisa `50032` si ya estaba aprobada y registra el cambio en `dbo.audit_log`. **Tiene endpoint**: `PUT /api/v1/resenas/admin/{id}/aprobar`. |
-| `sp_Resenas_DescartarSpam` | moderación de reseñas | `is_active = 0` (borrado lógico); redefinido en V8: avisa `50033` si ya estaba descartada y registra el cambio en `dbo.audit_log`. **Tiene endpoint**: `PUT /api/v1/resenas/admin/{id}/descartar`. |
+| `sp_AprobarResena` | moderación de reseñas | `is_active = 1`; avisa `50032` si ya estaba aprobada y registra el cambio en `dbo.audit_log`. **Tiene endpoint**: `PUT /api/v1/resenas/admin/{id}/aprobar`. |
+| `sp_Resenas_DescartarSpam` | moderación de reseñas | `is_active = 0` (borrado lógico); avisa `50033` si ya estaba descartada y registra el cambio en `dbo.audit_log`. **Tiene endpoint**: `PUT /api/v1/resenas/admin/{id}/descartar`. |
 | `sp_ValidarCredencialesUsuario` | autenticación | Ver 5.1. |
 
 > **No existe un alias `sp_Clientes_Actualizar`.** La base usa la collation
@@ -428,7 +416,7 @@ histórico congelado en `order_details.amount_total` (no el precio vigente).
 
 ---
 
-## 8. Vistas (V4)
+## 8. Vistas (04 y 06)
 
 | Vista | Contenido |
 |---|---|
@@ -440,7 +428,7 @@ histórico congelado en `order_details.amount_total` (no el precio vigente).
 | `vw_productos_mas_vendidos` | Ranking por unidades y por ingresos (`RANK()`). |
 | `vw_matriz_cliente_categoria` | Matriz cliente × categoría (`PIVOT`). |
 
-## 9. Triggers (V5)
+## 9. Triggers (05)
 
 | Trigger | Tabla | Tipo | Efecto |
 |---|---|---|---|
@@ -456,7 +444,7 @@ El actor del cambio se toma de `SESSION_CONTEXT`
 
 ## 10. Rol de aplicación (mínimo privilegio)
 
-`dbo.LudikardAppRole` se crea en V3 y seinea así:
+`LudikardAppRole` se crea en `01_esquema.sql`. Los permisos de ejecución se conceden en `03_procedimientos.sql` y `06_reportes.sql`.
 
 ```sql
 DENY SELECT, INSERT, UPDATE, DELETE, REFERENCES ON SCHEMA::dbo TO [LudikardAppRole];
@@ -467,14 +455,14 @@ GRANT EXECUTE ON OBJECT::dbo.<sp> TO [LudikardAppRole];   -- uno por procedimien
 - Los procedimientos son propiedad de `dbo`: el *ownership chaining* permite que
   el rol los ejecute sin permisos sobre las tablas subyacentes.
 - El login real lo crea el administrador de la base; **no** hay credenciales en
-  los scripts. `database/sql/tests/verificar_privilegios_rol.sql` comprueba los
+  los scripts. `database/tests/verificar_privilegios_rol.sql` comprueba los
   cuatro puntos con un login temporal de contraseña aleatoria.
 
 ---
 
 ## 11. Pruebas
 
-### 11.1 `V7__tests.sql` (migración)
+### 11.1 `07_pruebas.sql` (aceptación)
 
 Diez casos con veredicto `PASS/FAIL`; la migración lanza `50099` si alguno falla.
 
@@ -499,9 +487,9 @@ transacción externa). La base queda como estaba.
 
 ```bash
 # Terminal 1
-sqlcmd -S localhost -U sa -P <contraseña> -C -d LudikardDB -i database/sql/tests/sesion_1_concurrencia.sql
+sqlcmd -S localhost -U sa -P <contraseña> -C -d LudikardDB -i database/tests/sesion_1_concurrencia.sql
 # Terminal 2 (mientras la 1 espera)
-sqlcmd -S localhost -U sa -P <contraseña> -C -d LudikardDB -i database/sql/tests/sesion_2_concurrencia.sql
+sqlcmd -S localhost -U sa -P <contraseña> -C -d LudikardDB -i database/tests/sesion_2_concurrencia.sql
 ```
 
 Escenario: el producto 10 queda con 4 unidades y las dos sesiones intentan

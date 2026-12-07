@@ -11,7 +11,7 @@ from app.database.session import call_procedure
 from app.database.transformadores import lista_json, materializar_producto
 
 # ---------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_productos_crear: @gtin, @name, @price, @discount, @brand, @description,
 #     @category_ids, @is_expansion, @base_game_id, @is_preorder, @release_date,

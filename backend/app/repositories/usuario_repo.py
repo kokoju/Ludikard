@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_usuarios_registrar: @username, @first_name, @last_name, @email, @phone_number, @password_hash, @role | OUTPUT @usuario_id
 #   - sp_usuarios_obtener_por_email: @email

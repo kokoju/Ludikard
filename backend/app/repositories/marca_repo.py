@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_marcas_crear: @name, @slug, @web_url, @logo_url, @description | OUTPUT @marca_id
 #   - sp_marcas_listar: @busqueda, @is_active, @offset, @limit
