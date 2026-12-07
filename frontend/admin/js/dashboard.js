@@ -2,7 +2,7 @@
    Ludikard · Admin · Dashboard (A1)
    ---------------------------------------------------------------------
    Consolida datos reales de R4, R9, R10, R7, pedidos de administración,
-   inventario bajo mínimo y salud de la API. El período se construye con
+   inventario bajo mínimo. El período se construye con
    la fecha actual de Costa Rica y alimenta el año y el rango de fechas.
    ===================================================================== */
 
@@ -577,31 +577,6 @@
     }
   }
 
-  async function cargarSalud(generacion) {
-    var indicador = elemento('dashboardApiEstado');
-    var texto = indicador.querySelector('span:last-child');
-    var icono = indicador.querySelector('.material-symbols-outlined');
-    try {
-      var respuesta = await Ludikard.api.request('GET', '/health_router/health', {auth: false});
-      if (generacion !== generacionCarga) {
-        return;
-      }
-      if (respuesta && respuesta.status === 'ok') {
-        texto.textContent = 'API en línea';
-        icono.className = 'material-symbols-outlined text-[16px] text-tertiary';
-      } else {
-        texto.textContent = 'API no disponible';
-        icono.className = 'material-symbols-outlined text-[16px] text-error';
-      }
-    } catch (error) {
-      if (generacion !== generacionCarga) {
-        return;
-      }
-      texto.textContent = 'API no disponible';
-      icono.className = 'material-symbols-outlined text-[16px] text-error';
-    }
-  }
-
   function cargarTodo() {
     var periodo = periodoActual();
     var generacion = ++generacionCarga;
@@ -621,7 +596,7 @@
       cargarUltimosPedidos(periodo, generacion),
       cargarStock(generacion),
       cargarDistribucion(periodo, generacion),
-      cargarSalud(generacion)
+      Ludikard.headerAdmin.comprobarApi()
     ]).finally(function () {
       if (generacion === generacionCarga) {
         elemento('dashboardRefrescar').disabled = false;

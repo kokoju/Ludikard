@@ -11,7 +11,7 @@ from app.database.session import call_procedure
 from app.database.transformadores import materializar_devolucion
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_devoluciones_solicitar: @pedido_id, @usuario_id, @motivo, @detalle
 #     (CSV "producto_id:cantidad") | OUTPUT @devolucion_id

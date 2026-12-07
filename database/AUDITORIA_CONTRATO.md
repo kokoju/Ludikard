@@ -2,6 +2,8 @@
 
 **Proyecto:** Ludikard (e-commerce de juegos de mesa)
 **Primera auditoría:** 2026-12-02 · **Estado tras las correcciones:** 2026-12-03 · **Recuento vigente:** 2026-12-05
+> Registro histórico del esquema V1–V9. El mapa vigente de scripts por rol está en [la guía](../guide.md#6-base-de-datos) y la equivalencia con V1–V21 se documenta en [CAMBIOS_REVISION.md](../CAMBIOS_REVISION.md).
+
 **Alcance:** backend FastAPI (`backend/app/`) ↔ SQL Server 2022 (`database/sql/migrations/V1…V9`).
 
 > **Estado actual: contrato alineado.** La primera pasada (2026-12-02) detectó 49 diferencias en 82
@@ -44,7 +46,7 @@ fuente de verdad**.
 | Base | `LudikardDB` |
 | Esquema | Flyway **V9 al día** (`Current version of schema [dbo]: 9`) |
 | Collation | `SQL_Latin1_General_CP1_CI_AS` (**no distingue mayúsculas/minúsculas**) |
-| Objetos | 117 procedimientos, 7 vistas, 4 triggers, 30 tablas de la aplicación, 38 códigos en `dbo.error_catalog` |
+| Objetos | 119 procedimientos, 1 función escalar (`dbo.fn_envio_costo`), 7 vistas, 4 triggers, 31 tablas de la aplicación, 38 códigos en `dbo.error_catalog` |
 | Backend | FastAPI 0.165 · Pydantic 2.14 · pyodbc 5.5 · Python 3.13 |
 
 Método empleado, en tres capas:
@@ -302,8 +304,8 @@ Los routers de reporte no declaran `response_model`, así que no hay validación
 
 | # | Backend | Objeto de BD | Estado | Detalle | Errores (SP → backend) |
 |---|---|---|---|---|---|
-| E1 | `envio_repo.py:23` `listar_zonas` | `dbo.sp_envios_zonas_listar` | `NUEVO` | Sin parámetros. El SP **ya existía** (V3) y se reutiliza tal cual. Columnas `id, name, province, city, cost, is_active` → `ZonaEnvioRespuesta` valida **OK**. | Sin `THROW`. |
-| E2 | `envio_repo.py:28` `calcular_costo` | `dbo.sp_envios_calcular_costo` | `NUEVO` | `@provincia, @ciudad` + `@costo OUTPUT` coinciden. El SP **ya existía** (V3) y se reutiliza tal cual; el `OUTPUT` se lee con el patrón `DECLARE @__out_0 … ; SELECT @__out_0 AS costo`. La respuesta arma `provincia`, `ciudad` y `costo` (colones enteros). | `50023 [ENVIO_SIN_ZONA]` → **409** `EnvioSinZonaError`. |
+| E1 | `envio_repo.py:23` `listar_zonas` | `dbo.sp_envios_zonas_listar` | `NUEVO` | Sin parámetros. El SP **ya existía** (V3) y se reutiliza tal cual. Columnas `id, name, province, city, is_active` → `ZonaEnvioRespuesta` valida **OK**. Desde V11 la zona **no** trae tarifa (la define la regla de envío). | Sin `THROW`. |
+| E2 | `envio_repo.py:28` `calcular_costo` | `dbo.sp_envios_calcular_costo` | `NUEVO` | `@provincia, @ciudad, @subtotal` + `@costo OUTPUT` coinciden. El SP **ya existía** (V3) y se reutiliza tal cual; el `OUTPUT` se lee con el patrón `DECLARE @__out_0 … ; SELECT @__out_0 AS costo`. La respuesta arma `provincia`, `ciudad`, `subtotal` y `costo` (colones enteros). El costo lo calcula `dbo.fn_envio_costo` (8 % del subtotal). | `50023 [ENVIO_SIN_ZONA]` → **409** `EnvioSinZonaError`. |
 | E3 | `envio_repo.py:44` `actualizar_estado` | `dbo.sp_envios_actualizar_estado` | `NUEVO` | `@envio_id, @estado` coinciden. El SP **ya existía** (V3) y se reutiliza tal cual. Los seis estados (`pending`, `preparing`, `shipped`, `delivered`, `failed`, `returned`) son los del `CHECK` de `dbo.shipping`. | `50006 [PARAMETRO_INVALIDO]` → **422**. `50007 [NO_ENCONTRADO]` → **404**. |
 
 ### 3.16 Devoluciones — `backend/app/repositories/devolucion_repo.py` *(nuevo)*
@@ -731,7 +733,7 @@ y los cambios del esquema van en una **migración nueva y aditiva**, sin editar 
 | `app/core/exceptions.py` | 7 reglas nuevas del catálogo (`50032…50038`) y 5 excepciones: `ModeracionInvalidaError` (409), `DevolucionInvalidaError` (409, para `50034` y `50038`), `DevolucionLineaInvalidaError` (422), `DevolucionCantidadInvalidaError` (409) y `DevolucionYaResueltaError` (409). |
 | `app/database/transformadores.py` | `materializar_devolucion`: convierte la columna `detail` (JSON en texto) en `list[dict]`. |
 | `app/routers/auditoria.py`, `app/repositories/auditoria_repo.py`, `app/services/auditoria_service.py`, `app/schemas/auditoria_schema.py` *(nuevos)* | `GET /api/v1/auditoria` (admin) sobre `sp_auditoria_listar`. |
-| `app/routers/envio.py`, `app/repositories/envio_repo.py`, `app/services/envio_service.py`, `app/schemas/envio_schema.py` *(nuevos)* | `GET /envios/zonas`, `GET /envios/costo` (cualquier autenticado) y `PUT /envios/{id}/estado` (admin) sobre los tres SP que ya existían. |
+| `app/routers/envio.py`, `app/repositories/envio_repo.py`, `app/services/envio_service.py`, `app/schemas/envio_schema.py` *(nuevos)* | `GET /envios/zonas`, `GET /envios/costo` (cualquier autenticado), `GET /envios/regla` (público) y `PUT /envios/{id}/estado` (admin) sobre los SP de envíos. |
 | `app/routers/devolucion.py`, `app/repositories/devolucion_repo.py`, `app/services/devolucion_service.py`, `app/schemas/devolucion_schema.py` *(nuevos)* | Ciclo completo de devoluciones (5 rutas). |
 | `app/repositories/resena_repo.py`, `app/services/resena_service.py`, `app/schemas/resena_schema.py`, `app/routers/resena.py` | Moderación: `listar_todas`, `obtener_moderacion`, `aprobar`, `descartar_spam` + `ResenaModeracionRespuesta` y las 3 rutas de admin. |
 | `app/main.py` | Registra los routers `auditoria`, `envio` y `devolucion`. |
@@ -906,7 +908,7 @@ Verificación posterior de que la base quedó intacta: 21 usuarios, 50 productos
 | `GET /api/v1/resenas/admin/listar` | **200** (admin) · **403** (cliente) |
 | `PUT /api/v1/resenas/admin/{id}/descartar` | **200** · **409** la 2.ª vez (`50033`) · **403** (cliente) |
 | `PUT /api/v1/resenas/admin/{id}/aprobar` | **200** |
-| `GET /api/v1/envios/zonas` · `GET /api/v1/envios/costo` | **200** · **409** `50023` sin zona |
+| `GET /api/v1/envios/zonas` · `GET /api/v1/envios/costo` · `GET /api/v1/envios/regla` | **200** · **409** `50023` sin cobertura · la regla es **pública** |
 | `PUT /api/v1/envios/{id}/estado` | **200** (admin) · **403** (cliente) · **404** (inexistente) |
 | `POST /api/v1/devoluciones` | **201** (cliente) · **409** `50036` cantidad excedida · **403** pedido ajeno · **403** admin |
 | `GET /api/v1/devoluciones` · `/{id}` · `/admin/listar` | **200** · **404** devolución de otro cliente · **403** (cliente en el listado admin) |

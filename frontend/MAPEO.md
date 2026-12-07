@@ -4,8 +4,8 @@ Mapeo por pantalla de los **datos quemados** y las **acciones** del frontend exp
 contra el **contrato real** del backend FastAPI.
 
 - **Fuente de verdad del contrato:** `http://localhost:8000/openapi.json` (Ludikard API v1.0.0,
-  **84 paths / 105 operaciones**, descargado el 2026-12-03) y el contrato BD↔backend en
-  `database/AUDITORIA_CONTRATO.md` / `database/CONTRACT_PROCEDURES.md`.
+  **85 paths / 106 operaciones**, descargado el 2026-12-03) y el contrato BD↔backend en
+  `database/AUDITORIA_CONTRATO.md` y [la guía de procedimientos](../guide.md#13-anexos-técnicos).
 - **Fuente de verdad del frontend:** `frontend/client/html/*.html` (7 pantallas) y
   `frontend/admin/html/*.html` (11 pantallas), más su JS propio en `frontend/{client,admin}/js/`.
 - **Base de la API:** prefijo `/api/v1` (`backend/app/main.py:70-83`). Únicas rutas fuera del prefijo:
@@ -97,7 +97,7 @@ Authorization: Bearer <access_token>
 > `auth: false`. El cliente HTTP normaliza los errores del backend (404/409/…) y
 > los 422 de validación a un solo formato (`ApiError` con `status`, `code`,
 > `mensaje`, `detalle`, `errores` y `campos`). Ver
-> [`frontend/shared/README.md`](shared/README.md).
+> [capa común en la guía](../guide.md#8-frontend).
 
 ### 1.4 Registro
 
@@ -139,7 +139,7 @@ Todos los listados usan **offset/limit**, sin metadatos de página:
 - **La respuesta es una lista plana**: `list[X]`, **sin** `total`, `page`, `next_cursor` ni cabecera de conteo.
   Para pintar *"Mostrando 1–5 de 38"* hay que pedir `limit+1` (o `limit*2`) y deduucir, o hacer un
   `COUNT` aparte — la API no lo expone.
-- `database/CONTRACT_PROCEDURES.md:28` — «`@offset` (por omisión 0) y `@limit` (por omisión 50;
+- [paginación en la guía](../guide.md#8-frontend) — «`@offset` (por omisión 0) y `@limit` (por omisión 50;
   máximo 500, salvo `sp_pedidos_listar_todos` con 100)».
 - **Listados paginados en la API:** `/categorias`, `/marcas`, `/clientes`, `/usuarios`, `/productos`,
   `/productos/admin/listar`, `/pedidos`, `/pedidos/admin/listar`, `/promociones`, `/inventario/stock`,
@@ -196,6 +196,7 @@ Todos los listados usan **offset/limit**, sin metadatos de página:
 | Moderación de reseñas | **admin** | `GET /resenas/admin/listar`, `PUT /resenas/admin/{id}/aprobar`, `PUT /resenas/admin/{id}/descartar` |
 | Auditoría | **admin** | `GET /auditoria` |
 | Envíos (consulta) | **cualquier autenticado** | `GET /envios/zonas`, `GET /envios/costo` |
+| Regla de envío | **público** | `GET /envios/regla` (tasa, base, redondeo y ejemplos calculados por la BD) |
 | Envíos (estado) | **admin** | `PUT /envios/{id}/estado` |
 | Devoluciones del cliente | **cliente** | `POST /devoluciones`, `GET /devoluciones`, `GET /devoluciones/{id}` |
 | Devoluciones (admin) | **admin** | `GET /devoluciones/admin/listar`, `PUT /devoluciones/admin/{id}/resolver` |
@@ -257,10 +258,10 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 
 | Falta | Detalle | Rutas existentes más cercanas |
 |---|---|---|
-| ~~**Auditoría / bitácora**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/auditoria` (admin) consulta `dbo.audit_log` con filtros `entidad`, `entidad_id`, `desde`, `hasta` y paginación `offset`/`limit`. Respuesta: `id`, `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at`. La tabla la siguen llenando los triggers y `sp_auditoria_registrar`. | `GET /api/v1/auditoria` |
-| ~~**Devoluciones**~~ ✅ **cubierto** | **Desde V8:** `POST /api/v1/devoluciones` (cliente) registra el motivo y las **líneas parciales** a devolver; `GET /api/v1/devoluciones` y `GET /api/v1/devoluciones/{id}` listan/consultan las propias; `GET /api/v1/devoluciones/admin/listar` y `PUT /api/v1/devoluciones/admin/{id}/resolver` son del admin. El reintegro al inventario ocurre al **aprobar** (solo las líneas devueltas, una sola vez). Sigue vigente `PUT /api/v1/pedidos/{id}/estado` con `status = "refunded"` para el reembolso económico del pedido. | `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `PUT /api/v1/pedidos/{id}/estado` |
-| ~~**Moderación de reseñas**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/resenas/admin/listar` (admin) lista **todas** las reseñas con filtros `estado` (`aprobada`/`descartada`), `puntuacion`, `producto_id` y paginación; `PUT /api/v1/resenas/admin/{id}/aprobar` y `PUT /api/v1/resenas/admin/{id}/descartar` moderan. El estado se deriva de `reviews.is_active`. | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar` |
-| ~~**Logística de envío**~~ ✅ **cubierto** | **Desde V8:** `GET /api/v1/envios/zonas` lista zonas con su tarifa; `GET /api/v1/envios/costo?provincia=&ciudad=` devuelve el costo; `PUT /api/v1/envios/{id}/estado` (admin) cambia el estado del envío. **Sigue sin endpoint**: courier y número de guía. | `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `PUT /api/v1/envios/{id}/estado` |
+| ~~**Auditoría / bitácora**~~ ✅ **cubierto** | `GET /api/v1/auditoria` (admin) consulta `dbo.audit_log` con filtros `entidad`, `entidad_id`, `desde`, `hasta` y paginación `offset`/`limit`. Respuesta: `id`, `entity_name`, `entity_id`, `field_name`, `old_value`, `new_value`, `changed_by`, `changed_at`. La tabla la siguen llenando los triggers y `sp_auditoria_registrar`. | `GET /api/v1/auditoria` |
+| ~~**Devoluciones**~~ ✅ **cubierto** | `POST /api/v1/devoluciones` (cliente) registra el motivo y las **líneas parciales** a devolver; `GET /api/v1/devoluciones` y `GET /api/v1/devoluciones/{id}` listan/consultan las propias; `GET /api/v1/devoluciones/admin/listar` y `PUT /api/v1/devoluciones/admin/{id}/resolver` son del admin. El reintegro al inventario ocurre al **aprobar** (solo las líneas devueltas, una sola vez). Sigue vigente `PUT /api/v1/pedidos/{id}/estado` con `status = "refunded"` para el reembolso económico del pedido. | `POST /api/v1/devoluciones`, `GET /api/v1/devoluciones`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `PUT /api/v1/pedidos/{id}/estado` |
+| ~~**Moderación de reseñas**~~ ✅ **cubierto** | `GET /api/v1/resenas/admin/listar` (admin) lista **todas** las reseñas con filtros `estado` (`aprobada`/`descartada`), `puntuacion`, `producto_id` y paginación; `PUT /api/v1/resenas/admin/{id}/aprobar` y `PUT /api/v1/resenas/admin/{id}/descartar` moderan. El estado se deriva de `reviews.is_active`. | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar` |
+| ~~**Logística de envío**~~ ✅ **cubierto** | `GET /api/v1/envios/zonas` lista la cobertura geográfica; `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=` devuelve el costo aplicando la regla de la BD (**8 % del subtotal**, redondeado al colón); `GET /api/v1/envios/regla` (público) devuelve la tasa y ejemplos; `PUT /api/v1/envios/{id}/estado` (admin) cambia el estado del envío. **Sigue sin endpoint**: courier y número de guía. | `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/envios/regla`, `PUT /api/v1/envios/{id}/estado` |
 | **Cupones: edición, borrado y auditoría** | `POST /api/v1/promociones/cupones` crea y `GET /api/v1/promociones/cupones/listar` lista; **no hay** `PUT`/`DELETE` de cupón, ni historial de redenciones (`dbo.CuponesUsados`), ni contadores de usos, ni límite por cédula, ni compra mínima. | `POST /api/v1/promociones/cupones`, `GET /api/v1/promociones/cupones/listar` |
 | **Promociones: tipos de descuento** | `PromocionCrear` solo admite `discount` (fracción 0..1) + `category_id` + fechas. **No** hay monto fijo en CRC, ni 2x1, ni envío gratis, ni alcance por SKU, ni reglas de acumulación/VIP/exclusión TCG. | `POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar` |
 | **Cupos de campaña y zonas VIP** | No hay endpoints de redemption counters por cupón, ni de cupones VIP / Ludikard Club, ni de zonas de envío, ni del contador de «cupos» de las tarjetas KPI del admin de promociones. | — |
@@ -340,7 +341,8 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
   sumando `ingresos` por `categoria_nombre` en cliente (no existe endpoint de
   ventas por categoría).
 - Estado del backend: `GET /health_router/health` → «API en línea» /
-  «API no disponible».
+  «API sin conexión». La cabecera común lo comprueba cada 15 segundos en las
+  once pantallas de administración, con un tiempo límite de 2,5 segundos.
 
 **Ocultado / eliminado (sin soporte en el contrato):**
 
@@ -606,8 +608,8 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 | «MOOV-CR-899182» (guía) / «Firma receptor OK» | — | **sin endpoint**: ni courier ni guía son campos de la API |
 | «Subtotal ₡49,823» | `GET /api/v1/pedidos/{pedido_id}` | `subtotal` |
 | «Tarifa Envío (GAM Express) ₡2,500» | idem | `shipping_cost` |
-| Tarifa por provincia/ciudad (para el select de envío del despacho) | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `cost`, `is_active` |
-| Costo de envío a un destino | `GET /api/v1/envios/costo?provincia=&ciudad=` (cualquier autenticado) | `CostoEnvioRespuesta`: `provincia`, `ciudad`, `costo` — destino sin zona ⇒ **409** `50023 [ENVIO_SIN_ZONA]` |
+| Cobertura por provincia/ciudad (para el select de envío del despacho) | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `is_active` |
+| Costo de envío a un destino | `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=` (cualquier autenticado) | `CostoEnvioRespuesta`: `provincia`, `ciudad`, `subtotal`, `costo` — destino sin cobertura ⇒ **409** `50023 [ENVIO_SIN_ZONA]` |
 | «Impuestos incluidos en el precio (sin IVA por separado) —» | — | **sin endpoint y sin campo**: la BD no tiene IVA (política de precios, §3) |
 | «Total Orden ₡52,323» | idem | `total_price` |
 | «1x ₡38,000» / «1x ₡20,800» | idem | `details[].price` (precio histórico congelado por línea) |
@@ -704,6 +706,10 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 
 **Archivos:** `frontend/admin/html/promociones-y-cupones.html` · `frontend/admin/js/promociones-y-cupones.js`
 **Rol:** admin (las lecturas del catálogo de promociones son públicas; **el catálogo de cupones es solo de admin** desde la ronda 3b)
+
+El interruptor usa `PUT /api/v1/promociones/{id}/estado` con `{"is_active": true|false}`.
+Si la campaña está vencida, la API devuelve 409 al intentar activarla y el
+interruptor recupera su estado anterior.
 
 ### Datos quemados → endpoint
 
@@ -1114,6 +1120,11 @@ y la lista «Top Clientes por Monto»).
 **Archivos:** `frontend/admin/html/auditoria.html` · `frontend/admin/js/auditoria.js`
 **Rol:** admin (y por naturaleza sería un rol DBA/SRE)
 
+Las ediciones propias de reseñas generan un registro por campo cambiado
+(`score` o `content`). La baja lógica registra `is_active`. Los tres eventos
+se consultan con `entidad=reviews` y devuelven `product_id` y `action` junto
+con el actor, la fecha y los valores anterior y nuevo.
+
 > **Veredicto: la pantalla tiene bitácora desde V8 (2026-12-03).** Antes el OpenAPI exponía 73 rutas y
 > **ninguna** era de auditoría. Ahora `GET /api/v1/auditoria` (admin) consulta `dbo.audit_log`
 > —la bitácora que escriben los triggers y `sp_auditoria_registrar`— con filtros y paginación.
@@ -1264,26 +1275,25 @@ y la lista «Top Clientes por Monto»).
 
 ### Estado actual (frontend conectado a la API)
 
-**Conectado (5 informes de los 10 del catálogo original):**
+La navegación usa los códigos R1–R10 de la especificación y deja Devoluciones
+como pestaña adicional sin código R. Los nombres numerados de la maqueta
+descritos arriba corresponden al catálogo histórico de diseño.
 
-| Informe | Fuentes reales | Endpoint |
-|---|---|---|
-| 1. Ventas | Detalle de pedidos · Evolución mensual · Comparación temporal | `r10/resumen-pedidos`, `r4/evolucion-mensual`, `r9/comparacion-temporal` |
-| 2. Rentabilidad | Rentabilidad por producto · Ventas por marca | `r7/rentabilidad`, `r3/ventas-mensuales-marca` |
-| 3. Inventario crítico | Inventario crítico | `r6/inventario-critico` |
-| 6. Clientes | Top de clientes · Clientes sin compras · Matriz cliente × categoría | `r1/top-clientes`, `r8/clientes-sin-compras`, `r2/matriz-cliente-categoria` |
-| 10. Reembolsos | Solicitudes de devolución | `GET /api/v1/devoluciones/admin/listar` (paginado) |
+| Código | Pantalla | GET bajo `/api/v1/reportes` | Filtros |
+|---|---|---|---|
+| R1 | Top 5 clientes | `/r1/top-clientes` | `desde`, `hasta` |
+| R2 | Matriz cliente × categoría | `/r2/matriz-cliente-categoria` | `desde`, `hasta` |
+| R3 | Ventas mensuales por marca | `/r3/ventas-mensuales-marca` | `anio` |
+| R4 | Evolución mensual, tabla y gráfico de ventas | `/r4/evolucion-mensual` | `anio` |
+| R5 | Productos más vendidos, ranking por unidades y por ingresos | `/r5/productos-mas-vendidos` | `anio`, `top_n` |
+| R6 | Inventario crítico | `/r6/inventario-critico` | `bodega_id` |
+| R7 | Rentabilidad | `/r7/rentabilidad` | `anio`, `categoria_id` |
+| R8 | Clientes sin compras | `/r8/clientes-sin-compras` | `desde`, `hasta` |
+| R9 | Comparación temporal | `/r9/comparacion-temporal` | `anio` |
+| R10 | Resumen de pedidos | `/r10/resumen-pedidos` | `desde`, `hasta`, `estado`, `cliente_id` |
 
-- Filtros reales: rango de fechas, año, categoría (`GET /api/v1/categorias`),
-  bodega (`GET /api/v1/inventario/bodegas`) y estado; cada informe usa solo los
-  que su SP admite y la pantalla lo indica.
-- KPIs calculados con datos reales: ingresos del período (suma de `total` de
-  R10), ticket promedio (`ingresos / pedidos`) y margen
-  `utilidad_bruta / ingresos` de R7, con el período visible a la vista.
-- Exportación CSV y Excel **por fuente real** (`GET /api/v1/reportes/{codigo}/csv`
-  y `GET /api/v1/reportes/{codigo}/excel`), con los filtros del informe:
-  `Ludikard.api.descargar(ruta, nombreArchivo, {query})`. Las devoluciones
-  **no** tienen exportación (no existe endpoint para ellas).
+- Los códigos R1–R10 comparten el manejo de carga, vacío, error y las descargas CSV y Excel por código con los filtros aplicados.
+- Devoluciones usa `GET /api/v1/devoluciones/admin/listar`, con fechas, estado y paginación `limit+1`.
 
 **Ocultado / eliminado (sin soporte en el contrato):**
 
@@ -1358,6 +1368,10 @@ y la lista «Top Clientes por Monto»).
   `access_token` + `usuario` y llama a `redirigirSegunRol()` (`client` →
   `catalogo.html`, `admin` → `admin/html/dashboard.html`). Si al abrir la pantalla
   ya hay sesión vigente, redirige de inmediato.
+- Una credencial incorrecta recibe 401 genérico. Una credencial correcta de
+  una cuenta suspendida recibe 403 `ACCOUNT_SUSPENDED` con `message`. Si una
+  petición autenticada recibe ese mismo código, se borra la sesión y el login
+  muestra el aviso. El motivo y la identidad del administrador son internos.
 - Registro con `Ludikard.auth.registro` (`POST /api/v1/usuarios/registro`): la UI
   pide «NOMBRE COMPLETO» y el JS deriva `first_name`/`last_name` (partiendo el
   nombre) y `username` (sanitizando el local-part del correo); `role` no se manda
@@ -1386,6 +1400,20 @@ control de sesión (catálogo y detalle).
 
 ## C2. Catálogo (home de facto)
 
+`q` es el parámetro del buscador compartido, de `catalogo.html`, de `GET /api/v1/productos`
+y de `dbo.sp_productos_catalogo` (`@q`). La API pública también acepta `busqueda`
+como alias en desuso para enlaces e integraciones anteriores. El término se aplica
+mientras se escribe y se muestra en la cabecera y en el chip «Búsqueda».
+SQL busca texto literal por nombre, descripción, GTIN o marca sin distinguir
+mayúsculas ni tildes. Editoriales y tipo son de selección única.
+
+La URL guarda `q`, `marca` (la API recibe `marca_id`), `tipo=preventas|expansiones`,
+`categoria_id`, `precio_min`, `precio_max`, `orden` y `pagina`. Al cambiar un filtro,
+el catálogo vuelve a la página 1. Atrás y Adelante restauran filtros, controles y
+página desde la URL. Con `pagina`, la respuesta es
+`{items, total, total_paginas, pagina}` y la API ajusta una página fuera de
+rango. Las consultas sin `pagina` conservan el listado de `offset` y `limit`.
+
 **Archivos:** `frontend/client/html/catalogo.html` · `frontend/client/js/catalogo.js`
 **Rol:** público (el carrito y las preventas son de cliente)
 
@@ -1393,7 +1421,7 @@ control de sesión (catálogo y detalle).
 
 | Dato en pantalla (valor literal) | Endpoint | Campos exactos de la respuesta |
 |---|---|---|
-| Grid de **8 tarjetas**: `Ark Nova: Edición Fauna` (Maldito Games, `GTIN: 8437019283011`, 4.9, 128, `₡45 900`, `Disponible`, `Destacado`), `Isla de Monstruos: Expansión Abismo` (Devir, `8436017204912`, 4.7, 42, `₡20 800` de `₡26 000`, `-20%`, `Expansión`, `Requiere juego base`), `Duelo de Tabernas: Fantasy Brawl` (Asmodee, `8435123490182`, 4.5, 65, `₡18 500`, `¡Solo 2 disponibles!`), `Terraforming Mars: Colonias Espaciales` (Stonemaier Games, `8439901238472`, 4.8, 94, `₡32 000`, `Preventa`, `Reserva`, `Lanzamiento: 10 Dic 2024`), `Gatitos Explosivos: Edición Caos` (Asmodee, `8438102938471`, 4.6, 210, `₡14 900`), `Raíces del Bosque` (Ludonova, `8431102938475`, 4.9, 88, `₡38 500`, `Agotado`, `Sin inventario`), `Sombras sobre Camelot` (Fantasy Flight, `8436602938109`, 4.4, 31, `₡28 800` de `₡36 000`), `Carcassonne: Niebla en las Murallas` (Devir, `8437701928374`, 4.8, 77, `₡24 900`) | `GET /api/v1/productos` (`busqueda`, `marca_id`, `categoria_id`, `precio_min`, `precio_max`, `orden`, `offset`, `limit`=50) | `id`, `gtin`, `name`, `price`, `discount`, `description`, `brand`, `brand_name`, `category_ids[]`, `category_names[]`, `image_urls[]`, `is_active`, `is_expansion`, `base_game_id`, `is_preorder`, `release_date`, `stock_total`, `calificacion_promedio`, `resenas_count`, `created_at`, `updated_at` |
+| Grid de **8 tarjetas**: `Ark Nova: Edición Fauna` (Maldito Games, `GTIN: 8437019283011`, 4.9, 128, `₡45 900`, `Disponible`, `Destacado`), `Isla de Monstruos: Expansión Abismo` (Devir, `8436017204912`, 4.7, 42, `₡20 800` de `₡26 000`, `-20%`, `Expansión`, `Requiere juego base`), `Duelo de Tabernas: Fantasy Brawl` (Asmodee, `8435123490182`, 4.5, 65, `₡18 500`, `¡Solo 2 disponibles!`), `Terraforming Mars: Colonias Espaciales` (Stonemaier Games, `8439901238472`, 4.8, 94, `₡32 000`, `Preventa`, `Reserva`, `Lanzamiento: 10 Dic 2024`), `Gatitos Explosivos: Edición Caos` (Asmodee, `8438102938471`, 4.6, 210, `₡14 900`), `Raíces del Bosque` (Ludonova, `8431102938475`, 4.9, 88, `₡38 500`, `Agotado`, `Sin inventario`), `Sombras sobre Camelot` (Fantasy Flight, `8436602938109`, 4.4, 31, `₡28 800` de `₡36 000`), `Carcassonne: Niebla en las Murallas` (Devir, `8437701928374`, 4.8, 77, `₡24 900`) | `GET /api/v1/productos` (`q`, `marca_id`, `categoria_id`, `precio_min`, `precio_max`, `orden`, `tipo`, `pagina`, `limit`=8) | `id`, `gtin`, `name`, `price`, `discount`, `description`, `brand`, `brand_name`, `category_ids[]`, `category_names[]`, `image_urls[]`, `is_active`, `is_expansion`, `base_game_id`, `is_preorder`, `release_date`, `stock_total`, `calificacion_promedio`, `resenas_count`, `created_at`, `updated_at` |
 | Raiting `4.9` y `(128)` | idem | `calificacion_promedio`, `resenas_count` |
 | «Disponible» / «En Stock» / «Agotado» / «Sin inventario» / «¡Solo 2 disponibles!» / «Bajo stock» | idem | `stock_total` (y `is_active`) |
 | «-20%» | idem | `discount` (fracción 0..1, p. ej. `"0.20"`) |
@@ -1404,14 +1432,14 @@ control de sesión (catálogo y detalle).
 | Chips de categoría (10): `Todos`, `Estrategia`, `Party Games`, `Juegos de Cartas`, `Cooperativos`, `Eurogames`, `Para 2 Jugadores`, `Familiar`, `Expansiones`, `Preventas` | `GET /api/v1/categorias` | `CategoriaRespuesta`: `id`, `name`, `is_active`, `created_at`, `updated_at` |
 | «Editoriales & Marcas» (6): `Devir`, `Asmodee`, `Fantasy Flight Games`, `Ludonova`, `Ravensburger`, `Stonemaier Games` | `GET /api/v1/marcas` | `MarcaRespuesta`: `id`, `name`, `web_url`, `slug`, `logo_url`, `description`, `is_active`, `created_at`, `updated_at` |
 | Conteos por faceta: tipo (`142`, `48`, `12`), marca (`34`, `52`, `28`, `16`, `21`, `19`), temática (`64`, `39`, `41`, `23`) | — | **sin endpoint**: ni marcas ni categorías exponen un `count` |
-| «Mostrando 1-8», «de 56 juegos de mesa», 5 páginas | `GET /api/v1/productos?offset=…&limit=…` | la respuesta **no trae total** (§2) |
+| Rango visible, total y páginas | `GET /api/v1/productos?pagina=…&limit=8` | `items`, `total`, `total_paginas`, `pagina` |
 | Rango de precio `₡5 000`–`₡85 000` (`#priceSlider`, inputs `Mínimo`/`Máximo`, `Aplicar rango`) | `GET /api/v1/productos?precio_min=…&precio_max=…` | `precio_min`, `precio_max` |
 | Orden `Novedades`, `Precio: Menor a Mayor`, `Precio: Mayor a Menor`, `Mejor Calificados`, `Más Vendidos` (`#sortSelect`) | `GET /api/v1/productos?orden=…` | `orden` (default `nombre_asc`; el SP acepta `precio_asc`, `precio_desc`, `nombre_asc`, `nombre_desc`) — **`Novedades`, `Mejor Calificados` y `Más Vendidos` no tienen valor válido** |
 | Banner «Descuentos de Temporada», «hasta un 25% de descuento», «Envíos gratis a todo el GAM.», `PROMO_FAMILIA_2024` | `GET /api/v1/productos/ofertas?cantidad=8` (público) | `discount`, `price`, `name`, `image_urls[]`; y `GET /api/v1/promociones` → `name`, `description`, `discount`, `start_date`, `end_date`, `is_active` |
 | Banner «Preventa Exclusiva / Reinos Olvidados / ₡39 500 / Reservar Ya» | `GET /api/v1/productos?is_preorder` implícito vía `categoria_id` + `GET /api/v1/preventas/mias` | `is_preorder`, `release_date`; `PreventaRespuesta`: `id`, `user_id`, `product_id`, `producto_nombre`, `usuario_nombre`, `email`, `canal_preferido`, `correo`, `telefono`, `estado`, `estado_lanzamiento`, `fecha_registro`, `fecha_notificacion` |
 | Badge del carrito `3` y total `₡58 800` | `GET /api/v1/carrito` | `items[]` (`product_id`, `product_name`, `quantity`, `unit_price_at_add`, `current_price`, `subtotal`), `subtotal`, `discount_amount`, `shipping_cost`, `total`, `coupon_code`, `valid_until` |
 | «Carlos Mora», «Rol: Cliente» | `GET /api/v1/usuarios/perfil` | `UsuarioRespuesta`: `id`, `username`, `first_name`, `last_name`, `email`, `phone_number`, `avatar_url`, `role`, `is_active`, `joined_at`, `last_login` |
-| Filtros «1 jugador…5+ jugadores», «< 30 min…120+ min», «Solo en stock», «Solo promociones vigentes», «Filtros Activos 2» | — | **sin endpoint**: `GET /api/v1/productos` solo acepta los 7 parámetros de arriba |
+| Filtros «1 jugador…5+ jugadores», «< 30 min…120+ min», «Solo en stock», «Solo promociones vigentes», «Filtros Activos 2» | — | **sin endpoint**: `GET /api/v1/productos` admite los filtros descritos arriba |
 
 ### Acciones → endpoint
 
@@ -1478,6 +1506,17 @@ control de sesión (catálogo y detalle).
 ---
 
 ## C3. Detalle de producto
+
+El detalle usa el ID de catálogo en `?id=`. También devuelve `precio_vigente`,
+`descuento_vigente` y `expansion_ids`. La disponibilidad corresponde a bodegas
+activas y limita la cantidad editable. «Comprar ahora» agrega la cantidad con
+`POST /carrito/items` y abre el checkout tras el 201.
+`GET /resenas/producto/{id}/permiso` requiere sesión de cliente y devuelve
+`puede_resenar` y `ya_reseno`. El resumen y la lista verificadas usan el
+campo `compra_verificada` de `resenas[]` en el detalle. El campo también está
+publicado en `GET /resenas/producto/{id}`. Los controles de la tarjeta propia
+usan `PUT /resenas/{resena_id}` con `score` y `content` y `DELETE /resenas/{resena_id}`
+tras confirmar en la tarjeta. La respuesta actualiza el resumen y la lista.
 
 **Archivos:** `frontend/client/html/detalle-producto.html` · `frontend/client/js/detalle-producto.js`
 **Rol:** público para ver / cliente para comprar y reseñar
@@ -1622,9 +1661,11 @@ implementó; su card quedó oculta.
 - Cupón: `POST /api/v1/carrito/cupon` con **cuerpo JSON plano** (`"BIENVENIDA10"`)
   y `DELETE /api/v1/carrito/cupon` para quitarlo. **No** se usa
   `GET /api/v1/promociones/cupones/listar`: el descuento lo calcula el backend.
+  El error de aplicación se muestra junto al campo y el resumen identifica el
+  código aplicado.
 - Resumen: `subtotal`, `discount_amount`, `shipping_cost` y `total` **siempre**
-  del backend; el cliente no recalcula ni suma nada. Con el carrito vacío la API
-  devuelve `total` = costo de envío, así que la pantalla muestra ₡0.
+  del backend; el cliente no recalcula ni suma nada. El envío es la regla de la
+  BD (8 % del subtotal, redondeado al colón) y con el carrito vacío vale ₡0.
 - Cross-sell: `GET /api/v1/productos/destacados` + `POST /api/v1/carrito/items`.
 - «Proceder al checkout»: lleva a `checkout.html`. Estados de carga / vacío /
   error; el vacío ofrece un enlace al catálogo.
@@ -1651,9 +1692,9 @@ implementó; su card quedó oculta.
 |---|---|---|
 | 2 direcciones: «Casa - San José, San Pedro (Predeterminada)» (`Condominio Los Sauces, Casa 14B`), «Oficina - Heredia, San Francisco» (`Torre Empresarial Sigma, Piso 4, Oficina 402`) | `GET /api/v1/direcciones` | `DireccionRespuesta`: `id`, `user_id`, `province`, `city`, `zip_code`, `line_1`, `line_2`, `latitude`, `longitude`, `created_at`, `updated_at` — **«predeterminada» no es un campo**: hay que deducirla (p. ej. la primera) |
 | «Postal: 11501», «San José, Montes de Oca, San Pedro» | idem | `zip_code`, `province`, `city`, `line_1` |
-| «Cobertura GAM Inmediata (Correos de CR)», «24 a 48 hrs» | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `cost`, `is_active` — **el tiempo de entrega («24 a 48 hrs») no existe** |
+| «Cobertura GAM Inmediata (Correos de CR)», «24 a 48 hrs» | `GET /api/v1/envios/zonas` (cualquier autenticado) | `ZonaEnvioRespuesta`: `id`, `name`, `province`, `city`, `is_active` — **el tiempo de entrega («24 a 48 hrs») no existe** |
 | 3 artículos (`Ark Nova: Edición Fauna` `Stock: 8 disp.` `₡45 900`; `Isla de Monstruos` `Stock: 4 disp.` `₡20 800`; `Duelo de Tabernas` `¡Solo 1 unidad!` `₡18 500`) | `GET /api/v1/carrito` + `GET /api/v1/productos/{product_id}` | `items[].product_name`, `items[].quantity`, `items[].current_price`; `stock_total` |
-| «Subtotal Artículos (3) ₡85 200», «Descuentos Aplicados −₡11 640», «Envío GAM (Correos de CR) ₡0 (Gratis)», «Total Final a Pagar ₡78 760» | `GET /api/v1/carrito` | `subtotal`, `discount_amount`, `shipping_cost`, `total` — la tarifa de la zona sale de `GET /api/v1/envios/costo?provincia=&ciudad=` → `costo` |
+| «Subtotal Artículos (3) ₡85 200», «Descuentos Aplicados −₡11 640», «Envío GAM (Correos de CR) ₡0 (Gratis)», «Total Final a Pagar ₡78 760» | `GET /api/v1/carrito` | `subtotal`, `discount_amount`, `shipping_cost`, `total` — los montos y el envío (8 % del subtotal) los calcula la BD |
 | «IVA Incluido (13% DGT-CR) ₡9 060» | — | **sin endpoint y sin campo** (política de la BD: sin IVA) |
 | «Visa •••• 4242», «Número Simulado Enmascarado •••• •••• •••• 4242», «Referencia de Sandbox #TX-SIM-89301-CR», «AUTH_TOKEN: OK», «MOCK_GATEWAY_V2» | — | **sin endpoint**: no hay pasarela ni tarjetas. `POST /api/v1/pedidos/confirmar` solo recibe `method` y `reference` |
 | Stepper: Paso 1 «Guardado», Paso 2 «Aprobado», Paso 3 «Activo» (`sp_ConfirmarPedido`) | idem | `method`, `reference`, `status` del `PedidoPago` (`id`, `method`, `amount`, `reference`, `status`, `created_at`) |
@@ -1667,7 +1708,7 @@ implementó; su card quedó oculta.
 | Control | Endpoint | Body esperado |
 |---|---|---|
 | `#toggle-address-selector` («Cambiar dirección») | `GET /api/v1/direcciones` | — |
-| Select de envío (provincia/ciudad) | `GET /api/v1/envios/zonas` + `GET /api/v1/envios/costo?provincia=&ciudad=` | — (cualquier autenticado; sin zona ⇒ **409** `50023 [ENVIO_SIN_ZONA]`) |
+| Select de envío (provincia/ciudad) | `GET /api/v1/envios/zonas` + `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=` | — (cualquier autenticado; sin cobertura ⇒ **409** `50023 [ENVIO_SIN_ZONA]`) |
 | Radios `name="delivery_address"` (2) | `POST /api/v1/pedidos/confirmar` | `{ "address_id": <id del radio>, "method": <valor del enum>, "reference": <string>, "coupon_code": <string\|null> }` |
 | «+ Agregar nueva dirección de entrega» | `POST /api/v1/direcciones` | `{ "province": …, "city": …, "zip_code": …, "line_1": …, "line_2": …, "latitude": …, "longitude": … }` — **`latitude` y `longitude` son obligatorios y la UI no los captura** |
 | `#btn-primary-checkout` («Confirmar Pedido y Procesar Transacción») | `POST /api/v1/pedidos/confirmar` | idem cuerpo de arriba; **201** `PedidoDetalle` |
@@ -1684,8 +1725,9 @@ implementó; su card quedó oculta.
    ni mapea el método de pago al enum.
 3. `POST /api/v1/direcciones` exige `latitude*` y `longitude*`: la UI **no captura coordenadas**.
 4. **Pasarela de pago**: `MOCK_GATEWAY_V2`, `AUTH_TOKEN: OK`, tarjeta `4242`, referencia de sandbox → sin endpoint.
-5. **Tiempo estimado de entrega** («24 a 48 hrs») → sin endpoint; las **zonas y su tarifa** sí están
-   cubiertas desde V8 (`GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`).
+5. **Tiempo estimado de entrega** («24 a 48 hrs») → sin endpoint; la **cobertura** y la
+   **regla de envío** se consultan mediante la API (`GET /api/v1/envios/zonas`,
+   `GET /api/v1/envios/costo`, `GET /api/v1/envios/regla`).
 6. **La aritmética no cuadra**: `85 200 − 11 640 + 9 060 = 82 620 ≠ 78 760`.
 7. **Conflictos de stock entre pantallas**: «Stock: 4 disp.» (checkout) vs «En Stock: 14 unidades» (detalle) vs «STOCK: 8 UNID.» (cross-sell); «¡Solo 1 unidad!» vs «¡Solo 2 disponibles!».
 8. **Formato de id de pedido incompatible**: el modal muestra `#LK-2024-9102` y mis-pedidos `#LDK-2024-XXXX`, pero el API devuelve un `id` numérico.
@@ -1700,12 +1742,14 @@ implementó; su card quedó oculta.
   cliente). Las líneas se completan con `GET /api/v1/productos/{product_id}`
   (imagen y stock); si fallan, marcador de imagen. Con el carrito vacío se
   pinta el estado vacío «Tu carrito está vacío» (con enlace al carrito) y el
-  total se muestra como ₡0 (la API devuelve solo el costo de envío).
+  envío y el total se muestran en ₡0 (la regla de envío da 0 sobre subtotal 0).
 - Direcciones: `GET /api/v1/direcciones`. **«Predeterminada» = la primera** de la
   lista (el contrato no tiene ese campo). Alta en línea con
   `POST /api/v1/direcciones` (`province`, `city`, `zip_code`, `line_1`,
   `line_2`, `latitude`, `longitude`); estado vacío «sin direcciones».
-- Costo de envío: `GET /api/v1/envios/costo?provincia=&ciudad=`. Un **409**
+- Costo de envío: `GET /api/v1/envios/costo?provincia=&ciudad=&subtotal=`
+  (el subtotal es el del carrito). La tarifa la aplica la BD (8 % del subtotal,
+  redondeada al colón); el frontend no replica la fórmula. Un **409**
   (`ENVIO_SIN_ZONA`) se muestra en un aviso y **bloquea** la confirmación del
   pedido.
 - Pago **simulado**: la sección se rotula «Pago simulado» y el radio de método
@@ -1732,6 +1776,17 @@ tiempo estimado de entrega (no hay campo).
 ---
 
 ## C6. Mis pedidos
+
+Mi lista de espera usa `GET /preventas/mias?solo_en_espera=true` y quita una
+suscripción propia con `DELETE /preventas/{id}`. SQL omite los juegos lanzados
+y las suscripciones canceladas. El detalle agrega `producto_id` a esa consulta
+para resolver el estado del botón. Repetir `POST /preventas` para una suscripción
+vigente devuelve la misma fila; quitarla permite volver a inscribirse.
+
+Al cancelar, la API devuelve el estado `cancelled` y la pantalla actualiza
+el detalle y el listado. Si el filtro excluye el pedido, se selecciona Cancelados.
+La solicitud de cancelación tiene un límite de 12 segundos. Un 409 muestra el
+motivo junto al campo de cancelación.
 
 **Archivos:** `frontend/client/html/mis-pedidos.html` · `frontend/client/js/mis-pedidos.js`
 **Rol:** cliente
@@ -1826,6 +1881,17 @@ seguimiento del envío (no hay courier ni número de guía).
 
 ## C7. Mi perfil
 
+Mis avatares reúne la URL, la vista previa y el historial de
+`GET /usuarios/perfil/avatares`. Guardar con `PUT /usuarios/perfil` actualiza
+el avatar activo y la cabecera de sesión.
+
+La cabecera usa `avatar_url` de la ficha autenticada. El campo de avatar
+muestra una vista previa independiente antes de guardar.
+
+Mis reseñas usa `GET /resenas/mias` con `offset` y `limit`, orden por actividad
+reciente y solo filas activas propias. Incluye imagen y ficha del producto.
+Los enlaces abren `detalle-producto.html?id=…#resena-…`.
+
 **Archivos:** `frontend/client/html/mi-perfil.html` · `frontend/client/js/mi-perfil.js`
 **Rol:** cliente
 
@@ -1883,6 +1949,9 @@ seguimiento del envío (no hay courier ni número de guía).
   (la BD lo guarda con prefijo). Si cambia el correo se avisa que ese pasa a
   ser el de inicio de sesión; la sesión y la cabecera se actualizan con
   `Ludikard.auth.actualizarUsuario()` + `Ludikard.headerCliente.pintarUsuario()`.
+- Avatar: `avatar_url` admite HTTP/HTTPS y rutas terminadas en JPG, JPEG, PNG,
+  WebP o GIF. La extensión se valida sin la consulta de la URL. Una URL inválida
+  produce 422 en `body.avatar_url`; la respuesta del guardado trae el avatar activo.
 - Contraseña: `POST /api/v1/usuarios/perfil/password` con
   `Ludikard.auth.cambiarPassword(actual, nuevo)` (204). La UI pide **actual,
   nueva y confirmación**. Un **401** (clave actual incorrecta) se marca en el
@@ -1892,7 +1961,7 @@ seguimiento del envío (no hay courier ni número de guía).
   `PUT /api/v1/direcciones/{id}` (edición) y `DELETE /api/v1/direcciones/{id}`
   (baja, 204). Un **409** (la dirección está referenciada por un envío) se
   muestra con `error.mensaje`.
-- `latitude` y `longitude` son **NOT NULL** en la BD (`V1__structureBDLudikard.sql`),
+- `latitude` y `longitude` son **NOT NULL** en la BD (`database/sql/01_esquema.sql`),
   así que el formulario los captura con el valor por defecto de San José
   (`9.9281`, `-84.0907`), editable.
 
@@ -1914,13 +1983,13 @@ seguimiento del envío (no hay courier ni número de guía).
 | A2 | Productos | buena | conectada (3a) | `GET/POST /api/v1/productos…`, `PUT /api/v1/productos/{id}`, `PUT /api/v1/productos/{id}/estado`, `POST/DELETE /api/v1/productos/{id}/categorias/{categoria_id}`, `POST /api/v1/productos/{id}/imagenes`, `GET /api/v1/inventario/stock` | SKU, ficha lúdica, precio neto/IVA, flag de alerta y exportación |
 | A3 | Marcas | media | conectada (3a) | `GET/POST /api/v1/marcas`, `PUT /api/v1/marcas/{id}`, `PUT /api/v1/marcas/{id}/estado` | País/sede, contacto B2B, títulos por marca, exportación y auditoría |
 | A4 | Categorías | baja | conectada (3a) | `GET/POST /api/v1/categorias`, `PUT /api/v1/categorias/{id}`, `PUT /api/v1/categorias/{id}/estado` | Código, slug, tipo, jerarquía, descripción, flags de storefront y `DELETE` |
-| A5 | Pedidos | alta | conectada (3b) | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf`, `PUT /api/v1/envios/{id}/estado`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `GET /api/v1/auditoria` | Alta manual/B2B, courier y número de guía, KPIs de despacho |
+| A5 | Pedidos | alta | conectada (3b) | `GET /api/v1/pedidos/admin/listar`, `GET /api/v1/pedidos/{id}`, `PUT /api/v1/pedidos/{id}/estado`, `GET /api/v1/pedidos/{id}/pdf`, `PUT /api/v1/envios/{id}/estado`, `GET /api/v1/envios/zonas`, `GET /api/v1/envios/costo`, `GET /api/v1/envios/regla`, `GET /api/v1/devoluciones/admin/listar`, `PUT /api/v1/devoluciones/admin/{id}/resolver`, `GET /api/v1/auditoria` | Alta manual/B2B, courier y número de guía, KPIs de despacho |
 | A6 | Promociones y cupones | media | conectada (3b) | `GET/POST /api/v1/promociones`, `PUT /api/v1/promociones/{id}`, `PUT /api/v1/promociones/{id}/desactivar`, `GET/POST /api/v1/promociones/cupones…` | Editar/desactivar cupón, redenciones, cupos, tipos de descuento y auditoría |
 | A7 | Inventario | media-alta | conectada (3a) | `GET /api/v1/inventario/stock`, `/stock/{producto_id}`, `/bodegas`, `/bajo-minimo`, `GET/POST /api/v1/inventario/movimientos` | SKU, reservado, ubicación, valuación FIFO, capacidad y exportación |
 | A8 | Reseñas | media (API) / **nula (UI)** | conectada (3b) | `GET /api/v1/resenas/admin/listar`, `PUT /api/v1/resenas/admin/{id}/aprobar`, `PUT /api/v1/resenas/admin/{id}/descartar`, `GET /api/v1/resenas/producto/{id}` | Compra verificada, motivo de rechazo, spoiler, estado «pendiente», estadísticas y bloqueo de IP |
 | A9 | Clientes | media | conectada (3b) | `GET /api/v1/clientes`, `GET/PUT /api/v1/clientes/{id}`, `PUT /api/v1/clientes/{id}/estado`, `GET/POST /api/v1/usuarios…`, `GET /api/v1/reportes/r1/top-clientes` | Cédula, loyalty/puntos, reputación, direcciones de otro cliente, exportación y auditoría |
 | A10 | Auditoría | baja (API) / **alta (UI)** | conectada (3c) | `GET /api/v1/auditoria` | KPIs, ACID, hash, diff avanzado, streaming y exportación forense (sin endpoint: se ocultaron) |
-| A11 | Reportes | media | conectada (3c) | `GET /api/v1/reportes/r1/top-clientes` … `GET /api/v1/reportes/r10/resumen-pedidos`, `GET /api/v1/devoluciones/admin/listar`, `GET /api/v1/reportes/{codigo}/csv`, `GET /api/v1/reportes/{codigo}/excel` | 3 de 10 informes sin endpoint (4, 7 y 8) más sin metadatos, sin PDF/XML/JSON/OData; la pantalla expone los informes 1, 2, 3, 6 y 10 |
+| A11 | Reportes | media | conectada (3c) | `GET /api/v1/reportes/r1/top-clientes` … `GET /api/v1/reportes/r10/resumen-pedidos`, `GET /api/v1/devoluciones/admin/listar`, `GET /api/v1/reportes/{codigo}/csv`, `GET /api/v1/reportes/{codigo}/excel` | R1–R10 de la especificación, más Devoluciones. Sin metadatos de ejecución ni exportación PDF/XML/JSON/OData |
 | C1 | Login / Registro | alta | conectada | `POST /api/v1/usuarios/login`, `POST /api/v1/usuarios/registro` | Recuperación de contraseña, «olvidé mi contraseña» y banner de commit (bug de ids) |
 | C2 | Catálogo | media-alta | conectada | `GET /api/v1/productos`, `/destacados`, `/ofertas`, `GET /api/v1/categorias`, `/marcas`, `GET /api/v1/carrito`, `POST /api/v1/carrito/items`, `POST /api/v1/preventas` | Filtros de jugadores/tiempo/stock, conteos por faceta, logout y `data-sku`→`product_id` |
 | C3 | Detalle de producto | media-alta | conectada | `GET /api/v1/productos/{id}`, `GET /api/v1/resenas/producto/{id}`, `POST /api/v1/resenas`, `POST/PUT /api/v1/carrito/items` | Combos, specs lúdicas, histograma de estrellas, compra verificada y garantía |
@@ -1952,7 +2021,7 @@ seguimiento del envío (no hay courier ni número de guía).
 5. ~~**Identificadores**~~ ✅ **resuelto**: el frontend usa `product_id`/`id` numéricos y
    `Ludikard.format.codigo` para mostrar los códigos; ya no quedan `data-sku` ni
    `#LDK-2024-XXXX` quemados en el área de admin.
-6. **Envíos**: zonas, tarifa y estado ya tienen endpoint; faltan **courier y número de guía**
+6. **Envíos**: zonas (cobertura), regla de envío y estado ya tienen endpoint; faltan **courier y número de guía**
    (ni el modelo ni la BD los tienen).
 7. **Pagos**: no hay pasarela. El checkout rotula la sección «Pago simulado» y
    genera una referencia `SIM-<fecha>-<aleatorio>`.

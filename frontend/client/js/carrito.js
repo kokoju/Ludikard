@@ -44,6 +44,8 @@
   var btnAplicarCupon = document.getElementById('btn-aplicar-cupon');
   var btnQuitarCupon = document.getElementById('btn-quitar-cupon');
   var cuponEstado = document.getElementById('cupon-estado');
+  var cuponError = document.getElementById('cupon-error');
+  var quitandoCupon = false;
 
   var resumenConteo = document.getElementById('resumen-conteo');
   var resumenSubtotal = document.getElementById('resumen-subtotal');
@@ -176,9 +178,9 @@
     texto(resumenSubtotal, format.dinero(carrito.subtotal));
     texto(resumenDescuento, '-' + format.dinero(carrito.discount_amount));
     texto(resumenEnvio, format.dinero(carrito.shipping_cost));
-    // Con el carrito vacío la API devuelve `total` = costo de envío: no hay
-    // nada que pagar, así que se muestra ₡0 (los montos no se recalculan).
-    texto(resumenTotal, format.dinero(items.length ? carrito.total : 0));
+    // El envío y el total los calcula el backend con la regla de envío; con
+    // el carrito vacío ambos son ₡0.
+    texto(resumenTotal, format.dinero(carrito.total));
     texto(resumenCupon, carrito.coupon_code ? 'Cupón ' + carrito.coupon_code : 'Sin cupón');
 
     if (btnCheckout) {
@@ -201,11 +203,11 @@
       inputCupon.value = codigo || '';
     }
     if (btnQuitarCupon) {
-      btnQuitarCupon.disabled = !codigo;
+      btnQuitarCupon.disabled = quitandoCupon || !codigo;
     }
     if (cuponEstado) {
       texto(cuponEstado, codigo
-        ? 'Cupón ' + codigo + ' aplicado. El descuento lo calcula el servidor.'
+        ? 'Cupón aplicado: ' + codigo
         : 'Aplica un código de cupón vigente para ver el descuento en el resumen.');
     }
   }
@@ -321,10 +323,23 @@
       });
   }
 
+  function mostrarErrorCupon(mensaje) {
+    texto(cuponError, mensaje);
+    cuponError.classList.toggle('hidden', !mensaje);
+    if (mensaje) {
+      inputCupon.setAttribute('aria-invalid', 'true');
+    } else {
+      L.ui.limpiarErroresValidacion({'body': '#cupon-codigo'});
+    }
+  }
+
+  inputCupon.addEventListener('input', function () { mostrarErrorCupon(''); });
+
   function aplicarCupon() {
+    mostrarErrorCupon('');
     var codigo = inputCupon ? inputCupon.value.trim().toUpperCase() : '';
     if (!codigo) {
-      ui.fallo('Escribe el código del cupón.');
+      mostrarErrorCupon('Escribe el código del cupón.');
       if (inputCupon) {
         inputCupon.focus();
       }
@@ -342,6 +357,8 @@
       .catch(function (error) {
         if (error && error.status === 422) {
           ui.pintarErroresValidacion(error, {'body': '#cupon-codigo'});
+        } else {
+          mostrarErrorCupon(mensajeError(error, 'El cupón no es válido.'));
         }
         ui.fallo(mensajeError(error, 'El cupón no es válido.'));
       })
@@ -353,6 +370,8 @@
   }
 
   function quitarCupon() {
+    mostrarErrorCupon('');
+    quitandoCupon = true;
     if (btnQuitarCupon) {
       btnQuitarCupon.disabled = true;
     }
@@ -363,6 +382,9 @@
       })
       .catch(function (error) {
         ui.fallo(mensajeError(error, 'No se pudo remover el cupón.'));
+      }).finally(function () {
+        quitandoCupon = false;
+        btnQuitarCupon.disabled = !(estado.carrito && estado.carrito.coupon_code);
       });
   }
 

@@ -8,17 +8,17 @@ from typing import Any
 import pyodbc
 
 from app.database.session import call_procedure
-from app.database.transformadores import materializar_producto
+from app.database.transformadores import lista_json, materializar_producto
 
 # ---------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_productos_crear: @gtin, @name, @price, @discount, @brand, @description,
 #     @category_ids, @is_expansion, @base_game_id, @is_preorder, @release_date,
 #     @image_urls | OUTPUT @producto_id
 #   - sp_productos_listar: @busqueda, @marca_id, @categoria_id, @precio_min,
 #     @precio_max, @is_active, @orden, @offset, @limit
-#   - sp_productos_catalogo: @busqueda, @marca_id, @categoria_id, @precio_min,
+#   - sp_productos_catalogo: @q, @marca_id, @categoria_id, @precio_min,
 #     @precio_max, @orden, @offset, @limit
 #   - sp_productos_destacados: @cantidad
 #   - sp_productos_ofertas_vigentes: @cantidad
@@ -115,7 +115,7 @@ class ProductoRepository:
         self,
         connection: pyodbc.Connection,
         *,
-        busqueda: str | None = None,
+        q: str | None = None,
         marca_id: int | None = None,
         categoria_id: int | None = None,
         precio_min: int | None = None,
@@ -123,13 +123,15 @@ class ProductoRepository:
         orden: str = "nombre_asc",
         offset: int = 0,
         limit: int = 50,
-    ) -> list[dict[str, Any]]:
+        tipo: str | None = None,
+        pagina: int | None = None,
+    ) -> list[dict[str, Any]] | dict[str, Any]:
         """Búsqueda del catálogo público. Llama a `sp_productos_catalogo`."""
         resultado = call_procedure(
             connection,
             "sp_productos_catalogo",
             {
-                "busqueda": busqueda,
+                "q": q,
                 "marca_id": marca_id,
                 "categoria_id": categoria_id,
                 "precio_min": precio_min,
@@ -137,9 +139,14 @@ class ProductoRepository:
                 "orden": orden,
                 "offset": offset,
                 "limit": limit,
+                "tipo": tipo,
+                "pagina": pagina,
             },
         )
-        return [materializar_producto(fila) for fila in resultado.filas]
+        productos = [materializar_producto(fila) for fila in resultado.filas]
+        if pagina is not None:
+            return {"items": productos, **resultado.resultados[1][0]}
+        return productos
 
     def destacados(
         self, connection: pyodbc.Connection, *, cantidad: int = 8
@@ -168,7 +175,9 @@ class ProductoRepository:
         )
         if not resultado.filas:
             return None
-        return materializar_producto(resultado.filas[0])
+        producto = materializar_producto(resultado.filas[0])
+        producto["expansion_ids"] = lista_json(producto.get("expansion_ids"))
+        return producto
 
     def actualizar(
         self,

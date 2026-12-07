@@ -12,7 +12,7 @@ la operación (por ejemplo, confirmar un pedido sin existencias). Lo que no
 debe pasar nunca es un 500.
 
 Los identificadores que se usan (producto 1, marca 1, categoría 1, pedido 17,
-dirección 1, preventa 1, envío 1…) salen de la semilla `V2__data.sql`, así que
+dirección 1, preventa 1, envío 1…) salen de la semilla `02_datos.sql`, así que
 el barrido es reproducible.
 """
 
@@ -402,7 +402,11 @@ QUERY: dict[str, dict[str, Any]] = {
     "/api/v1/reportes/r9/comparacion-temporal": {"anio": 2026},
     "/api/v1/reportes/{codigo}/csv": {"codigo": "r1"},
     "/api/v1/reportes/{codigo}/excel": {"codigo": "r1"},
-    "/api/v1/envios/costo": {"provincia": "San José"},
+    "/api/v1/envios/costo": {
+        "provincia": "San José",
+        "ciudad": "Escazú",
+        "subtotal": 39000,
+    },
 }
 
 # Cuerpos que no son objetos sino escalares planos.

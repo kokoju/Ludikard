@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_resenas_crear: @producto_id, @usuario_id, @puntaje, @comentario | OUTPUT @resena_id
 #   - sp_resenas_listar_por_producto: @producto_id
@@ -26,6 +26,13 @@ from app.database.session import call_procedure
 
 class ResenaRepository:
     """Acceso a datos de reseñas mediante procedimientos almacenados."""
+
+    def permiso(self, connection: pyodbc.Connection, producto_id: int, usuario_id: int) -> dict[str, Any]:
+        resultado = call_procedure(connection, "sp_resenas_permiso", {
+            "producto_id": producto_id,
+            "usuario_id": usuario_id,
+        })
+        return resultado.filas[0]
 
     def crear(
         self,
@@ -60,11 +67,12 @@ class ResenaRepository:
         return resultado.filas
 
     def listar_por_usuario(
-        self, connection: pyodbc.Connection, usuario_id: int
+        self, connection: pyodbc.Connection, usuario_id: int, *, offset: int, limit: int
     ) -> list[dict[str, Any]]:
         """Reseñas del usuario. Llama a `sp_resenas_listar_por_usuario`."""
         resultado = call_procedure(
-            connection, "sp_resenas_listar_por_usuario", {"usuario_id": usuario_id}
+            connection, "sp_resenas_listar_por_usuario",
+            {"usuario_id": usuario_id, "offset": offset, "limit": limit}
         )
         return resultado.filas
 

@@ -1,0 +1,82 @@
+/* Estructura común del área administrativa. */
+.admin-shell > aside { overflow-y: auto; }
+.admin-shell .admin-frame { min-width: 0; }
+.admin-shell main { min-width: 0; padding-block-start: 5rem; }
+.admin-shell main > div { max-width: none; min-width: 0; }
+.admin-shell .admin-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+}
+.admin-shell .admin-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; }
+.admin-shell .admin-table-scroll table { width: 100%; }
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .5rem;
+  height: 2.5rem;
+  padding-inline: .5rem;
+  font-size: .875rem;
+  text-align: left;
+}
+.admin-nav-link > .material-symbols-outlined { font-size: 1.15rem; flex: none; }
+.admin-api-indicador {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  white-space: nowrap;
+  font-size: .75rem;
+}
+.admin-api-punto {
+  width: .5rem;
+  height: .5rem;
+  flex: none;
+  border-radius: 50%;
+  background-color: #b45309;
+}
+.admin-api-indicador[data-estado="en-linea"] .admin-api-punto { background-color: #15803d; }
+.admin-api-indicador[data-estado="sin-conexion"] .admin-api-punto { background-color: #b91c1c; }
+.admin-action { border-radius: .5rem; }
+.admin-action > .material-symbols-outlined { font-size: 1.125rem; flex: none; }
+.admin-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.admin-menu-toggle { display: none; }
+
+@media (max-width: 767px) {
+  .admin-shell > aside { display: none; }
+  .admin-shell > aside.admin-menu-open { display: flex; top: 4rem; bottom: 0; height: auto; }
+  .admin-shell .admin-frame { padding-inline-start: 0; }
+  .admin-shell .admin-frame > header { left: 0; gap: .5rem; padding-inline: .75rem; }
+  .admin-shell .admin-frame > header > div { gap: .5rem; }
+  .admin-shell .admin-role-label { display: none; }
+  .admin-shell main { padding-inline: .75rem; }
+  .admin-shell #admin-correo, .admin-shell #admin-nombre { display: none; }
+  .admin-shell #cerrar-sesion-admin span + span { display: none; }
+  .admin-menu-toggle { display: inline-flex; align-items: center; }
+}
+
+.admin-inventory-badge:not(.hidden) {
+  margin-inline-start: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: .375rem;
+  border-radius: 9999px;
+  font-size: .6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Un solo scroll vertical de página y desbordamiento local en las tablas. */
+html:has(.admin-shell) { scroll-padding-block-start: 5rem; }
+.admin-shell .admin-frame > header { box-sizing: border-box; }
+.admin-shell main :is(section, article, .grid, .flex) { min-width: 0; }
+.admin-shell main :is(article, td) { overflow-wrap: anywhere; }
+.admin-shell .fixed.hidden { pointer-events: none; }
+.admin-shell .fixed.inset-0.overflow-y-auto { align-items: safe center; }

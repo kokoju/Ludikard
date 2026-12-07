@@ -4,8 +4,8 @@
    C3 · Detalle de producto contra la API real.
 
    - `GET /productos/{id}` (el id va en `?id=` de la URL).
-   - `GET /resenas/producto/{id}` para las reseñas y el histograma.
-   - `GET /productos?categoria_id=…` para los juegos relacionados.
+   - El detalle trae reseñas verificables y los IDs de las expansiones.
+   - `GET /resenas/producto/{id}/permiso` comprueba si el cliente puede reseñar.
    - `POST /carrito/items` y `POST /resenas` **solo con sesión de cliente**;
      sin sesión se invita a iniciar sesión.
 
@@ -33,8 +33,12 @@
   /* ------------------------------------------------------------------ */
 
   var detalleEstado = document.getElementById('detalle-estado');
+  var detalleContenido = document.getElementById('detalle-contenido');
+  var btnComprarAhora = document.getElementById('btn-comprar-ahora');
+  var reviewEstado = document.getElementById('review-estado');
 
   var mainGalleryImg = document.getElementById('mainGalleryImg');
+  var galeriaError = document.getElementById('galeria-error');
   var galeriaThumbs = document.getElementById('galeria-thumbs');
   var plantillaMiniatura = document.getElementById('plantilla-miniatura');
   var badgeExpansion = document.getElementById('badge-expansion');
@@ -95,7 +99,6 @@
   var btnNotificarme = document.getElementById('btn-notificarme');
   var btnNotificarmeLabel = document.getElementById('btn-notificarme-label');
 
-  var buscador = document.getElementById('busqueda-header');
 
   /* ------------------------------------------------------------------ */
   /* Utilidades                                                           */
@@ -141,12 +144,12 @@
   }
 
   function fraccionDescuento(producto) {
-    var d = numero(producto.discount);
+    var d = numero(producto.descuento_vigente);
     return d && d > 0 ? d : 0;
   }
 
   function precioFinal(producto) {
-    return Math.round(precioRegular(producto) * (1 - fraccionDescuento(producto)));
+    return producto.precio_vigente;
   }
 
   function porcentajeDescuento(producto) {
@@ -155,11 +158,7 @@
   }
 
   function stock(producto) {
-    var s = numero(producto.stock_total);
-    if (s === null) {
-      s = numero(producto.disponibilidad);
-    }
-    return s === null ? 0 : s;
+    return numero(producto.disponibilidad) || 0;
   }
 
   /** Dibuja las estrellas (rellenas / vacías) de una calificación. */
@@ -192,146 +191,105 @@
   /* Preventa: botón «Notificarme»                                        */
   /* ------------------------------------------------------------------ */
 
-  /**
-   * El producto admite preventa cuando el backend lo marca como
-   * `is_preorder` o cuando su lanzamiento es futuro.
-   */
   function admitePreventa(producto) {
-    if (!producto) {
-      return false;
-    }
-    if (producto.is_preorder) {
-      return true;
-    }
-    if (producto.release_date) {
-      var lanzamiento = new Date(producto.release_date + 'Z');
-      return !isNaN(lanzamiento.getTime()) && lanzamiento.getTime() > Date.now();
-    }
-    return false;
+    return producto && ['anunciado', 'preventas'].includes(producto.estado_lanzamiento);
   }
 
   function pintarEstadoPreventa(suscripcion) {
-    if (!avisoPreventa) {
-      return;
-    }
-    if (suscripcion) {
-      texto(preventaTitulo, 'Ya estás en la lista de este lanzamiento');
-      texto(preventaDetalle, 'Estado: ' + (suscripcion.estado || 'pendiente') +
-        (suscripcion.fecha_registro ? ' · ' + format.fecha(suscripcion.fecha_registro) : '') +
-        '. Te avisamos cuando salga.');
-      texto(btnNotificarmeLabel, 'Ya estás suscrito');
-      if (btnNotificarme) {
-        btnNotificarme.disabled = true;
-      }
-      return;
-    }
-    texto(preventaTitulo, '¿Quieres que te avisemos cuando salga?');
-    texto(preventaDetalle, 'Déjanos tu correo y te notificamos el lanzamiento.');
-    texto(btnNotificarmeLabel, 'Notificarme');
-    if (btnNotificarme) {
-      btnNotificarme.disabled = false;
-    }
+    texto(preventaTitulo, suscripcion ? 'Suscrito' : '¿Quieres que te avisemos cuando salga?');
+    texto(preventaDetalle, suscripcion
+      ? 'Estado: ' + suscripcion.estado
+      : 'Déjanos tu correo y te notificamos el lanzamiento.');
+    texto(btnNotificarmeLabel, suscripcion ? 'Quitar' : 'Suscribirme');
+    btnNotificarme.disabled = false;
   }
 
-  /** `GET /preventas/mias`: ya inscrito → se muestra el estado. */
-  function cargarEstadoPreventa(productoId) {
+  async function cargarEstadoPreventa(productoId) {
     if (!esCliente()) {
-      return Promise.resolve(null);
-    }
-    return L.api.request('GET', '/preventas/mias').then(function (preventas) {
-      var lista = Array.isArray(preventas) ? preventas : [];
-      var suscripcion = lista.filter(function (preventa) {
-        return Number(preventa.product_id) === Number(productoId);
-      })[0] || null;
-      estado.preventa = suscripcion;
-      pintarEstadoPreventa(suscripcion);
-      return suscripcion;
-    }).catch(function () {
-      return null;
-    });
-  }
-
-  function notificarme() {
-    if (!estado.producto) {
+      pintarEstadoPreventa(null);
       return;
     }
+    btnNotificarme.disabled = true;
+    texto(btnNotificarmeLabel, 'Consultando…');
+    try {
+      var filas = await L.api.request('GET', '/preventas/mias', {
+        query: {solo_en_espera: true, producto_id: productoId}
+      });
+      if (estado.producto && estado.producto.id === productoId) {
+        estado.preventa = filas[0] || null;
+        pintarEstadoPreventa(estado.preventa);
+      }
+    } catch (error) {
+      texto(preventaDetalle, mensajeError(error, 'No se pudo consultar la suscripción.'));
+      texto(btnNotificarmeLabel, 'Reintentar');
+      btnNotificarme.disabled = false;
+      estado.preventa = undefined;
+    }
+  }
+
+  async function notificarme() {
+    if (!estado.producto || btnNotificarme.disabled) return;
     if (!esCliente()) {
       ui.fallo('Inicia sesión para recibir el aviso de la preventa.');
       return;
     }
-    var usuario = L.auth.getUsuario() || {};
-    if (btnNotificarme) {
-      btnNotificarme.disabled = true;
+    var productoId = estado.producto.id;
+    if (estado.preventa === undefined) return cargarEstadoPreventa(productoId);
+    var existente = estado.preventa;
+    if (existente && !window.confirm('¿Quitar este juego de tu lista de espera?')) return;
+    btnNotificarme.disabled = true;
+    try {
+      if (existente) {
+        await L.api.request('DELETE', '/preventas/' + encodeURIComponent(existente.id));
+        estado.preventa = null;
+        ui.exito('Juego retirado de la lista de espera.');
+      } else {
+        estado.preventa = await L.api.request('POST', '/preventas', {
+          body: {product_id: productoId, canal_preferido: 'correo', correo: L.auth.getUsuario().email}
+        });
+        ui.exito('Juego agregado a la lista de espera.');
+      }
+    } catch (error) {
+      ui.fallo(mensajeError(error, 'No se pudo actualizar la suscripción.'));
+    } finally {
+      pintarEstadoPreventa(estado.preventa);
     }
-    L.api.request('POST', '/preventas', {
-      body: {
-        product_id: estado.producto.id,
-        canal_preferido: 'correo',
-        correo: usuario.email || null
-      }
-    }).then(function () {
-      ui.exito('Te avisaremos cuando salga el producto.');
-      return cargarEstadoPreventa(estado.producto.id);
-    }).catch(function (error) {
-      if (error && error.status === 409) {
-        ui.toast('Ya estás suscrito a esta preventa.', 'info');
-        return cargarEstadoPreventa(estado.producto.id);
-      }
-      ui.fallo(mensajeError(error, 'No se pudo registrar la preventa.'));
-      if (btnNotificarme) {
-        btnNotificarme.disabled = false;
-      }
-    });
   }
 
   if (btnNotificarme) {
     btnNotificarme.addEventListener('click', notificarme);
   }
 
-  if (buscador) {
-    buscador.addEventListener('keydown', function (evento) {
-      if (evento.key !== 'Enter') {
-        return;
-      }
-      evento.preventDefault();
-      var termino = buscador.value.trim();
-      window.location.href = termino
-        ? 'catalogo.html?busqueda=' + encodeURIComponent(termino)
-        : 'catalogo.html';
-    });
-  }
 
   /* ------------------------------------------------------------------ */
   /* Galería                                                              */
   /* ------------------------------------------------------------------ */
+
+  function seleccionarImagen(url) {
+    galeriaError.classList.toggle('hidden', Boolean(url));
+    galeriaError.classList.toggle('grid', !url);
+    mainGalleryImg.classList.toggle('invisible', !url);
+    if (url) {
+      mainGalleryImg.setAttribute('src', url);
+    } else {
+      mainGalleryImg.removeAttribute('src');
+    }
+  }
 
   function pintarGaleria(urls) {
     estado.imagenes = Array.isArray(urls) ? urls.filter(Boolean) : [];
     if (!mainGalleryImg) {
       return;
     }
-    if (!estado.imagenes.length) {
-      mainGalleryImg.removeAttribute('src');
-      mainGalleryImg.setAttribute('alt', 'Sin imágenes disponibles');
-      mainGalleryImg.classList.add('hidden');
-      if (galeriaThumbs) {
-        galeriaThumbs.innerHTML = '';
-      }
-      return;
-    }
-    mainGalleryImg.classList.remove('hidden');
-    mainGalleryImg.setAttribute('src', estado.imagenes[0]);
-    mainGalleryImg.setAttribute('alt', estado.producto ? estado.producto.name : '');
-    mainGalleryImg.setAttribute('data-alt', estado.producto ? estado.producto.name : '');
-    mainGalleryImg.onerror = function () {
-      ui.imagenRespaldo(this);
-    };
+    mainGalleryImg.setAttribute('alt', estado.producto.name);
+    mainGalleryImg.onerror = function () { seleccionarImagen(null); };
+    seleccionarImagen(estado.imagenes[0]);
 
     if (!galeriaThumbs || !plantillaMiniatura) {
       return;
     }
     galeriaThumbs.innerHTML = '';
-    estado.imagenes.slice(0, 4).forEach(function (url, indice) {
+    estado.imagenes.forEach(function (url, indice) {
       var clon = plantillaMiniatura.content.cloneNode(true);
       var boton = clon.querySelector('.gallery-thumb');
       var imagen = clon.querySelector('img');
@@ -361,7 +319,7 @@
       if (!url) {
         return;
       }
-      mainGalleryImg.setAttribute('src', url);
+      seleccionarImagen(url);
       galeriaThumbs.querySelectorAll('.gallery-thumb').forEach(function (otro) {
         otro.classList.remove('ring-2', 'ring-primary', 'opacity-100');
         otro.classList.add('opacity-70');
@@ -376,36 +334,29 @@
   /* ------------------------------------------------------------------ */
 
   function pintarCantidad() {
-    texto(qtyVal, format.numero(estado.cantidad));
+    qtyVal.value = estado.cantidad;
     var producto = estado.producto;
-    if (producto) {
-      var total = precioFinal(producto) * estado.cantidad;
-      texto(addBtnLabel, 'Agregar al Carrito (' + format.dinero(total) + ')');
-    }
-    if (btnDecrease) {
-      btnDecrease.disabled = estado.cantidad <= 1;
-    }
-    if (btnIncrease) {
-      btnIncrease.disabled = !producto || estado.cantidad >= stock(producto);
-    }
+    var maximo = producto ? Math.min(stock(producto), 999) : 0;
+    var sinVenta = !maximo || admitePreventa(producto);
+    qtyVal.max = Math.max(1, maximo);
+    qtyVal.disabled = sinVenta;
+    btnDecrease.disabled = sinVenta || estado.cantidad <= 1;
+    btnIncrease.disabled = sinVenta || estado.cantidad >= maximo;
+    btnAgregarCarrito.disabled = sinVenta;
+    btnComprarAhora.disabled = sinVenta;
+    texto(addBtnLabel, sinVenta ? 'Venta no disponible' : 'Agregar al carrito');
+    texto(stockLimite, maximo && estado.cantidad >= maximo
+      ? 'Alcanzaste el límite: ' + format.numero(maximo)
+      : maximo ? 'Máximo: ' + format.numero(maximo) : 'Sin stock disponible');
   }
 
   function cambiarCantidad(delta) {
-    var producto = estado.producto;
-    if (!producto) {
-      return;
-    }
-    var nueva = estado.cantidad + delta;
-    var maximo = stock(producto);
-    if (maximo > 0 && nueva > maximo) {
-      nueva = maximo;
-    }
-    if (nueva < 1) {
-      nueva = 1;
-    }
-    estado.cantidad = nueva;
+    var maximo = Math.max(1, Math.min(stock(estado.producto), 999));
+    estado.cantidad = Math.min(maximo, Math.max(1, Math.trunc(qtyVal.valueAsNumber || 1) + delta));
     pintarCantidad();
   }
+
+  qtyVal.addEventListener('change', function () { cambiarCantidad(0); });
 
   if (btnDecrease) {
     btnDecrease.addEventListener('click', function () {
@@ -502,24 +453,12 @@
     estado.cantidad = 1;
     pintarCantidad();
 
-    if (!unidades) {
-      if (btnAgregarCarrito) {
-        btnAgregarCarrito.disabled = true;
-        btnAgregarCarrito.classList.remove('bg-primary', 'hover:bg-primary-container', 'text-on-primary');
-        btnAgregarCarrito.classList.add('bg-surface-container', 'text-outline', 'cursor-not-allowed');
-      }
-      texto(addBtnLabel, 'Agotado');
-    }
-
     // Preventa / lanzamiento futuro: botón «Notificarme».
     if (avisoPreventa) {
       if (admitePreventa(producto)) {
         avisoPreventa.classList.remove('hidden');
         avisoPreventa.classList.add('flex');
-        pintarEstadoPreventa(estado.preventa);
-        if (!estado.preventa) {
-          cargarEstadoPreventa(producto.id);
-        }
+        cargarEstadoPreventa(producto.id);
       } else {
         avisoPreventa.classList.add('hidden');
         avisoPreventa.classList.remove('flex');
@@ -531,17 +470,21 @@
   /* Carrito                                                              */
   /* ------------------------------------------------------------------ */
 
-  function agregarAlCarrito(productoId, cantidad) {
+  function agregarAlCarrito(productoId, cantidad, comprarAhora) {
     if (!esCliente()) {
       ui.fallo('Inicia sesión para agregar productos al carrito.');
       return;
     }
     L.api.request('POST', '/carrito/items', {
       body: {product_id: Number(productoId), quantity: Number(cantidad) || 1}
-    }).then(function () {
+    }).then(function (carrito) {
+      if (comprarAhora) {
+        window.location.href = 'checkout.html';
+        return;
+      }
       ui.exito('Producto agregado al carrito.');
       if (L.headerCliente) {
-        L.headerCliente.refrescarCarrito();
+        L.headerCliente.pintarCarrito(carrito);
       }
     }).catch(function (error) {
       ui.fallo(mensajeError(error, 'No se pudo agregar al carrito.'));
@@ -553,6 +496,7 @@
       if (!estado.producto) {
         return;
       }
+      cambiarCantidad(0);
       agregarAlCarrito(estado.producto.id, estado.cantidad);
     });
   }
@@ -560,6 +504,13 @@
   /* ------------------------------------------------------------------ */
   /* Juegos relacionados                                                  */
   /* ------------------------------------------------------------------ */
+
+  btnComprarAhora.addEventListener('click', function () {
+    if (estado.producto) {
+      cambiarCantidad(0);
+      agregarAlCarrito(estado.producto.id, estado.cantidad, true);
+    }
+  });
 
   function pintarRelacionado(producto, etiqueta, subtitulo) {
     if (!plantillaCrossSell) {
@@ -591,6 +542,7 @@
 
     var boton = clon.querySelector('[data-agregar-relacionado]');
     boton.setAttribute('data-agregar-relacionado', producto.id);
+    boton.disabled = !stock(producto) || admitePreventa(producto);
 
     return clon;
   }
@@ -614,27 +566,12 @@
         }));
     }
 
-    var categoriaId = producto && Array.isArray(producto.category_ids) && producto.category_ids.length
-      ? producto.category_ids[0]
-      : null;
-    if (categoriaId) {
-      consultas.push(L.api.request('GET', '/productos', {
-        query: {categoria_id: categoriaId, limit: 9, offset: 0}
-      }).then(function (lista) {
-        var otros = (Array.isArray(lista) ? lista : []).filter(function (otro) {
-          return !producto || otro.id !== producto.id;
-        }).slice(0, 3);
-        return otros.map(function (otro) {
-          return {
-            producto: otro,
-            etiqueta: otro.is_expansion ? 'EXPANSIÓN' : 'RELACIONADO',
-            subtitulo: (otro.category_names || []).join(' · ')
-          };
-        });
-      }).catch(function () {
-        return [];
-      }));
-    }
+    (producto.expansion_ids || []).forEach(function (id) {
+      consultas.push(L.api.request('GET', '/productos/' + encodeURIComponent(id))
+        .then(function (expansion) {
+          return {producto: expansion, etiqueta: 'EXPANSIÓN', subtitulo: 'Requiere el juego base'};
+        }));
+    });
 
     if (!consultas.length) {
       crossSellEstado.innerHTML = '';
@@ -722,8 +659,39 @@
     return {conteo: conteo, total: total};
   }
 
+  function actualizarResena(id, actualizada, borrar) {
+    var producto = estado.producto;
+    producto.resenas = producto.resenas.flatMap(function (actual) {
+      if (actual.id !== id) {
+        return [actual];
+      }
+      return borrar ? [] : [Object.assign({}, actual, actualizada, {
+        compra_verificada: actual.compra_verificada
+      })];
+    });
+    pintarResenas(producto.resenas);
+    cargarPermisoResena(producto.id);
+  }
+
+  function mostrarResenaEnlazada() {
+    var ancla = window.location.hash.slice(1);
+    if (!/^resena-[1-9]\d*$/.test(ancla)) {
+      return;
+    }
+    var tarjeta = document.getElementById(ancla);
+    if (!tarjeta) {
+      return;
+    }
+    tarjeta.classList.add('ring-2', 'ring-primary');
+    tarjeta.focus({preventScroll: true});
+    tarjeta.scrollIntoView({block: 'start'});
+    window.setTimeout(function () { tarjeta.classList.remove('ring-2', 'ring-primary'); }, 3500);
+  }
+
   function pintarResenas(resenas) {
-    var lista = Array.isArray(resenas) ? resenas : [];
+    var lista = Array.isArray(resenas) ? resenas.filter(function (resena) {
+      return resena.compra_verificada;
+    }) : [];
 
     var histograma = pintarHistograma(lista);
     var promedio = lista.length
@@ -733,6 +701,9 @@
       : null;
 
     texto(resenasPromedio, promedio === null ? '—' : promedio.toFixed(1));
+    texto(productoCalificacion, promedio === null ? '—' : promedio.toFixed(1));
+    pintarEstrellas(productoEstrellas, promedio, 'text-[18px]');
+    texto(productoResenasCount, lista.length ? format.numero(lista.length) + ' valoraciones verificadas' : 'Sin valoraciones verificadas');
     pintarEstrellas(resenasEstrellas, promedio, 'text-[16px]');
 
     if (!lista.length) {
@@ -742,7 +713,7 @@
       var positivas = histograma.conteo[4] + histograma.conteo[5];
       var porcentajeRecomendacion = Math.round((positivas / histograma.total) * 100);
       texto(resenasTitulo, lista.length + (lista.length === 1 ? ' reseña publicada' : ' reseñas publicadas'));
-      texto(resenasRecomienda, porcentajeRecomendacion + '% de los jugadores que reseñaron recomiendan este producto.');
+      texto(resenasRecomienda, porcentajeRecomendacion + '% de las reseñas verificadas tienen 4 o 5 estrellas.');
     }
 
     if (!resenasGrid || !plantillaResena) {
@@ -751,7 +722,12 @@
 
     resenasEstado.innerHTML = '';
     resenasGrid.innerHTML = '';
-    if (!lista.length) {
+    var usuario = L.auth.getUsuario();
+    var propiasSinVerificar = usuario && Array.isArray(resenas) ? resenas.filter(function (resena) {
+      return !resena.compra_verificada && Number(resena.user_id) === Number(usuario.id);
+    }) : [];
+    var tarjetas = lista.concat(propiasSinVerificar);
+    if (!tarjetas.length) {
       ui.vacio(resenasEstado, {
         mensaje: 'Este producto todavía no tiene reseñas',
         detalle: 'Sé la primera persona en opinar.'
@@ -759,38 +735,24 @@
       return;
     }
 
-    lista.forEach(function (resena) {
+    tarjetas.forEach(function (resena) {
       var clon = plantillaResena.content.cloneNode(true);
+      var tarjeta = clon.firstElementChild;
+      tarjeta.id = 'resena-' + resena.id;
+      tarjeta.tabIndex = -1;
+      tarjeta.classList.add('scroll-mt-48', 'md:scroll-mt-36');
       texto(clon.querySelector('[data-iniciales-resena]'), iniciales(resena.user_name));
       texto(clon.querySelector('[data-autor-resena]'), resena.user_name || 'Usuario');
-      texto(clon.querySelector('[data-fecha-resena]'), format.fecha(resena.created_at));
+      texto(clon.querySelector('[data-fecha-resena]'), L.resenasCliente.fecha(resena));
+      L.resenasCliente.acciones(clon, resena, function (actualizada, borrar) {
+        actualizarResena(resena.id, actualizada, borrar);
+      });
       var estrellas = clon.querySelector('[data-estrellas-resena]');
       pintarEstrellas(estrellas, Number(resena.score), 'text-[18px]');
       texto(clon.querySelector('[data-contenido-resena]'), resena.content || 'Sin comentario.');
-      texto(clon.querySelector('[data-metrica-resena]'), Number(resena.score) + ' de 5 estrellas');
+      texto(clon.querySelector('[data-metrica-resena]'), Number(resena.score) + ' de 5 estrellas' + (resena.compra_verificada ? ' · Compra verificada' : ''));
       resenasGrid.appendChild(clon);
     });
-  }
-
-  function cargarResenas(productoId) {
-    if (!resenasEstado) {
-      return;
-    }
-    ui.cargando(resenasEstado, {mensaje: 'Cargando reseñas…'});
-    L.api.request('GET', '/resenas/producto/' + encodeURIComponent(productoId))
-      .then(function (resenas) {
-        pintarResenas(resenas);
-      })
-      .catch(function (error) {
-        resenasEstado.innerHTML = '';
-        ui.error(resenasEstado, {
-          mensaje: 'No se pudieron cargar las reseñas',
-          detalle: mensajeError(error, 'Intenta de nuevo en unos segundos.'),
-          reintentar: function () {
-            cargarResenas(productoId);
-          }
-        });
-      });
   }
 
   /* ------------------------------------------------------------------ */
@@ -846,6 +808,28 @@
     });
   }
 
+  function cargarPermisoResena(productoId) {
+    ocultar(reviewForm);
+    reviewForm.classList.remove('flex');
+    if (!esCliente()) {
+      texto(reviewEstado, 'Inicia sesión para reseñar tus compras.');
+      return;
+    }
+    texto(reviewEstado, 'Comprobando si puedes publicar una reseña…');
+    L.api.request('GET', '/resenas/producto/' + encodeURIComponent(productoId) + '/permiso')
+      .then(function (permiso) {
+        if (permiso.puede_resenar) {
+          mostrar(reviewForm);
+          reviewForm.classList.add('flex');
+          texto(reviewEstado, 'Compraste este producto.');
+        } else {
+          texto(reviewEstado, permiso.ya_reseno ? 'Ya reseñaste este producto.' : 'Puedes reseñar los productos que compraste.');
+        }
+      }).catch(function (error) {
+        texto(reviewEstado, mensajeError(error, 'No se pudo comprobar la compra.'));
+      });
+  }
+
   function publicarResena() {
     if (!estado.producto) {
       return;
@@ -881,7 +865,6 @@
       if (submitReviewBtn) {
         submitReviewBtn.disabled = false;
       }
-      cargarResenas(estado.producto.id);
       cargarProducto(true);
     }).catch(function (error) {
       if (submitReviewBtn) {
@@ -931,9 +914,16 @@
         if (detalleEstado) {
           detalleEstado.innerHTML = '';
         }
+        if (!producto.is_active) {
+          throw new Error('El producto no está disponible.');
+        }
         pintarProducto(producto);
+        mostrar(detalleContenido);
+        detalleContenido.classList.add('flex');
         cargarRelacionados();
-        cargarResenas(producto.id);
+        pintarResenas(producto.resenas);
+        mostrarResenaEnlazada();
+        cargarPermisoResena(producto.id);
       })
       .catch(function (error) {
         if (detalleEstado) {
@@ -957,6 +947,11 @@
   /* Arranque                                                             */
   /* ------------------------------------------------------------------ */
 
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted && admitePreventa(estado.producto)) {
+      cargarEstadoPreventa(estado.producto.id);
+    }
+  });
   marcarCalificacion();
   cargarProducto();
 })();

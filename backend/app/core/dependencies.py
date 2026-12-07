@@ -16,6 +16,7 @@ import pyodbc
 
 from app.core.exceptions import (
     CredencialesInvalidasError,
+    CuentaSuspendidaError,
     PermisosInsuficientesError,
 )
 from app.core.security import decode_access_token
@@ -64,7 +65,7 @@ def get_current_user(
     if usuario is None:
         raise CredencialesInvalidasError("El usuario del token no existe.")
     if not usuario.get("is_active", False):
-        raise PermisosInsuficientesError("El usuario está inactivo.")
+        raise CuentaSuspendidaError()
     return usuario
 
 

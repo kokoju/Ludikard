@@ -7,7 +7,8 @@
    - `GET /direcciones` lista las direcciones; la **primera** es la
      predeterminada (el contrato no tiene un campo «predeterminada»).
    - `POST /direcciones` da de alta una dirección nueva en línea.
-   - `GET /envios/costo?provincia=&ciudad=` calcula el costo de envío;
+   - `GET /envios/costo?provincia=&ciudad=&subtotal=` devuelve el costo de
+     envío aplicando la regla de la base de datos (8 % del subtotal);
      un 409 (`ENVIO_SIN_ZONA`) bloquea el pedido con un mensaje claro.
    - `POST /pedidos/confirmar` registra el pedido con una referencia
      **simulada** (`SIM-<fecha>-<aleatorio>`).
@@ -41,7 +42,8 @@
     direccionId: null,
     metodoPago: 'bank_transfer',
     referencia: '',
-    envioSinZona: false
+    envioSinZona: false,
+    textoZona: null
   };
 
   /* ------------------------------------------------------------------ */
@@ -203,9 +205,9 @@
     texto(checkoutSubtotal, format.dinero(carrito.subtotal));
     texto(checkoutDescuento, '-' + format.dinero(carrito.discount_amount));
     texto(checkoutEnvio, format.dinero(carrito.shipping_cost));
-    // Con el carrito vacío la API devuelve `total` = costo de envío: no hay
-    // nada que pagar, así que se muestra ₡0 (los montos no se recalculan).
-    texto(checkoutTotal, format.dinero(items.length ? carrito.total : 0));
+    // El envío y el total los calcula el backend con la regla de envío; con
+    // el carrito vacío ambos son ₡0 (no hay nada que pagar).
+    texto(checkoutTotal, format.dinero(carrito.total));
   }
 
   function cargarCarrito() {
@@ -224,6 +226,10 @@
       return Promise.all(peticiones).then(function () {
         pintarItems(items);
         pintarResumen(carrito);
+        // El costo de envío depende del subtotal: se vuelve a consultar
+        // cuando ya se conoce el carrito (el cargo y las direcciones se
+        // cargan en paralelo).
+        refrescarCostoEnvio();
         if (!items.length) {
           ocultar(btnConfirmar);
         } else {
@@ -291,6 +297,7 @@
     direccionActual.appendChild(zona);
 
     texto(stepperDireccion, tituloDireccion(direccion));
+    estado.textoZona = textoZona;
     consultarCostoEnvio(direccion, textoZona);
   }
 
@@ -344,7 +351,23 @@
     });
   }
 
-  /** `GET /envios/costo`: un 409 (`ENVIO_SIN_ZONA`) bloquea el pedido. */
+  /**
+   * Vuelve a consultar el costo de envío con el subtotal que ya conoce el
+   * carrito. La dirección puede haberse pintado antes de que terminara de
+   * cargar el carrito.
+   */
+  function refrescarCostoEnvio() {
+    var direccion = direccionPorId(estado.direccionId);
+    if (direccion && estado.textoZona) {
+      consultarCostoEnvio(direccion, estado.textoZona);
+    }
+  }
+
+  /**
+   * `GET /envios/costo`: el backend aplica la regla de envío (8 % del
+   * subtotal) y valida la cobertura del destino; un 409 (`ENVIO_SIN_ZONA`)
+   * bloquea el pedido.
+   */
   function consultarCostoEnvio(direccion, destino) {
     estado.envioSinZona = false;
     if (envioError) {
@@ -355,8 +378,9 @@
       return;
     }
     destino.textContent = 'Costo de envío a este destino: consultando…';
+    var subtotal = estado.carrito ? Number(estado.carrito.subtotal) || 0 : 0;
     L.api.request('GET', '/envios/costo', {
-      query: {provincia: direccion.province, ciudad: direccion.city}
+      query: {provincia: direccion.province, ciudad: direccion.city, subtotal: subtotal}
     }).then(function (datos) {
       destino.textContent = 'Costo de envío a este destino: ' + format.dinero(datos.costo);
     }).catch(function (error) {
@@ -455,9 +479,13 @@
         if (L.headerCliente) {
           L.headerCliente.refrescarCarrito();
         }
-        return cargarCarrito();
-      })
-      .catch(function (error) {
+        // El pedido ya quedó confirmado. Invalidar el carrito anterior evita
+        // reenviar la compra aunque no se pueda refrescar el resumen.
+        estado.carrito = null;
+        return cargarCarrito().catch(function () {
+          ui.fallo('El pedido se confirmó. No se pudo actualizar el carrito.');
+        });
+      }, function (error) {
         if (error && error.status === 409) {
           mostrarConflicto(error);
         } else if (error && error.status === 422) {
@@ -471,9 +499,9 @@
           ui.fallo(mensajeError(error, 'No se pudo confirmar el pedido.'));
         }
       })
-      .then(function () {
+      .finally(function () {
         if (btnConfirmar) {
-          btnConfirmar.disabled = false;
+          btnConfirmar.disabled = !estado.carrito || !(estado.carrito.items || []).length;
         }
       });
   }

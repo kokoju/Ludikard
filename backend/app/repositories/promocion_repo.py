@@ -11,13 +11,13 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_promociones_crear: @categoria_id, @nombre, @descripcion, @descuento, @fecha_inicio, @fecha_fin | OUTPUT @promocion_id
 #   - sp_promociones_listar: @solo_vigentes, @categoria_id, @offset, @limit
 #   - sp_promociones_obtener_por_id: @promocion_id
 #   - sp_promociones_actualizar: @promocion_id, @categoria_id, @nombre, @descripcion, @descuento, @fecha_inicio, @fecha_fin
-#   - sp_promociones_desactivar: @promocion_id
+#   - sp_promociones_cambiar_estado: @promocion_id, @is_active
 #   - sp_cupones_crear: @codigo, @descuento, @vigente_hasta | OUTPUT @cupon_id
 #   - sp_cupones_listar: @solo_vigentes
 # ---------------------------------------------------------------------------
@@ -111,10 +111,10 @@ class PromocionRepository:
             },
         )
 
-    def desactivar(self, connection: pyodbc.Connection, promocion_id: int) -> None:
-        """Desactiva una promoción. Llama a `sp_promociones_desactivar`."""
+    def cambiar_estado(self, connection: pyodbc.Connection, promocion_id: int, is_active: bool) -> None:
+        """Cambia el estado de una promoción."""
         call_procedure(
-            connection, "sp_promociones_desactivar", {"promocion_id": promocion_id}
+            connection, "sp_promociones_cambiar_estado", {"promocion_id": promocion_id, "is_active": is_active}
         )
 
     def crear_cupon(

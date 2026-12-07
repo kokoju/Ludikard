@@ -37,8 +37,14 @@ class Settings(BaseSettings):
     mssql_host: str = Field(default="localhost", description="Host o servicio de SQL Server.")
     mssql_port: int = Field(default=1433, description="Puerto de SQL Server.")
     mssql_db_name: str = Field(default="LudikardDB", description="Nombre de la base de datos.")
-    mssql_user: str = Field(default="sa", description="Usuario de conexión.")
-    mssql_sa_password: str = Field(default="", description="Contraseña de conexión.")
+    mssql_user: str = Field(
+        default="ludikard_app",
+        description="Usuario de aplicación; no debe ser una cuenta administrativa.",
+    )
+    mssql_app_password: str = Field(
+        default="",
+        description="Contraseña del usuario de aplicación, tomada del entorno.",
+    )
     mssql_driver: str = Field(
         default="ODBC Driver 18 for SQL Server",
         description="Driver ODBC instalado en el host.",
@@ -66,6 +72,16 @@ class Settings(BaseSettings):
             return [parte.strip() for parte in valor.split(",") if parte.strip()]
         return valor
 
+    @field_validator("mssql_app_password")
+    @classmethod
+    def _validar_contrasena_aplicacion(cls, valor: str) -> str:
+        """Exige una contraseña de aplicación explícita y no trivial."""
+        if len(valor) < 12:
+            raise ValueError(
+                "MSSQL_APP_PASSWORD debe configurarse con una contraseña de al menos 12 caracteres."
+            )
+        return valor
+
     @property
     def connection_string(self) -> str:
         """Cadena de conexión ODBC (sin secretos en el código, solo en el entorno)."""
@@ -74,7 +90,7 @@ class Settings(BaseSettings):
             f"SERVER={self.mssql_host},{self.mssql_port};"
             f"DATABASE={self.mssql_db_name};"
             f"UID={self.mssql_user};"
-            f"PWD={self.mssql_sa_password};"
+            f"PWD={self.mssql_app_password};"
             "Encrypt=yes;"
             "TrustServerCertificate=yes;"
         )

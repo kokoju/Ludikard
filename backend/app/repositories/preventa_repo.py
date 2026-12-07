@@ -9,7 +9,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # ---------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_preventas_suscribir: @usuario_id, @producto_id, @canal_preferido,
 #     @correo, @telefono | OUTPUT @suscripcion_id
@@ -50,11 +50,13 @@ class PreventaRepository:
         return int(resultado.outputs["suscripcion_id"])
 
     def listar_por_usuario(
-        self, connection: pyodbc.Connection, usuario_id: int
+        self, connection: pyodbc.Connection, usuario_id: int, *, solo_en_espera: bool = False,
+        producto_id: int | None = None
     ) -> list[dict[str, Any]]:
         """Preventas del usuario. `sp_preventas_listar_por_usuario`."""
         resultado = call_procedure(
-            connection, "sp_preventas_listar_por_usuario", {"usuario_id": usuario_id}
+            connection, "sp_preventas_listar_por_usuario",
+            {"usuario_id": usuario_id, "solo_en_espera": solo_en_espera, "producto_id": producto_id}
         )
         return resultado.filas
 

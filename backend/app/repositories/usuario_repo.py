@@ -9,12 +9,12 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_usuarios_registrar: @username, @first_name, @last_name, @email, @phone_number, @password_hash, @role | OUTPUT @usuario_id
 #   - sp_usuarios_obtener_por_email: @email
 #   - sp_usuarios_obtener_por_id: @usuario_id
-#   - sp_usuarios_actualizar: @usuario_id, @first_name, @last_name, @email, @phone_number, @avatar_url
+#   - sp_usuarios_actualizar: @usuario_id, @first_name, @last_name, @email, @phone_number
 #   - sp_usuarios_cambiar_password: @usuario_id, @password_hash
 #   - sp_usuarios_cambiar_rol: @usuario_id, @role
 #   - sp_usuarios_activar_desactivar: @usuario_id, @is_active, @motivo
@@ -63,6 +63,9 @@ class UsuarioRepository:
         )
         return resultado.filas[0] if resultado.filas else None
 
+    def listar_avatares(self, connection: pyodbc.Connection, usuario_id: int) -> list[dict[str, Any]]:
+        return call_procedure(connection, "sp_usuarios_listar_avatares", {"usuario_id": usuario_id}).filas
+
     def obtener_por_id(self, connection: pyodbc.Connection, usuario_id: int) -> dict[str, Any] | None:
         """Obtiene un usuario por id. Llama a `sp_usuarios_obtener_por_id`."""
         resultado = call_procedure(
@@ -79,7 +82,6 @@ class UsuarioRepository:
         last_name: str | None = None,
         email: str | None = None,
         phone_number: str | None = None,
-        avatar_url: str | None = None,
     ) -> None:
         """Actualiza los datos de un usuario. Llama a `sp_usuarios_actualizar`."""
         call_procedure(
@@ -91,9 +93,20 @@ class UsuarioRepository:
                 "last_name": last_name,
                 "email": email,
                 "phone_number": phone_number,
-                "avatar_url": avatar_url,
             },
         )
+
+    def activar_avatar(
+        self, connection: pyodbc.Connection, usuario_id: int,
+        url: str, nombre: str, extension: str, tamano: int,
+    ) -> None:
+        call_procedure(connection, "sp_usuarios_activar_avatar", {
+            "usuario_id": usuario_id,
+            "avatar_url": url,
+            "avatar_nombre": nombre,
+            "avatar_extension": extension,
+            "avatar_tamano": tamano,
+        })
 
     def cambiar_password(
         self, connection: pyodbc.Connection, usuario_id: int, password_hash: str

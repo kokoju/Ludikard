@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, status
 
@@ -10,6 +10,7 @@ from app.core.dependencies import Administrador, Conexion
 from app.repositories.producto_repo import ProductoRepository
 from app.repositories.resena_repo import ResenaRepository
 from app.schemas.producto_schema import (
+    CatalogoPagina,
     ProductoActualizar,
     ProductoCrear,
     ProductoDetalle,
@@ -35,11 +36,11 @@ def get_service() -> ProductoService:
 ServicioProducto = Annotated[ProductoService, Depends(get_service)]
 
 
-@router.get("", response_model=list[ProductoRespuesta], summary="Busca productos en el catálogo")
+@router.get("", response_model=list[ProductoRespuesta] | CatalogoPagina, summary="Busca productos en el catálogo")
 def buscar_productos(
     servicio: ServicioProducto,
     connection: Conexion,
-    busqueda: str | None = None,
+    q: str | None = None,
     marca_id: int | None = None,
     categoria_id: int | None = None,
     precio_min: int | None = None,
@@ -47,11 +48,14 @@ def buscar_productos(
     orden: OrdenProducto = "nombre_asc",
     offset: int = 0,
     limit: int = 50,
-) -> list[ProductoRespuesta]:
+    tipo: Literal["preventas", "expansiones"] | None = None,
+    pagina: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
+    busqueda: Annotated[str | None, Query(deprecated=True)] = None,
+) -> list[ProductoRespuesta] | CatalogoPagina:
     """Búsqueda pública por nombre, marca, categoría y rango de precio."""
     return servicio.buscar_catalogo(
         connection,
-        busqueda=busqueda,
+        q=q if q is not None else busqueda,
         marca_id=marca_id,
         categoria_id=categoria_id,
         precio_min=precio_min,
@@ -59,6 +63,8 @@ def buscar_productos(
         orden=orden,
         offset=offset,
         limit=limit,
+        tipo=tipo,
+        pagina=pagina,
     )
 
 

@@ -1,5 +1,6 @@
+-- ===== Datos semilla =====
 /* =====================================================================
-   Ludikard · V2 · Datos de prueba (sección 8 de la especificación)
+   Ludikard · 02 · Datos de prueba (sección 8 de la especificación)
    ---------------------------------------------------------------------
    Volumen mínimo exigido por la especificación:
      · 10 marcas
@@ -14,9 +15,7 @@
 
    Diseño del script
    -----------------
-   · Reproducible y re-ejecutable: borra los datos de las tablas
-     administradas y los vuelve a insertar en el mismo orden, de modo que
-     los IDENTIFIER siempre quedan con los mismos valores.
+   · Se aplica sobre el esquema recién creado.
    · Determinista: no usa RAND ni GETDATE para decidir datos; las
      fechas se calculan con offsets fijos sobre una fecha base.
    · CONCILIADO POR CONSTRUCCIÓN: cada cambio de existencia va acompañado
@@ -32,84 +31,76 @@
 SET NOCOUNT ON;
 GO
 
-/* ---------------------------------------------------------------------
-   0. Limpieza (orden inverso de dependencias)
-   --------------------------------------------------------------------- */
+-- Catálogos de estados y errores de negocio.
+-- Catálogo de transiciones: es el maestro que consulta "sp_pedidos_cambiar_estado".
+INSERT INTO "order_status_transitions" ("from_status", "to_status", "description")
+VALUES
+    ('pending',    'confirmed',  'El administrador confirma el pedido.'),
+    ('pending',    'cancelled',  'El cliente o el administrador cancela antes de preparar.'),
+    ('confirmed',  'processing', 'El pedido pasa a preparación en bodega.'),
+    ('confirmed',  'cancelled',  'Cancelación antes de la preparación.'),
+    ('processing', 'shipped',    'El pedido sale de la bodega hacia el cliente.'),
+    ('processing', 'cancelled',  'Cancelación antes del envío.'),
+    ('shipped',    'delivered',  'El pedido fue entregado al cliente.'),
+    ('shipped',    'completed',  'Alias histórico de entregado.'),
+    ('delivered',  'refunded',   'Devolución económica posterior a la entrega.'),
+    ('completed',  'refunded',   'Devolución económica posterior a la entrega.');
 
-DELETE FROM dbo.preventa_suscripcion;
-DELETE FROM dbo.audit_inventory;
-DELETE FROM dbo.audit_log;
-DELETE FROM dbo.order_status_history;
-DELETE FROM dbo.payment;
-DELETE FROM dbo.shipping;
-DELETE FROM dbo.order_details;
-DELETE FROM dbo.[order];
-DELETE FROM dbo.shopping_cart_details;
-DELETE FROM dbo.shopping_cart;
-DELETE FROM dbo.reviews;
-DELETE FROM dbo.stock;
-DELETE FROM dbo.warehouses;
-DELETE FROM dbo.product_images;
-DELETE FROM dbo.product_categories;
-DELETE FROM dbo.files;
-DELETE FROM dbo.filetypes;
-DELETE FROM dbo.products;
-DELETE FROM dbo.brands;
-DELETE FROM dbo.promotions;
-DELETE FROM dbo.categories;
-DELETE FROM dbo.coupons;
-DELETE FROM dbo.address;
-DELETE FROM dbo.avatars;
-DELETE FROM dbo.users;
-DELETE FROM dbo.shipping_zones;
+INSERT INTO "error_catalog" ("codigo", "codigo_negocio", "modulo", "mensaje_base")
+VALUES
+    (50001, 'STOCK_INSUFICIENTE',   'inventario',  'No hay existencias suficientes para completar la operación.'),
+    (50002, 'STOCK_NEGATIVO',       'inventario',  'La operación dejaría la existencia en negativo.'),
+    (50003, 'TRANSICION_INVALIDA',  'pedidos',     'La transición de estado solicitada no está permitida.'),
+    (50004, 'CANCELACION_INVALIDA', 'pedidos',     'El pedido no se puede cancelar en su estado actual.'),
+    (50005, 'CANCELACION_YA_APLICADA', 'pedidos',  'El pedido ya fue cancelado y las existencias ya fueron reintegradas.'),
+    (50006, 'PARAMETRO_INVALIDO',   'general',     'Uno o más parámetros tienen un valor inválido.'),
+    (50007, 'NO_ENCONTRADO',        'general',     'El registro solicitado no existe.'),
+    (50008, 'DUPLICADO',            'general',     'Ya existe un registro con esos valores únicos.'),
+    (50009, 'CARRITO_VACIO',        'carrito',     'El carrito no tiene líneas para procesar.'),
+    (50010, 'PRODUCTO_INACTIVO',    'productos',   'El producto no está disponible en el catálogo.'),
+    (50011, 'DIRECCION_INVALIDA',   'direcciones', 'La dirección no existe o no pertenece al usuario.'),
+    (50012, 'METODO_PAGO_INVALIDO', 'pedidos',     'El método de pago no está permitido.'),
+    (50013, 'CUPON_INVALIDO',       'carrito',     'El cupón no existe o no está activo.'),
+    (50014, 'CUPON_VENCIDO',        'carrito',     'El cupón está vencido.'),
+    (50015, 'PROMOCION_INVALIDA',   'promociones', 'La promoción tiene un período o descuento inválido.'),
+    (50016, 'RANGO_FECHA_INVALIDO', 'general',     'El rango de fechas es inválido.'),
+    (50017, 'USUARIO_NO_ENCONTRADO','usuarios',    'El usuario no existe.'),
+    (50018, 'USUARIO_INACTIVO',     'usuarios',    'El usuario está inactivo.'),
+    (50019, 'RESENA_DUPLICADA',     'resenas',     'El cliente ya publicó una reseña para ese producto.'),
+    (50020, 'RESENA_SIN_COMPRA',    'resenas',     'Solo los clientes que compraron el producto pueden reseñarlo.'),
+    (50021, 'MOVIMIENTO_INVALIDO',  'inventario',  'El tipo o el motivo del movimiento no son válidos.'),
+    (50022, 'EXISTENCIA_NEGATIVA',  'inventario',  'La existencia no puede quedar en negativo.'),
+    (50023, 'ENVIO_SIN_ZONA',       'envios',      'No existe una zona de envío para el destino indicado.'),
+    (50024, 'ORDEN_ESTADO_INVALIDO','pedidos',     'El valor de ordenamiento solicitado no es válido.'),
+    (50025, 'CARRITO_CANTIDAD_INVALIDA', 'carrito','La cantidad debe ser un entero entre 1 y 999.'),
+    (50026, 'STOCK_SIN_REGISTRO',   'inventario',  'El producto no tiene registro de existencias en esa bodega.'),
+    (50027, 'USUARIO_NO_AUTORIZADO','general',     'El usuario no tiene permisos para realizar la operación.'),
+    (50028, 'DELETE_FISICO_PROHIBIDO', 'general', 'El borrado físico está prohibido: use la desactivación lógica.'),
+    (50029, 'PRODUCTO_NO_LANZADO',  'preventa',     'El producto ya está en el mercado o no admite preventas.'),
+    (50030, 'CONTACTO_INVALIDO',    'preventa',     'El medio de contacto seleccionado no es válido.'),
+    (50031, 'CAMPOS_OBLIGATORIOS',  'general',     'Faltan campos obligatorios para completar la operación.');
+
+INSERT INTO dbo.error_catalog (codigo, codigo_negocio, modulo, mensaje_base)
+VALUES (50032, 'RESENA_YA_APROBADA',          'resenas',     'La reseña ya está aprobada.'),
+       (50033, 'RESENA_YA_DESCARTADA',        'resenas',     'La reseña ya fue descartada.'),
+       (50034, 'DEVOLUCION_PEDIDO_INVALIDO',  'devoluciones','El pedido no admite devoluciones en su estado actual.'),
+       (50035, 'DEVOLUCION_LINEA_INVALIDA',   'devoluciones','Una línea de la devolución no corresponde al pedido.'),
+       (50036, 'DEVOLUCION_CANTIDAD_EXCEDIDA','devoluciones','La cantidad supera lo comprado o lo ya devuelto.'),
+       (50037, 'DEVOLUCION_YA_RESUELTA',      'devoluciones','La devolución ya fue resuelta.'),
+       (50038, 'DEVOLUCION_ESTADO_INVALIDO',  'devoluciones','El estado de la devolución no es válido.');
 GO
 
-/* Reinicia los IDENTITY para que los ids sean siempre los mismos.
-   Se usa RESEED 1 (y no 0) porque la semilla referencia los registros por
-   su ordinal (producto 1..50, pedido 1..32, usuario 1..21, marca 1..10,
-   categoría 1..10): con RESEED 0 los id empezarían en 0 y quedarían
-   desalineados con esos ordinales. */
-DBCC CHECKIDENT('dbo.preventa_suscripcion', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.audit_inventory', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.audit_log', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.order_status_history', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.payment', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.shipping', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.order_details', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.[order]', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.shopping_cart_details', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.shopping_cart', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.reviews', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.stock', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.warehouses', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.product_images', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.product_categories', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.files', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.filetypes', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.products', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.brands', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.categories', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.coupons', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.promotions', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.address', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.avatars', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.users', RESEED, 1) WITH NO_INFOMSGS;
-DBCC CHECKIDENT('dbo.shipping_zones', RESEED, 1) WITH NO_INFOMSGS;
-GO
-
-/* ---------------------------------------------------------------------
-   1. Tipos de archivo
-   --------------------------------------------------------------------- */
+-- ===== 1. Tipos de archivo =====
 
 INSERT INTO dbo.filetypes (extension, description)
 VALUES ('.jpg', 'Imagen JPEG de producto'),
        ('.png', 'Imagen PNG de producto'),
-       ('.webp', 'Imagen WebP de producto');
+       ('.webp', 'Imagen WebP de producto'),
+       ('.jpeg', 'Imagen JPEG'),
+       ('.gif', 'Imagen GIF');
 GO
 
-/* ---------------------------------------------------------------------
-   2. Marcas (10) y categorías (10)
-   --------------------------------------------------------------------- */
+-- ===== 2. Marcas (10) y categorías (10) =====
 
 INSERT INTO dbo.brands (name, slug, web_url, logo_url, description, is_active)
 VALUES ('Devir',             'devir',              'https://www.devir.com',                'https://cdn.ludikard.cr/logos/devir.png',       'Editorial de juegos de mesa y cartas.', 1),
@@ -130,23 +121,24 @@ VALUES ('Estrategia', 1), ('Cooperativo', 1), ('Party', 1), ('Cartas', 1),
        ('Preventa', 1), ('Coleccionables', 1);
 GO
 
-/* ---------------------------------------------------------------------
-   3. Bodegas y zonas de envío
-   --------------------------------------------------------------------- */
+-- ===== 3. Bodegas y zonas de envío =====
 
 INSERT INTO dbo.warehouses (name, location, is_active)
 VALUES ('Bodega Central', 'San José, Costa Rica', 1),
        ('Bodega Norte',   'Heredia, Costa Rica', 1);
 
-INSERT INTO dbo.shipping_zones (name, province, city, cost, is_active)
-VALUES ('Zona Metropolitana', 'San José', 'San José',     1500, 1),
-       ('Zona Metropolitana', 'San José', 'Escazú',       1800, 1),
-       ('Zona Metropolitana', 'San José', 'Desamparados', 1800, 1),
-       ('Alajuela',           'Alajuela', NULL,           2200, 1),
-       ('Heredia',            'Heredia',  NULL,           2000, 1),
-       ('Cartago',            'Cartago',  NULL,           2500, 1),
-       ('Puntarenas',         'Puntarenas', NULL,         3500, 1),
-       ('Nacional',           NULL,       NULL,           4500, 1);
+INSERT INTO dbo.shipping_zones (name, province, city, is_active)
+VALUES ('Zona Metropolitana', 'San José', 'San José', 1),
+       ('Zona Metropolitana', 'San José', 'Escazú', 1),
+       ('Zona Metropolitana', 'San José', 'Desamparados', 1),
+       ('Alajuela',           'Alajuela', NULL, 1),
+       ('Heredia',            'Heredia',  NULL, 1),
+       ('Cartago',            'Cartago',  NULL, 1),
+       ('Puntarenas',         'Puntarenas', NULL, 1),
+       ('Nacional',           NULL,       NULL, 1);
+
+INSERT INTO dbo.shipping_rule (rule_code, rate)
+VALUES (N'envio_subtotal', 0.0800);
 GO
 
 /* ---------------------------------------------------------------------
@@ -176,9 +168,7 @@ FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),
              (11),(12),(13),(14),(15),(16),(17),(18),(19),(20)) AS v(n);
 GO
 
-/* ---------------------------------------------------------------------
-   5. Direcciones de los clientes (para el checkout)
-   --------------------------------------------------------------------- */
+-- ===== 5. Direcciones de los clientes (para el checkout) =====
 
 INSERT INTO dbo.address (user_id, province, city, zip_code, line_1, line_2, latitude, longitude, is_active)
 SELECT
@@ -289,7 +279,7 @@ VALUES
  ('Catan: Ciudades y Colonias',   32000, 19200, 0.05,  6, 1, 8,  1, 0, 'lanzado', 'Catan: El juego'),
  ('Dixit Odyssey',                 27000, 16200, 0.00,  9, 4, NULL,1, 0, 'lanzado', 'Dixit');
 
---- Inserción de juegos base 
+--- Inserción de juegos base
 INSERT INTO dbo.products (gtin, name, price, cost, discount, description, brand, is_active, is_expansion, is_preorder, release_date, created_at, updated_at, is_featured, estado_lanzamiento)
 SELECT
     'LUD' + RIGHT('0000000' + CAST(ROW_NUMBER() OVER (ORDER BY t.marca, t.nombre) AS VARCHAR(10)), 7),
@@ -370,9 +360,7 @@ JOIN #tmp_expansiones e ON e.nombre = p.name
 WHERE e.categoria2 IS NOT NULL;
 GO
 
-/* ---------------------------------------------------------------------
-   7. Imágenes de producto (una por producto, sobre files/filetypes)
-   --------------------------------------------------------------------- */
+-- ===== 7. Imágenes de producto (una por producto, sobre files/filetypes) =====
 
 INSERT INTO dbo.files (file_name, file_url, file_size, file_type_id, uploaded_at)
 VALUES
@@ -428,10 +416,88 @@ VALUES
     ('mazoCartas.jpg', 'https://media.nidux.net/pull/1200/1200/10251/15082-12433.jpg', 0, 1, CAST('2025-01-10 10:05:00' AS DATETIME2));
 GO
 
+/* La tabla `files` contiene las 50 imágenes reales, pero sus nombres internos
+   no siguen exactamente el nombre del producto. Este mapa es la relación
+   explícita entre cada archivo y su producto; evita depender de URLs former
+   CDN que ya no existen y garantiza que cada producto tenga una imagen. */
+CREATE TABLE #tmp_imagenes (
+    producto_nombre VARCHAR(100) NOT NULL PRIMARY KEY,
+    file_name       VARCHAR(255) NOT NULL
+);
+GO
+
+INSERT INTO #tmp_imagenes (producto_nombre, file_name)
+VALUES
+    ('Catan: El juego',                    'catanJuego.jpg'),
+    ('Catan: Piratas y exploradores',      'catanPiratas.jpg'),
+    ('Catan: Ciudades y Colonias',        'catanCiudades.jpg'),
+    ('Cascadia',                          'cascadia.jpg'),
+    ('Terraforming Mars',                 'terraformingMars.jpg'),
+    ('Azul',                              'azul.jpg'),
+    ('Pandemic',                          'pandemic.jpg'),
+    ('Pandemic Legacy',                   'pandemicLegacy.jpg'),
+    ('The Crew',                          'theCrew.jpg'),
+    ('Wingspan',                          'wingspan.jpg'),
+    ('Dorfromantik',                      'dorfromantik.jpg'),
+    ('Carcassonne',                       'carcassonne.jpg'),
+    ('Dobble',                            'dobble.jpg'),
+    ('Exploding Kittens',                 'explodingKittensPartyPack.jpg'),
+    ('Monopoly',                          'monopoly.jpg'),
+    ('Scrabble',                          'scrabble.jpg'),
+    ('UNO',                               'uno.jpg'),
+    ('Codigo Secreto',                    'codigoSecreto.jpg'),
+    ('Jenga',                             'jenga.jpg'),
+    ('Twister',                           'twister.jpg'),
+    ('Risk',                              'risk.jpg'),
+    ('Sushi Go Party!',                   'sushiGoParty.jpg'),
+    ('Sushi Go!',                         'sushiGo.jpg'),
+    ('Virus',                             'virus.jpg'),
+    ('Virus 2',                           'virus2.jpg'),
+    ('Ticket to Ride',                    'ticketToRide.jpg'),
+    ('Gloomhaven',                        'gloomhaven.jpg'),
+    ('Skull',                             'skull.jpg'),
+    ('Munchkin',                          'munchkin.jpg'),
+    ('Munchkin: Zombies del Hambre',      'munchkinZombies.jpg'),
+    ('Dixit',                             'dixit.jpg'),
+    ('7 Wonders Duel',                    '7wondersDuel.jpg'),
+    ('7 Wonders',                         '7wonders.jpg'),
+    ('Everdell',                          'everdell.jpg'),
+    ('Gingerbread House',                 'gingerbreadHouse.jpg'),
+    ('Calico',                            'calico.jpg'),
+    ('Forbidden Island',                  'forbiddenIsland.jpg'),
+    ('Sleeping Gods',                     'sleepingGods.jpg'),
+    ('Great Western Trail',               'greatWesternTrail.jpg'),
+    ('Harmonies',                         'harmonies.jpg'),
+    ('Sky Team',                          'skyTeam.jpg'),
+    ('Dune Fight for Arrakis',            'duneFightForArrakis.jpg'),
+    ('Puzzle 1000 Piezas: Montañas',      'puzzleMontanas.jpg'),
+    ('Puzzle 500 Piezas: Selva',          'puzzleSelva.jpg'),
+    ('Simon',                             'simon.jpg'),
+    ('Polilla tramposa',                  'polillaTramposa.jpg'),
+    ('Jumanji',                           'jumanji.jpg'),
+    ('Root',                              'root.jpg'),
+    ('Mazo de cartas',                    'mazoCartas.jpg'),
+    ('Dixit Odyssey',                     'dixitOdyssey.jpg');
+GO
+
 INSERT INTO dbo.product_images (product_id, image_id, number_image)
 SELECT p.id, f.id, 1
+FROM #tmp_imagenes i
+JOIN dbo.products p ON p.name = i.producto_nombre
+JOIN dbo.files f ON f.file_name = i.file_name;
+GO
+
+/* ---------------------------------------------------------------------
+   7.1 Verificación de imágenes de producto (debe devolver 0 filas).
+   --------------------------------------------------------------------- */
+SELECT p.id, p.name
 FROM dbo.products p
-JOIN dbo.files f ON f.file_url = 'https://cdn.ludikard.cr/productos/' + REPLACE(REPLACE(p.name, ' ', '_'), ':', '') + '.jpg';
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM dbo.product_images pi
+    JOIN dbo.files f ON f.id = pi.image_id
+    WHERE pi.product_id = p.id AND pi.number_image = 1
+);
 GO
 
 /* ---------------------------------------------------------------------
@@ -445,18 +511,16 @@ GO
 
 -- Todo el stock vive en la bodega de venta: la bodega activa de menor id
 -- (la misma regla que aplica `sp_pedidos_confirmar`).
-INSERT INTO dbo.stock (warehouse_id, product_id, quantity, min_stock)
 SELECT
-    (SELECT MIN(w.id) FROM dbo.warehouses w WHERE w.is_active = 1),
-    p.id,
-    30 + (p.id * 7) % 41,
-    CASE WHEN p.id % 6 = 0 THEN 30 + (p.id * 7) % 41 + 5 ELSE 10 END
+    (SELECT MIN(w.id) FROM dbo.warehouses w WHERE w.is_active = 1) AS warehouse_id,
+    p.id AS product_id,
+    30 + (p.id * 7) % 41 AS quantity,
+    CASE WHEN p.id % 6 = 0 THEN 30 + (p.id * 7) % 41 + 5 ELSE 10 END AS min_stock
+INTO #tmp_stock_inicial
 FROM dbo.products p;
 GO
 
-/* ---------------------------------------------------------------------
-   9. Cupones y promociones (5 promociones: vigente, vencidas y futura)
-   --------------------------------------------------------------------- */
+-- ===== 9. Cupones y promociones (5 promociones: vigente, vencidas y futura) =====
 
 INSERT INTO dbo.coupons (code, discount, valid_until, created_at, updated_at, is_active)
 VALUES ('BIENVENIDA10', 0.10, CAST('2027-12-31' AS DATETIME2), CAST('2025-01-01' AS DATETIME2), CAST('2025-01-01' AS DATETIME2), 1),
@@ -493,10 +557,10 @@ GO
 -- y deja datos recientes para los reportes de periodo).
 DECLARE @fecha_base DATE = CAST('2026-04-28' AS DATE);
 
--- 10.1 Cabeceras de pedido (los id quedan 1..32 por el RESEED previo).
-INSERT INTO dbo.[order] (user_id, status, total_price, discount, created_at, updated_at, subtotal, discount_amount, shipping_cost)
+-- 10.1 Cabeceras de trabajo con los identificadores de la semilla.
 SELECT
-    2 + ((n - 1) % 16),
+    n AS id,
+    2 + ((n - 1) % 16) AS user_id,
     CASE (n % 10)
         WHEN 0 THEN 'cancelled'
         WHEN 1 THEN 'completed'
@@ -505,12 +569,9 @@ SELECT
         WHEN 4 THEN 'processing'
         WHEN 5 THEN 'confirmed'
         ELSE 'pending'
-    END,
-    0,                                  -- total_price se recalcula al final
-    0.00,
-    DATEADD(DAY, (n - 1) * 7, @fecha_base),
-    DATEADD(DAY, (n - 1) * 7, @fecha_base),
-    0, 0, 0
+    END AS status,
+    DATEADD(DAY, (n - 1) * 7, @fecha_base) AS created_at
+INTO #tmp_pedidos
 FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),
              (11),(12),(13),(14),(15),(16),(17),(18),(19),(20),
              (21),(22),(23),(24),(25),(26),(27),(28),(29),(30),(31),(32)) AS v(n);
@@ -521,34 +582,33 @@ CREATE TABLE #tmp_lineas (orden INT NOT NULL, linea INT NOT NULL, producto_id BI
 
 INSERT INTO #tmp_lineas (orden, linea, producto_id, cantidad)
 SELECT
-    o.orden,
+    o.id,
     l.linea,
-    1 + ((o.orden * 3 + l.linea * 7) % 50),
-    1 + ((o.orden + l.linea) % 3)
-FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),
-             (11),(12),(13),(14),(15),(16),(17),(18),(19),(20),
-             (21),(22),(23),(24),(25),(26),(27),(28),(29),(30),(31),(32)) AS o(orden)
+    1 + ((o.id * 3 + l.linea * 7) % 50),
+    1 + ((o.id + l.linea) % 3)
+FROM #tmp_pedidos o
 CROSS JOIN (VALUES (1),(2),(3),(4),(5),(6),(7),(8)) AS l(linea)
-WHERE l.linea <= 1 + ((o.orden - 1) % 8);   -- entre 1 y 8 líneas por pedido
+WHERE l.linea <= 1 + ((o.id - 1) % 8);   -- entre 1 y 8 líneas por pedido
 GO
 
 -- 10.3 Detalle con precio, descuento y costo HISTÓRICOS congelados.
 --      Regla de combinación: por línea se aplica el MAYOR entre el
 --      descuento propio del producto y el de la promoción vigente de su
 --      categoría en la fecha del pedido (no se acumulan entre sí).
-INSERT INTO dbo.order_details (order_id, product_id, name, quantity, price, discount, unit_cost, discount_amount, amount_total)
 SELECT
-    o.id,
-    l.producto_id,
+    o.id AS order_id,
+    l.linea AS numero_linea,
+    l.producto_id AS product_id,
     p.name,
-    l.cantidad,
+    l.cantidad AS quantity,
     p.price,
-    dto.descuento,
-    p.cost,
-    0,
-    0
+    dto.descuento AS discount,
+    p.cost AS unit_cost,
+    importe.descuento AS discount_amount,
+    p.price * l.cantidad - importe.descuento AS amount_total
+INTO #tmp_detalle_pedido
 FROM #tmp_lineas l
-JOIN dbo.[order] o ON o.id = l.orden
+JOIN #tmp_pedidos o ON o.id = l.orden
 JOIN dbo.products p ON p.id = l.producto_id
 CROSS APPLY (
     SELECT CAST(
@@ -563,46 +623,37 @@ CROSS APPLY (
           AND prom.start_date <= o.created_at
           AND prom.end_date   >= o.created_at
     WHERE pc.product_id = p.id
-) dto;
-GO
-
--- 10.4 Descuentos e importes netos por línea, en colones enteros.
---      amount_total = bruto de la línea - descuento aplicado.
-UPDATE od
-SET discount_amount = CAST(ROUND(od.price * od.quantity * od.discount, 0) AS BIGINT),
-    amount_total    = CAST(od.price * od.quantity AS BIGINT)
-                     - CAST(ROUND(od.price * od.quantity * od.discount, 0) AS BIGINT)
-FROM dbo.order_details od;
-GO
-
--- 10.5 Costo de envío por zona y totales del pedido.
---      subtotal = bruto; total = subtotal - descuento + envío.
---      (los precios ya incluyen IVA).
-UPDATE o
-SET subtotal      = ISNULL(agg.bruto, 0),
-    discount_amount = ISNULL(agg.descuento, 0),
-    shipping_cost = ISNULL(z.cost, 4500),
-    total_price   = ISNULL(agg.bruto, 0) - ISNULL(agg.descuento, 0) + ISNULL(z.cost, 4500),
-    discount      = CASE WHEN ISNULL(agg.bruto, 0) = 0 THEN 0.00
-                         ELSE CAST(ROUND(ISNULL(agg.descuento, 0) * 1.0 / agg.bruto, 2) AS NUMERIC(3,2)) END
-FROM dbo.[order] o
+) dto
 CROSS APPLY (
-    SELECT SUM(od.price * od.quantity) AS bruto, SUM(od.discount_amount) AS descuento
-    FROM dbo.order_details od
-    WHERE od.order_id = o.id
-) agg
-OUTER APPLY (
-    SELECT TOP 1 sz.cost
-    FROM dbo.address a
-    JOIN dbo.shipping_zones sz
-         ON sz.is_active = 1
-        AND (sz.province = a.province OR sz.province IS NULL)
-        AND (sz.city     = a.city     OR sz.city     IS NULL)
-    WHERE a.user_id = o.user_id AND a.is_active = 1
-    ORDER BY CASE WHEN sz.province = a.province AND sz.city = a.city THEN 0
-                  WHEN sz.province = a.province THEN 1 ELSE 2 END,
-             sz.cost
-) z;
+    SELECT CONVERT(BIGINT, ROUND(p.price * l.cantidad * dto.descuento, 0)) AS descuento
+) importe;
+GO
+
+-- 10.4 El envío se calcula sobre el bruto, con la regla del catálogo.
+--      La semilla prepara los importes antes de instalar la función de envío.
+SET IDENTITY_INSERT dbo.[order] ON;
+
+INSERT INTO dbo.[order] (id, user_id, status, total_price, discount, created_at, updated_at, subtotal, discount_amount, shipping_cost)
+SELECT o.id, o.user_id, o.status, agg.bruto - agg.descuento + envio.costo,
+       CAST(ROUND(agg.descuento * 1.0 / agg.bruto, 2) AS NUMERIC(3,2)),
+       o.created_at, SYSDATETIME(), agg.bruto, agg.descuento, envio.costo
+FROM #tmp_pedidos o
+JOIN (
+    SELECT order_id, SUM(price * quantity) AS bruto, SUM(discount_amount) AS descuento
+    FROM #tmp_detalle_pedido
+    GROUP BY order_id
+) agg ON agg.order_id = o.id
+JOIN dbo.shipping_rule r ON r.rule_code = N'envio_subtotal'
+CROSS APPLY (SELECT CONVERT(BIGINT, ROUND(agg.bruto * r.rate, 0)) AS costo) envio;
+
+SET IDENTITY_INSERT dbo.[order] OFF;
+GO
+
+-- 10.5 Se conserva la numeración de las líneas de la semilla original.
+INSERT INTO dbo.order_details (order_id, product_id, name, quantity, price, discount, unit_cost, discount_amount, amount_total)
+SELECT order_id, product_id, name, quantity, price, discount, unit_cost, discount_amount, amount_total
+FROM #tmp_detalle_pedido
+ORDER BY order_id DESC, numero_linea;
 GO
 
 -- 10.6 Pagos simulados: uno por pedido, importe = total del pedido.
@@ -616,9 +667,10 @@ SELECT
     'PAGO-LUD-' + RIGHT('000000' + CAST(o.id AS VARCHAR(10)), 6),
     CASE WHEN o.status = 'cancelled' THEN 'refunded' ELSE 'approved' END,
     o.created_at,
-    o.created_at
+    SYSDATETIME()
 FROM dbo.[order] o
-WHERE o.total_price > 0;
+WHERE o.total_price > 0
+ORDER BY o.id DESC;
 GO
 
 -- 10.7 Envíos: copia congelada de la dirección y costo de envío.
@@ -632,7 +684,7 @@ SELECT
                   WHEN 'delivered' THEN 'delivered' WHEN 'completed' THEN 'delivered'
                   WHEN 'cancelled' THEN 'returned' ELSE 'pending' END,
     o.created_at,
-    o.updated_at,
+    SYSDATETIME(),
     o.shipping_cost
 FROM dbo.[order] o
 CROSS APPLY (
@@ -640,7 +692,8 @@ CROSS APPLY (
     FROM dbo.address ad
     WHERE ad.user_id = o.user_id AND ad.is_active = 1
     ORDER BY ad.id
-) a;
+) a
+ORDER BY o.id;
 GO
 
 -- 10.8 Historial de estados: se registra cada cambio con fecha y usuario.
@@ -714,7 +767,7 @@ SELECT
     NULL,
     CAST('2025-01-15 08:00:00' AS DATETIME2),
     'Carga inicial de inventario'
-FROM dbo.stock s;
+FROM #tmp_stock_inicial s;
 GO
 
 -- 11.2 Ventas: un movimiento por línea de pedido.
@@ -788,14 +841,12 @@ FROM #tmp_saldos s;
 GO
 
 -- 11.5 Existencias finales: stock inicial menos lo vendido más lo devuelto.
-UPDATE st
-SET st.quantity = ISNULL(mov.saldo, 0)
-FROM dbo.stock st
-OUTER APPLY (
-    SELECT SUM(s.delta) AS saldo
-    FROM #tmp_saldos s
-    WHERE s.product_id = st.product_id
-) mov;
+INSERT INTO dbo.stock (warehouse_id, product_id, quantity, min_stock)
+SELECT st.warehouse_id, st.product_id, SUM(mov.delta), st.min_stock
+FROM #tmp_stock_inicial st
+JOIN #tmp_eventos mov ON mov.product_id = st.product_id AND mov.warehouse_id = st.warehouse_id
+GROUP BY st.warehouse_id, st.product_id, st.min_stock
+ORDER BY st.product_id;
 GO
 
 /* ---------------------------------------------------------------------
@@ -851,71 +902,28 @@ CROSS JOIN (SELECT id FROM dbo.products WHERE estado_lanzamiento = 'preventas') 
 WHERE u.role = 'client' AND u.is_active = 1 AND (u.id % 2 = 0 OR u.id % 7 = 0);
 GO
 
-/* ---------------------------------------------------------------------
-   14. Verificación de volumen (sección 8)
-   --------------------------------------------------------------------- */
+-- Se conserva el identificador de la cuenta suspendida de la semilla.
+SET IDENTITY_INSERT dbo.users ON;
+INSERT INTO dbo.users (
+    id, username, first_name, last_name, email, password_hash, role, is_active, suspension_reason
+)
+SELECT 23, N'cliente_suspendido', N'Cliente', N'Suspendido', N'suspendido@correo.cr',
+       password_hash, N'client', 0, N'Cuenta de prueba suspendida'
+FROM dbo.users
+WHERE email = N'cliente01@correo.cr';
+SET IDENTITY_INSERT dbo.users OFF;
 
-PRINT '--- Verificación de datos de prueba (sección 8) ---';
-
-SELECT 'Marcas' AS entidad, COUNT(*) AS cantidad, 10 AS minimo FROM dbo.brands
-UNION ALL SELECT 'Categorias', COUNT(*), 10 FROM dbo.categories
-UNION ALL SELECT 'Productos', COUNT(*), 50 FROM dbo.products
-UNION ALL SELECT 'Clientes', COUNT(*), 20 FROM dbo.users WHERE role = 'client'
-UNION ALL SELECT 'Pedidos', COUNT(*), 30 FROM dbo.[order]
-UNION ALL SELECT 'Pedidos de clientes con 2 compras', COUNT(DISTINCT user_id), 15 FROM (
-    SELECT user_id FROM dbo.[order] GROUP BY user_id HAVING COUNT(*) >= 2) q
-UNION ALL SELECT 'Promociones', COUNT(*), 5 FROM dbo.promotions
-UNION ALL SELECT 'Promociones vigentes', COUNT(*), 1 FROM dbo.promotions
-           WHERE is_active = 1 AND start_date <= GETDATE() AND end_date >= GETDATE()
-UNION ALL SELECT 'Promociones vencidas', COUNT(*), 1 FROM dbo.promotions
-           WHERE is_active = 1 AND end_date < GETDATE()
-UNION ALL SELECT 'Reseñas', COUNT(*), 20 FROM dbo.reviews
-UNION ALL SELECT 'Movimientos de inventario', COUNT(*), 30 FROM dbo.audit_inventory
-UNION ALL SELECT 'Suscripciones de preventa', COUNT(*), 1 FROM dbo.preventa_suscripcion
-UNION ALL SELECT 'Clientes sin compras', COUNT(*), 1 FROM dbo.users u
-           WHERE u.role = 'client'
-             AND NOT EXISTS (SELECT 1 FROM dbo.[order] o WHERE o.user_id = u.id);
 GO
 
-PRINT '--- Conciliación de inventario (debe devolver 0 filas) ---';
-
-SELECT s.product_id, s.quantity AS existencia_registrada,
-       ISNULL(mov.delta, 0) AS existencia_por_movimientos
-FROM dbo.stock s
-OUTER APPLY (
-    SELECT SUM(CASE WHEN ai.action = 'add' THEN ai.quantity ELSE -ai.quantity END) AS delta
-    FROM dbo.audit_inventory ai
-    WHERE ai.product_id = s.product_id AND ai.warehouse_id = s.warehouse_id
-) mov
-WHERE s.quantity <> ISNULL(mov.delta, 0);
-GO
-
-PRINT '--- Conciliación de totales de pedido (debe devolver 0 filas) ---';
-
-SELECT o.id, o.subtotal, o.discount_amount, o.shipping_cost, o.total_price,
-       ISNULL(agg.bruto, 0) AS bruto_detalle,
-       ISNULL(agg.neto, 0) AS neto_detalle
-FROM dbo.[order] o
-CROSS APPLY (
-    SELECT SUM(od.price * od.quantity) AS bruto,
-           SUM(od.discount_amount) AS descuento,
-           SUM(od.amount_total) AS neto
-    FROM dbo.order_details od
-    WHERE od.order_id = o.id
-) agg
-WHERE o.subtotal <> ISNULL(agg.bruto, 0)
-   OR o.total_price <> ISNULL(agg.bruto, 0) - ISNULL(agg.descuento, 0) + o.shipping_cost
-   OR ISNULL(agg.bruto, 0) - ISNULL(agg.descuento, 0) <> ISNULL(agg.neto, 0);
-GO
-
-PRINT '--- Rango de fechas de los pedidos (debe abarcar varios meses) ---';
-
-SELECT MIN(created_at) AS primer_pedido, MAX(created_at) AS ultimo_pedido,
-       COUNT(DISTINCT FORMAT(created_at, 'yyyy-MM')) AS meses_distintos,
-       MIN(lineas) AS min_lineas, MAX(lineas) AS max_lineas
-FROM dbo.[order] o
-CROSS APPLY (SELECT COUNT(*) AS lineas FROM dbo.order_details od WHERE od.order_id = o.id) c;
-GO
-
-PRINT 'Ludikard V2: datos de prueba cargados.';
-GO
+-- Conciliación de las existencias de la semilla por bodega y producto.
+IF EXISTS (
+    SELECT 1
+    FROM dbo.stock s
+    OUTER APPLY (
+        SELECT SUM(CASE WHEN ai.action = 'add' THEN ai.quantity ELSE -ai.quantity END) AS saldo
+        FROM dbo.audit_inventory ai
+        WHERE ai.product_id = s.product_id AND ai.warehouse_id = s.warehouse_id
+    ) mov
+    WHERE s.quantity <> ISNULL(mov.saldo, 0)
+)
+    THROW 50099, N'[SEMILLA_INVALIDA] Las existencias no coinciden con sus movimientos.', 1;

@@ -11,33 +11,37 @@ from __future__ import annotations
 import pyodbc
 from fastapi.testclient import TestClient
 
+from app.database.session import call_procedure
 from tests.conftest import API, cabecera
 
 # Datos de la semilla usados por el checkout.
-# - producto 1: «Dados de Poliedro (set 5)», ₡6 500, 27 unidades en bodega 1;
+# - producto 1: «Exploding Kittens», ₡15 000;
 # - dirección 1: del cliente 2 (cliente01@correo.cr), Heredia/Heredia.
 PRODUCTO_CHECKOUT = 1
+PRECIO_CHECKOUT = 15_000
 DIRECCION_CHECKOUT = 1
 CANTIDAD_CHECKOUT = 2
 
 
 def _stock(conexion: pyodbc.Connection, producto_id: int) -> int:
     """Existencias del producto en la bodega central."""
-    cursor = conexion.execute(
-        "SELECT quantity FROM dbo.stock WHERE product_id = ? AND warehouse_id = 1;",
-        (producto_id,),
+    resultado = call_procedure(
+        conexion,
+        "sp_inventario_obtener_stock",
+        {"producto_id": producto_id, "bodega_id": 1},
     )
-    fila = cursor.fetchone()
-    assert fila is not None
-    return int(fila[0])
+    assert resultado.filas
+    return int(resultado.filas[0]["quantity"])
 
 
 def _pedidos_de(conexion: pyodbc.Connection, usuario_id: int) -> int:
     """Cantidad de pedidos del cliente (para comprobar que no se creó ninguno)."""
-    cursor = conexion.execute(
-        "SELECT COUNT(*) FROM dbo.[order] WHERE user_id = ?;", (usuario_id,)
+    resultado = call_procedure(
+        conexion,
+        "sp_pedidos_historial_cliente",
+        {"usuario_id": usuario_id, "limit": 500},
     )
-    return int(cursor.fetchone()[0])
+    return len(resultado.filas)
 
 
 def test_detalle_pedido(http: TestClient, token_admin: str) -> None:
@@ -114,13 +118,15 @@ def test_devolucion_reintegra_el_stock(
 ) -> None:
     """Camino feliz: la devolución reintegra existencias y deja rastro.
 
-    Es la corrección del hallazgo H8, resuelta en la migración V8.
+    Es la corrección del hallazgo H8, resuelta en `03_procedimientos.sql`.
     """
-    cursor = conexion.cursor()
-    cursor.execute(
-        "SELECT quantity FROM dbo.stock WHERE product_id = 11 AND warehouse_id = 1"
+    resultado = call_procedure(
+        conexion,
+        "sp_inventario_obtener_stock",
+        {"producto_id": 11, "bodega_id": 1},
     )
-    stock_inicial = cursor.fetchone()[0]
+    assert resultado.filas
+    stock_inicial = int(resultado.filas[0]["quantity"])
 
     respuesta = http.put(
         f"{API}/pedidos/1/estado",
@@ -130,17 +136,24 @@ def test_devolucion_reintegra_el_stock(
     assert respuesta.status_code == 200, respuesta.text
     assert respuesta.json()["status"] == "refunded"
 
-    cursor.execute(
-        "SELECT quantity FROM dbo.stock WHERE product_id = 11 AND warehouse_id = 1"
+    resultado = call_procedure(
+        conexion,
+        "sp_inventario_obtener_stock",
+        {"producto_id": 11, "bodega_id": 1},
     )
-    stock_final = cursor.fetchone()[0]
+    assert resultado.filas
+    stock_final = int(resultado.filas[0]["quantity"])
     assert stock_final == stock_inicial + 3
 
-    cursor.execute(
-        "SELECT action, reason FROM dbo.audit_inventory "
-        "WHERE order_id = 1 AND product_id = 11 AND action = 'add' AND reason = 'return'"
-    )
-    assert cursor.fetchone() is not None, "debe quedar el movimiento de devolución"
+    movimientos = call_procedure(
+        conexion,
+        "sp_inventario_listar_movimientos",
+        {"pedido_id": 1, "producto_id": 11, "limit": 500},
+    ).filas
+    assert any(
+        movimiento["action"] == "add" and movimiento["reason"] == "return"
+        for movimiento in movimientos
+    ), "debe quedar el movimiento de devolución"
 
 
 def test_cambiar_estado_rechaza_estado_desconocido(
@@ -183,7 +196,7 @@ def test_confirmar_pedido_camino_feliz(
     assert cuerpo["user_id"] == 2
     assert cuerpo["status"] == "confirmed"
     assert cuerpo["total_price"] > 0
-    assert cuerpo["subtotal"] == 6500 * CANTIDAD_CHECKOUT
+    assert cuerpo["subtotal"] == PRECIO_CHECKOUT * CANTIDAD_CHECKOUT
     assert cuerpo["shipping_cost"] > 0
 
     # El detalle trae la línea confirmada con el precio histórico.
@@ -191,7 +204,7 @@ def test_confirmar_pedido_camino_feliz(
     linea = cuerpo["details"][0]
     assert linea["product_id"] == PRODUCTO_CHECKOUT
     assert linea["quantity"] == CANTIDAD_CHECKOUT
-    assert linea["price"] == 6500
+    assert linea["price"] == PRECIO_CHECKOUT
 
     # El pago y el envío se crean dentro de la misma transacción.
     assert cuerpo["payment"] is not None

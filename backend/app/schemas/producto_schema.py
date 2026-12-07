@@ -105,6 +105,7 @@ class ProductoRespuesta(BaseModel):
     is_active: bool = True
     is_expansion: bool = False
     base_game_id: int | None = None
+    estado_lanzamiento: str | None = None
     is_preorder: bool = False
     release_date: datetime | None = None
     stock_total: int = 0
@@ -114,6 +115,13 @@ class ProductoRespuesta(BaseModel):
     updated_at: datetime | None = None
 
 
+class CatalogoPagina(BaseModel):
+    items: list[ProductoRespuesta]
+    total: int
+    total_paginas: int
+    pagina: int
+
+
 class ProductoDetalle(ProductoRespuesta):
     """Detalle de producto con disponibilidad y reseñas.
 
@@ -121,10 +129,12 @@ class ProductoDetalle(ProductoRespuesta):
     `estado_lanzamiento` y `disponibilidad` a las columnas del listado.
     """
 
+    precio_vigente: int | None = None
+    descuento_vigente: Decimal | None = None
+    expansion_ids: list[int] = Field(default_factory=list)
     disponibilidad: int = 0
     cost: int | None = None
     is_featured: bool = False
-    estado_lanzamiento: str | None = None
     resenas: list["ResenaRespuesta"] = Field(default_factory=list)
 
 

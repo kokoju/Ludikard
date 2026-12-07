@@ -21,6 +21,10 @@ class ResenaService:
     def __init__(self, repo: ResenaRepository) -> None:
         self.repo = repo
 
+    def permiso(self, connection: pyodbc.Connection, producto_id: int, usuario_id: int) -> dict[str, Any]:
+        with translating_sql_errors():
+            return self.repo.permiso(connection, producto_id, usuario_id)
+
     def crear(
         self, connection: pyodbc.Connection, usuario_id: int, datos: ResenaCrear
     ) -> dict[str, Any]:
@@ -45,10 +49,12 @@ class ResenaService:
         with translating_sql_errors():
             return self.repo.listar_por_producto(connection, producto_id)
 
-    def listar_mias(self, connection: pyodbc.Connection, usuario_id: int) -> list[dict[str, Any]]:
+    def listar_mias(
+        self, connection: pyodbc.Connection, usuario_id: int, *, offset: int, limit: int,
+    ) -> list[dict[str, Any]]:
         """Reseñas escritas por el cliente autenticado."""
         with translating_sql_errors():
-            return self.repo.listar_por_usuario(connection, usuario_id)
+            return self.repo.listar_por_usuario(connection, usuario_id, offset=offset, limit=limit)
 
     def actualizar(
         self,

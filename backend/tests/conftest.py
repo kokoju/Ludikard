@@ -4,6 +4,10 @@ Las pruebas corren contra la **base de datos real** (el contenedor
 `LudikardDB`), no contra simulacros: el objeto de esta suite es verificar el
 contrato entre el backend y los procedimientos almacenados.
 
+La conexión usa el mismo usuario limitado de la API (`ludikard_app`). Por eso
+las aserciones que necesitan consultar tablas usan procedimientos concedidos a
+`LudikardAppRole`; nunca hacen `SELECT` directos sobre el esquema `dbo`.
+
 Aislamiento: cada prueba abre una conexión con `autocommit=False` y la
 revierte al terminar, de modo que la base queda exactamente como estaba. Los
 procedimientos que abren su propia transacción interna anidan la del test, así
@@ -35,7 +39,7 @@ from app.core.config import get_settings  # noqa: E402
 from app.database.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 
-# Credenciales de la semilla (`V2__data.sql`).
+# Credenciales de la semilla (`02_datos.sql`).
 ADMIN_EMAIL = "admin@ludikard.cr"
 ADMIN_PASSWORD = "Ludikard2026!"
 CLIENTE_EMAIL = "cliente01@correo.cr"

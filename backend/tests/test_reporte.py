@@ -1,6 +1,6 @@
 """Pruebas del router de reportes.
 
-Los reportes se implementan como vistas/procedimientos en la base (`V7`), así
+Los reportes se implementan como vistas/procedimientos en la base (`06_reportes.sql`), así
 que la prueba verifica que el backend los expone y traduce sus errores.
 """
 

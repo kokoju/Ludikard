@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.core.dependencies import Administrador, Cliente, Conexion
 from app.repositories.resena_repo import ResenaRepository
@@ -12,6 +12,8 @@ from app.schemas.resena_schema import (
     ResenaActualizar,
     ResenaCrear,
     ResenaModeracionRespuesta,
+    ResenaPermiso,
+    ResenaPropia,
     ResenaRespuesta,
 )
 from app.services.resena_service import ResenaService
@@ -41,18 +43,27 @@ def listar_por_producto(
     return servicio.listar_por_producto(connection, producto_id)
 
 
+@router.get("/producto/{producto_id}/permiso", response_model=ResenaPermiso)
+def permiso_resena(
+    producto_id: int, cliente: Cliente, servicio: ServicioResena, connection: Conexion,
+) -> ResenaPermiso:
+    return servicio.permiso(connection, producto_id, int(cliente["id"]))
+
+
 @router.get(
     "/mias",
-    response_model=list[ResenaRespuesta],
+    response_model=list[ResenaPropia],
     summary="Mis reseñas",
 )
 def listar_mias(
     cliente: Cliente,
     servicio: ServicioResena,
     connection: Conexion,
-) -> list[ResenaRespuesta]:
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+    limit: Annotated[int, Query(ge=1, le=50)] = 50,
+) -> list[ResenaPropia]:
     """Devuelve las reseñas escritas por el cliente autenticado."""
-    return servicio.listar_mias(connection, int(cliente["id"]))
+    return servicio.listar_mias(connection, int(cliente["id"]), offset=offset, limit=limit)
 
 
 @router.get(

@@ -1,32 +1,220 @@
-/* =====================================================================
-   Ludikard · V6 · Reportes analíticos R1 – R10
-   ---------------------------------------------------------------------
-   Todos los reportes:
-     · son procedimientos almacenados parametrizados (no SQL en la app);
-     · excluyen los pedidos cancelados y los devueltos;
-     · usan el importe histórico almacenado en `order_details.amount_total`
-       (no recalculan con el precio vigente del catálogo);
-     · devuelven el mismo nombre de columna que espera el backend.
+-- ===== Vistas de estadísticas comerciales =====
+/* ---------------------------------------------------------------------
+   7. Matriz cliente × categoría (estructura matricial con PIVOT)
+   --------------------------------------------------------------------- */
+CREATE VIEW dbo.vw_matriz_cliente_categoria
+AS
+SELECT cliente_id,
+       cliente_nombre,
+       [Estrategia],
+       [Cooperativo],
+       [Party],
+       [Cartas],
+       [Familiar],
+       [Puzzles],
+       [Rol],
+       [Accesorios],
+       [Preventa],
+       [Coleccionables]
+FROM (
+    SELECT o.user_id                                       AS cliente_id,
+           u.first_name + N' ' + u.last_name               AS cliente_nombre,
+           c.name                                          AS categoria,
+           SUM(od.amount_total)                            AS total_comprado
+    FROM dbo.[order] o
+    JOIN dbo.users u         ON u.id = o.user_id
+    JOIN dbo.order_details od ON od.order_id = o.id
+    JOIN dbo.products p       ON p.id = od.product_id
+    JOIN dbo.product_categories pc ON pc.product_id = p.id
+    JOIN dbo.categories c     ON c.id = pc.category_id
+    WHERE o.status NOT IN (N'cancelled', N'refunded')
+    GROUP BY o.user_id, u.first_name, u.last_name, c.name
+) src
+PIVOT (
+    SUM(total_comprado)
+    FOR categoria IN ([Estrategia], [Cooperativo], [Party], [Cartas], [Familiar],
+                      [Puzzles], [Rol], [Accesorios], [Preventa], [Coleccionables])
+) piv;
+GO
 
-   R1  Top 5 clientes                         · HAVING + GROUP BY
-   R2  Matriz cliente × categoría             · agregación multi-tabla
-   R3  Ventas mensuales por marca             · meses sin ventas
-   R4  Evolución mensual                       · ticket promedio
-   R5  Productos más vendidos                 · dos rankings
-   R6  Inventario crítico                     · reposición estimada
-   R7  Rentabilidad                            · utilidad ≠ ventas
-   R8  Clientes sin compras                    · NOT EXISTS
-   R9  Comparación temporal                   · LAG
-   R10 Resumen de pedidos                     · filtros parametrizados
-   ===================================================================== */
+/* ---------------------------------------------------------------------
+   6. Productos más vendidos (función de ventana para el ranking)
+   --------------------------------------------------------------------- */
+CREATE VIEW dbo.vw_productos_mas_vendidos
+AS
+SELECT od.product_id,
+       p.name        AS producto_nombre,
+       b.name        AS marca,
+       cat.categoria AS categoria,
+       SUM(od.quantity) AS unidades_vendidas,
+       SUM(od.amount_total) AS ingresos,
+       RANK() OVER (ORDER BY SUM(od.quantity) DESC)    AS puesto_unidades,
+       RANK() OVER (ORDER BY SUM(od.amount_total) DESC) AS puesto_ingresos
+FROM dbo.order_details od
+JOIN dbo.[order] o   ON o.id = od.order_id
+JOIN dbo.products p   ON p.id = od.product_id
+JOIN dbo.brands b     ON b.id = p.brand
+OUTER APPLY (
+    SELECT MIN(c.name) AS categoria
+    FROM dbo.product_categories pc
+    JOIN dbo.categories c ON c.id = pc.category_id
+    WHERE pc.product_id = p.id
+) cat
+WHERE o.status NOT IN (N'cancelled', N'refunded')
+GROUP BY od.product_id, p.name, b.name, cat.categoria;
+GO
 
-SET NOCOUNT ON;
+/* ---------------------------------------------------------------------
+   5. Rentabilidad (usa el costo histórico del detalle, no el del catálogo)
+   --------------------------------------------------------------------- */
+CREATE VIEW dbo.vw_rentabilidad
+AS
+SELECT od.product_id,
+       p.name            AS producto_nombre,
+       b.name            AS marca,
+       cat.categoria     AS categoria,
+       SUM(od.amount_total)   AS ingresos,
+       SUM(od.unit_cost * od.quantity) AS costo_historico,
+       SUM(od.amount_total) - SUM(od.unit_cost * od.quantity) AS utilidad_bruta,
+       SUM(od.quantity)       AS unidades_vendidas
+FROM dbo.order_details od
+JOIN dbo.[order] o   ON o.id = od.order_id
+JOIN dbo.products p   ON p.id = od.product_id
+JOIN dbo.brands b     ON b.id = p.brand
+OUTER APPLY (
+    SELECT MIN(c.name) AS categoria
+    FROM dbo.product_categories pc
+    JOIN dbo.categories c ON c.id = pc.category_id
+    WHERE pc.product_id = p.id
+) cat
+WHERE o.status NOT IN (N'cancelled', N'refunded')
+GROUP BY od.product_id, p.name, b.name, cat.categoria;
+GO
+
+/* ---------------------------------------------------------------------
+   3. Resumen comercial (un renglón por pedido)
+   --------------------------------------------------------------------- */
+CREATE VIEW dbo.vw_resumen_comercial
+AS
+SELECT o.id                AS pedido_id,
+       o.user_id           AS cliente_id,
+       u.username         AS cliente,
+       u.first_name + N' ' + u.last_name AS cliente_nombre,
+       o.status            AS estado,
+       o.created_at        AS fecha,
+       ISNULL(lg.numero_lineas, 0) AS numero_lineas,
+       ISNULL(lg.unidades, 0)       AS unidades,
+       o.subtotal,
+       o.discount_amount,
+       o.shipping_cost,
+       o.total_price       AS total
+FROM dbo.[order] o
+JOIN dbo.users u ON u.id = o.user_id
+OUTER APPLY (
+    SELECT COUNT(*)          AS numero_lineas,
+           SUM(od.quantity)   AS unidades
+    FROM dbo.order_details od
+    WHERE od.order_id = o.id
+) lg;
+GO
+
+/* ---------------------------------------------------------------------
+   4. Ventas mensuales (incluye los meses sin ventas)
+   --------------------------------------------------------------------- */
+CREATE VIEW dbo.vw_ventas_mensuales
+AS
+SELECT Y.anio,
+       M.mes,
+       ISNULL(v.total_vendido, 0)   AS total_vendido,
+       ISNULL(v.cantidad_pedidos, 0) AS cantidad_pedidos,
+       CASE WHEN ISNULL(v.cantidad_pedidos, 0) = 0
+            THEN 0
+            ELSE CAST(ROUND(ISNULL(v.total_vendido, 0) * 1.0 / v.cantidad_pedidos, 0) AS BIGINT)
+       END AS ticket_promedio
+FROM (
+    SELECT DISTINCT YEAR(o.created_at) AS anio
+    FROM dbo.[order] o
+    WHERE o.status NOT IN (N'cancelled', N'refunded')
+) Y
+CROSS JOIN (
+    SELECT v.n AS mes
+    FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12)) AS v(n)
+) M
+OUTER APPLY (
+    SELECT SUM(od.amount_total) AS total_vendido,
+           COUNT(DISTINCT o.id) AS cantidad_pedidos
+    FROM dbo.[order] o
+    JOIN dbo.order_details od ON od.order_id = o.id
+    WHERE o.status NOT IN (N'cancelled', N'refunded')
+      AND YEAR(o.created_at) = Y.anio
+      AND MONTH(o.created_at) = M.mes
+) v;
+GO
+
+-- ===== Procedimientos de auditoría y reportes =====
+CREATE PROCEDURE dbo.sp_auditoria_listar
+    @entidad    NVARCHAR(50) = NULL,
+    @entidad_id BIGINT        = NULL,
+    @desde      DATE          = NULL,
+    @hasta      DATE          = NULL,
+    @offset     INT           = 0,
+    @limit      INT           = 100
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    IF @limit IS NULL OR @limit <= 0 OR @limit > 500
+        THROW 50006, '[PARAMETRO_INVALIDO] El límite debe estar entre 1 y 500.', 1;
+
+    SELECT al.id,
+           al.entity_name,
+           al.entity_id,
+           al.field_name,
+           al.old_value,
+           al.new_value,
+           al.changed_by,
+           al.changed_at,
+           al.product_id,
+           al.action
+    FROM dbo.audit_log al
+    WHERE (@entidad    IS NULL OR al.entity_name = @entidad)
+      AND (@entidad_id IS NULL OR al.entity_id = @entidad_id)
+      AND (@desde      IS NULL OR CAST(al.changed_at AS DATE) >= @desde)
+      AND (@hasta      IS NULL OR CAST(al.changed_at AS DATE) <= @hasta)
+    ORDER BY al.changed_at DESC, al.id DESC
+    OFFSET ISNULL(@offset, 0) ROWS FETCH NEXT @limit ROWS ONLY;
+END
+GO
+
+/* Auditoría de la regla: una fila con los conteos de inconsistencias. */
+CREATE PROCEDURE dbo.sp_envios_auditar_regla
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    SELECT
+        (SELECT COUNT(*) FROM dbo.[order] o
+          WHERE o.shipping_cost <> dbo.fn_envio_costo(o.subtotal)) AS pedidos_envio_incorrecto,
+        (SELECT COUNT(*) FROM dbo.[order] o
+          WHERE o.total_price <> o.subtotal - o.discount_amount + o.shipping_cost) AS pedidos_total_incorrecto,
+        (SELECT COUNT(*) FROM dbo.shipping s
+          JOIN dbo.[order] o ON o.id = s.order_id
+          WHERE s.shipping_cost <> o.shipping_cost) AS envios_incorrectos,
+        (SELECT COUNT(*) FROM dbo.payment p
+          JOIN dbo.[order] o ON o.id = p.order_id
+          WHERE p.amount <> o.total_price) AS pagos_incorrectos,
+        (SELECT COUNT(*) FROM dbo.[order]) AS pedidos_totales,
+        (SELECT COUNT(*) FROM dbo.shipping_rule
+          WHERE rule_code = N'envio_subtotal' AND rate = 0.0800) AS regla_configurada;
+END
 GO
 
 /* ---------------------------------------------------------------------
    R1 · Top 5 clientes por monto comprado
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r1_top_clientes
+CREATE PROCEDURE dbo.sp_reporte_r1_top_clientes
     @desde DATE = NULL,
     @hasta DATE = NULL
 AS
@@ -53,11 +241,46 @@ END
 GO
 
 /* ---------------------------------------------------------------------
+   R10 · Resumen de pedidos con filtros parametrizados
+   --------------------------------------------------------------------- */
+CREATE PROCEDURE dbo.sp_reporte_r10_resumen_pedidos
+    @desde      DATE         = NULL,
+    @hasta      DATE         = NULL,
+    @estado     NVARCHAR(25) = NULL,
+    @cliente_id BIGINT       = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    SELECT o.id                                          AS pedido_id,
+           o.user_id                                     AS cliente_id,
+           u.first_name + N' ' + u.last_name             AS cliente_nombre,
+           o.status                                      AS estado,
+           ISNULL(lg.numero_lineas, 0)                  AS numero_lineas,
+           o.total_price                                 AS total,
+           CONVERT(VARCHAR(10), o.created_at, 23)        AS fecha
+    FROM dbo.[order] o
+    JOIN dbo.users u ON u.id = o.user_id
+    OUTER APPLY (
+        SELECT COUNT(*) AS numero_lineas
+        FROM dbo.order_details od
+        WHERE od.order_id = o.id
+    ) lg
+    WHERE (@desde      IS NULL OR CAST(o.created_at AS DATE) >= @desde)
+      AND (@hasta      IS NULL OR CAST(o.created_at AS DATE) <= @hasta)
+      AND (@estado     IS NULL OR o.status = @estado)
+      AND (@cliente_id IS NULL OR o.user_id = @cliente_id)
+    ORDER BY o.created_at DESC, o.id DESC;
+END
+GO
+
+/* ---------------------------------------------------------------------
    R2 · Matriz cliente × categoría (total comprado por cada cliente y
         categoría). La forma matricial en columnas se expone además en
         la vista `dbo.vw_matriz_cliente_categoria`.
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r2_matriz_cliente_categoria
+CREATE PROCEDURE dbo.sp_reporte_r2_matriz_cliente_categoria
     @desde DATE = NULL,
     @hasta DATE = NULL
 AS
@@ -88,7 +311,7 @@ GO
 /* ---------------------------------------------------------------------
    R3 · Ventas mensuales por marca (incluye los meses sin ventas)
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r3_ventas_mensuales_marca
+CREATE PROCEDURE dbo.sp_reporte_r3_ventas_mensuales_marca
     @anio INT
 AS
 BEGIN
@@ -126,7 +349,7 @@ GO
 /* ---------------------------------------------------------------------
    R4 · Evolución mensual: ventas, pedidos y ticket promedio
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r4_evolucion_mensual
+CREATE PROCEDURE dbo.sp_reporte_r4_evolucion_mensual
     @anio INT
 AS
 BEGIN
@@ -163,7 +386,7 @@ GO
 /* ---------------------------------------------------------------------
    R5 · Productos más vendidos: top N por unidades y top N por ingresos
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r5_productos_mas_vendidos
+CREATE PROCEDURE dbo.sp_reporte_r5_productos_mas_vendidos
     @anio  INT,
     @top_n INT = 10
 AS
@@ -246,7 +469,7 @@ GO
 /* ---------------------------------------------------------------------
    R6 · Inventario crítico
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r6_inventario_critico
+CREATE PROCEDURE dbo.sp_reporte_r6_inventario_critico
     @bodega_id BIGINT = NULL
 AS
 BEGIN
@@ -274,7 +497,7 @@ GO
 /* ---------------------------------------------------------------------
    R7 · Rentabilidad: ingresos, costo histórico y utilidad bruta
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r7_rentabilidad
+CREATE PROCEDURE dbo.sp_reporte_r7_rentabilidad
     @anio       INT,
     @categoria_id BIGINT = NULL
 AS
@@ -315,7 +538,7 @@ GO
 /* ---------------------------------------------------------------------
    R8 · Clientes sin compras en el rango (o que nunca han comprado)
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r8_clientes_sin_compras
+CREATE PROCEDURE dbo.sp_reporte_r8_clientes_sin_compras
     @desde DATE = NULL,
     @hasta DATE = NULL
 AS
@@ -353,7 +576,7 @@ GO
 /* ---------------------------------------------------------------------
    R9 · Comparación temporal: ventas del mes y variación con LAG
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r9_comparacion_temporal
+CREATE PROCEDURE dbo.sp_reporte_r9_comparacion_temporal
     @anio INT
 AS
 BEGIN
@@ -397,71 +620,17 @@ BEGIN
 END
 GO
 
-/* ---------------------------------------------------------------------
-   R10 · Resumen de pedidos con filtros parametrizados
-   --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE dbo.sp_reporte_r10_resumen_pedidos
-    @desde      DATE         = NULL,
-    @hasta      DATE         = NULL,
-    @estado     NVARCHAR(25) = NULL,
-    @cliente_id BIGINT       = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SET XACT_ABORT ON;
-
-    SELECT o.id                                          AS pedido_id,
-           o.user_id                                     AS cliente_id,
-           u.first_name + N' ' + u.last_name             AS cliente_nombre,
-           o.status                                      AS estado,
-           ISNULL(lg.numero_lineas, 0)                  AS numero_lineas,
-           o.total_price                                 AS total,
-           CONVERT(VARCHAR(10), o.created_at, 23)        AS fecha
-    FROM dbo.[order] o
-    JOIN dbo.users u ON u.id = o.user_id
-    OUTER APPLY (
-        SELECT COUNT(*) AS numero_lineas
-        FROM dbo.order_details od
-        WHERE od.order_id = o.id
-    ) lg
-    WHERE (@desde      IS NULL OR CAST(o.created_at AS DATE) >= @desde)
-      AND (@hasta      IS NULL OR CAST(o.created_at AS DATE) <= @hasta)
-      AND (@estado     IS NULL OR o.status = @estado)
-      AND (@cliente_id IS NULL OR o.user_id = @cliente_id)
-    ORDER BY o.created_at DESC, o.id DESC;
-END
-GO
-
-/* ---------------------------------------------------------------------
-   El rol de aplicación también puede ejecutar los reportes analíticos
-   (los procedimientos de V3 ya tienen EXECUTE concedido).
-   --------------------------------------------------------------------- */
-IF EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'LudikardAppRole' AND type = N'R')
-BEGIN
-    DECLARE @stmt NVARCHAR(MAX);
-
-    DECLARE proc_cur CURSOR LOCAL FAST_FORWARD FOR
-        SELECT QUOTENAME(SCHEMA_NAME(p.schema_id)) + N'.' + QUOTENAME(p.name)
-        FROM sys.procedures p
-        WHERE p.schema_id = SCHEMA_ID(N'dbo')
-          AND p.name LIKE N'sp[_]reporte[_]%';
-
-    DECLARE @objname NVARCHAR(300);
-
-    OPEN proc_cur;
-    FETCH NEXT FROM proc_cur INTO @objname;
-
-    WHILE @@FETCH_STATUS = 0
-    BEGIN
-        SET @stmt = N'GRANT EXECUTE ON OBJECT::' + @objname + N' TO [LudikardAppRole];';
-        EXEC sp_executesql @stmt;
-        FETCH NEXT FROM proc_cur INTO @objname;
-    END
-
-    CLOSE proc_cur;
-    DEALLOCATE proc_cur;
-END
-GO
-
-PRINT 'Ludikard V6: reportes R1 a R10 creados.';
+-- ===== Permisos de ejecución de reportes =====
+GRANT EXECUTE ON OBJECT::dbo.sp_auditoria_listar TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_envios_auditar_regla TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r1_top_clientes TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r10_resumen_pedidos TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r2_matriz_cliente_categoria TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r3_ventas_mensuales_marca TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r4_evolucion_mensual TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r5_productos_mas_vendidos TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r6_inventario_critico TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r7_rentabilidad TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r8_clientes_sin_compras TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_reporte_r9_comparacion_temporal TO [LudikardAppRole];
 GO

@@ -89,10 +89,10 @@ class PromocionService:
             raise NotFoundError("La promoción no existe.")
         return promocion
 
-    def desactivar(self, connection: pyodbc.Connection, promocion_id: int) -> dict[str, Any]:
-        """Desactiva una promoción."""
+    def cambiar_estado(self, connection: pyodbc.Connection, promocion_id: int, is_active: bool) -> dict[str, Any]:
+        """Actualiza el estado de una promoción."""
         with translating_sql_errors():
-            self.repo.desactivar(connection, promocion_id)
+            self.repo.cambiar_estado(connection, promocion_id, is_active)
             promocion = self.repo.obtener_por_id(connection, promocion_id)
         if promocion is None:
             raise NotFoundError("La promoción no existe.")

@@ -162,6 +162,13 @@
   /* Iniciar sesión                                                      */
   /* ------------------------------------------------------------------ */
 
+  if (new URLSearchParams(window.location.search).get('aviso') === 'cuenta-suspendida') {
+    mostrarBanner('Tu cuenta está suspendida. Contacta a soporte si crees que es un error.');
+    var urlLogin = new URL(window.location.href);
+    urlLogin.searchParams.delete('aviso');
+    window.history.replaceState(null, '', urlLogin);
+  }
+
   function login() {
     var correo = loginEmail.value.trim();
     var clave = loginPassword.value;
@@ -286,19 +293,6 @@
   /* Buscador del header: lleva al catálogo con la búsqueda              */
   /* ------------------------------------------------------------------ */
 
-  var buscador = document.getElementById('busqueda-header');
-  if (buscador) {
-    buscador.addEventListener('keydown', function (evento) {
-      if (evento.key !== 'Enter') {
-        return;
-      }
-      evento.preventDefault();
-      var termino = buscador.value.trim();
-      window.location.href = termino
-        ? 'catalogo.html?busqueda=' + encodeURIComponent(termino)
-        : 'catalogo.html';
-    });
-  }
 
   /* ------------------------------------------------------------------ */
   /* KPI del pie: los tres números salen de `GET /productos`             */

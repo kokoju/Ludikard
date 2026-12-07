@@ -498,6 +498,7 @@ function submitMovement() {
         ' registrado • ' + definicion.action + '/' + cuerpo.reason;
     }
     Ludikard.ui.exito('Movimiento de inventario registrado.');
+    Ludikard.headerAdmin.refrescarBadges();
     return inventarioCargar();
   }).catch(function (error) {
     if (boton) { boton.disabled = false; }

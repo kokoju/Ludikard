@@ -12,56 +12,13 @@
   <link href="../css/base.css" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../js/tailwind.config.js"></script>
+<link rel="stylesheet" href="/shared/css/admin.css">
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased">
-  <aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="flex flex-col h-full overflow-y-auto">
-      <div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface">
-        <div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div>
-        <div>
-          <div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span><span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-code-sql text-tertiary-fixed bg-tertiary tracking-wide uppercase">SQL BACKOFFICE</span></div>
-          <p class="font-code-sql text-code-sql text-outline-variant text-[11px] leading-none mt-0.5">RDBMS CONTROL CENTER</p>
-        </div>
-      </div>
-      <nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" data-active-classes="bg-tertiary-container text-on-tertiary-container font-bold rounded-lg shadow-sm">
-        <div class="flex flex-col gap-1">
-          <span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="dashboard" href="dashboard.html">Dashboard</a>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="productos" href="productos.html">Productos</a>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="marcas" href="marcas.html">Marcas</a>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="gestion-de-categorias-y-mecanicas-(a4)" href="categorias.html">Categorías y Mecánicas</a>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="clientes" href="clientes.html">Clientes</a>
-        </div>
-        <div class="flex flex-col gap-1">
-          <span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="pedidos" href="pedidos.html">Pedidos</a>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="control-de-inventario-y-movimientos-(a7)" href="inventario.html">Inventario<span id="badge-inventario-bajo-minimo" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-error text-on-error font-code-sql text-[10px] font-bold" title="Productos por debajo del stock mínimo"></span></a>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="promociones-y-cupones" href="promociones-y-cupones.html">Promociones y Cupones</a>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="moderacion-de-resenas-y-calificaciones-(a8)" href="resenas.html">Reseñas</a>
-        </div>
-        <div class="flex flex-col gap-1">
-          <span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span>
-          <a class="px-space-xs py-2 rounded-lg text-outline-variant hover:bg-on-surface/10 hover:text-inverse-on-surface transition-all font-body-md text-body-md" data-path="auditoria-transaccional-y-triggers-(a10)" href="auditoria.html">Auditoría</a>
-          <a class="px-space-xs py-2 rounded-lg transition-all font-body-md text-body-md bg-tertiary-container text-on-tertiary-container font-bold shadow-sm" data-path="reportes" href="reportes.html">Reportes (5 Informes)</a>
-        </div>
-      </nav>
-    </div>
-    <div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span>Ludikard Admin</span></div>
-  </aside>
+<body class="admin-shell bg-background font-body-md text-on-surface antialiased">
+  <aside data-admin-menu></aside>
 
-  <div class="pl-72 flex flex-col min-h-screen">
-    <header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter">
-      <div class="flex items-center gap-space-md"><div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div><div class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span id="admin-api-punto-cabecera" class="w-2 h-2 rounded-full bg-tertiary-fixed inline-block"></span><span id="admin-api-estado-cabecera" class="text-on-surface-variant font-semibold">Comprobando API…</span></div></div>
-      <div class="flex items-center gap-space-md">
-        <a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a>
-        <div class="h-5 w-px bg-outline-variant/30"></div>
-        <div class="flex items-center gap-space-xs">
-          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
-          <div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold"><span id="admin-nombre">Administrador</span></div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none"><span id="admin-correo">Sesión de administración</span></div></div>
-        </div>
-        <button id="cerrar-sesion-admin" class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-on-surface-variant hover:text-error transition-colors" title="Cerrar Sesión" type="button"><span class="material-symbols-outlined text-[16px]">logout</span><span>Cerrar Sesión</span></button>
-      </div>
-    </header>
+  <div class="admin-frame pl-72 flex flex-col min-h-screen">
+    <header data-admin-cabecera></header>
 
     <main class="w-full pt-16 bg-background flex-1 px-gutter py-space-lg">
       <div class="flex flex-col w-full">
@@ -74,7 +31,7 @@
         </div>
 
         <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-lg flex flex-col gap-space-md">
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-space-xs items-end">
+          <div id="reportesFiltros" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-space-xs items-end">
             <div id="reportesWrapDesde" class="xl:col-span-2">
               <label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-1" for="reportesDesde">Desde</label>
               <input id="reportesDesde" class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest" type="date">
@@ -85,7 +42,7 @@
             </div>
             <div id="reportesWrapAnio" class="xl:col-span-2">
               <label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-1" for="reportesAnio">Año</label>
-              <input id="reportesAnio" class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest" min="2000" max="2100" type="number">
+              <input id="reportesAnio" class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest" min="2000" max="2100" type="number" required>
             </div>
             <div id="reportesWrapCategoria" class="xl:col-span-2">
               <label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-1" for="reportesCategoria">Categoría</label>
@@ -99,6 +56,14 @@
               <label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-1" for="reportesEstado">Estado</label>
               <select id="reportesEstado" class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest"><option value="">Todos</option></select>
             </div>
+            <div id="reportesWrapTopN" class="xl:col-span-2 hidden">
+              <label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-1" for="reportesTopN">Entradas por ranking</label>
+              <input id="reportesTopN" class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm text-on-surface" min="1" max="100" required type="number">
+            </div>
+            <div id="reportesWrapCliente" class="xl:col-span-2 hidden">
+              <label class="block font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold mb-1" for="reportesCliente">ID cliente</label>
+              <input id="reportesCliente" class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm text-on-surface" min="1" max="9007199254740991" type="number">
+            </div>
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
             <p id="reportesNotaFiltros" class="font-body-sm text-[11px] text-on-surface-variant">Los filtros visibles se aplican a las fuentes compatibles del informe activo.</p>
@@ -109,12 +74,7 @@
           </div>
         </div>
 
-        <div id="reportesPestanas" class="flex items-center gap-space-xs overflow-x-auto pb-1 scrollbar-none border-b border-surface-container mb-space-md" role="tablist" aria-label="Informes disponibles">
-          <button id="reportesTab1" class="px-space-md py-2 rounded-lg font-title-sm text-title-sm font-bold bg-primary text-on-primary shadow-sm flex items-center gap-2 whitespace-nowrap" type="button" data-reporte="1" role="tab" aria-selected="true">1. Ventas</button>
-          <button id="reportesTab2" class="px-space-md py-2 rounded-lg font-title-sm text-title-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all flex items-center gap-2 whitespace-nowrap" type="button" data-reporte="2" role="tab" aria-selected="false">2. Rentabilidad</button>
-          <button id="reportesTab3" class="px-space-md py-2 rounded-lg font-title-sm text-title-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all flex items-center gap-2 whitespace-nowrap" type="button" data-reporte="3" role="tab" aria-selected="false">3. Inventario crítico</button>
-          <button id="reportesTab6" class="px-space-md py-2 rounded-lg font-title-sm text-title-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all flex items-center gap-2 whitespace-nowrap" type="button" data-reporte="6" role="tab" aria-selected="false">6. Clientes</button>
-          <button id="reportesTab10" class="px-space-md py-2 rounded-lg font-title-sm text-title-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all flex items-center gap-2 whitespace-nowrap" type="button" data-reporte="10" role="tab" aria-selected="false">10. Reembolsos</button>
+        <div id="reportesPestanas" class="flex flex-wrap items-center gap-space-xs pb-1 border-b border-surface-container mb-space-md" role="tablist" aria-label="Informes disponibles">
         </div>
 
         <section class="mb-space-lg">
@@ -122,11 +82,11 @@
           <div id="reportesKpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md"></div>
         </section>
 
-        <div id="reportesPanelActivo" class="flex flex-col gap-space-lg"></div>
+        <div id="reportesPanelActivo" role="tabpanel" class="flex flex-col gap-space-lg"></div>
       </div>
     </main>
 
-    <footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer>
+    <footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard</span></div><div></div></div></footer>
   </div>
 
   <!-- Capa común: scripts clásicos, sin módulos ES -->

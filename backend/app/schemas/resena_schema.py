@@ -29,12 +29,18 @@ class ResenaActualizar(ResenaBase):
     """Datos para editar una reseña propia."""
 
 
+class ResenaPermiso(BaseModel):
+    puede_resenar: bool
+    ya_reseno: bool
+
+
 class ResenaRespuesta(BaseModel):
     """Reseña devuelta por la API."""
 
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    compra_verificada: bool | None = None
     product_id: int
     user_id: int
     user_name: str | None = None
@@ -42,6 +48,12 @@ class ResenaRespuesta(BaseModel):
     content: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+
+class ResenaPropia(ResenaRespuesta):
+    product_name: str
+    product_active: bool
+    image_url: str | None = None
 
 
 class ResenaModeracionRespuesta(ResenaRespuesta):

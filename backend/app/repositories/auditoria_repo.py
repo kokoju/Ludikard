@@ -10,7 +10,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql` y `database/sql/06_reportes.sql`).
 #
 #   - sp_auditoria_listar: @entidad, @entidad_id, @desde, @hasta, @offset, @limit
 # ---------------------------------------------------------------------------

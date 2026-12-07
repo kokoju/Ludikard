@@ -37,8 +37,14 @@
   /* Elementos de la pantalla                                             */
   /* ------------------------------------------------------------------ */
 
+  var historialAvatares = document.getElementById('perfil-avatares');
+  var plantillaAvatar = document.getElementById('perfil-avatar-plantilla');
+  var consultaAvatar = 0;
   var avatarDisplay = document.getElementById('avatarDisplay');
-  var avatarIniciales = document.getElementById('avatarIniciales');
+  var contenedorPrevio = document.getElementById('avatar-vista-previa');
+  var imagenPrevia = document.getElementById('avatar-imagen-previa');
+  var estadoPrevio = document.getElementById('avatar-estado-previa');
+  var esperaPrevia;
   var perfilNombre = document.getElementById('perfil-nombre');
   var perfilRol = document.getElementById('perfil-rol');
   var perfilUltimoIngreso = document.getElementById('perfil-ultimo-ingreso');
@@ -108,16 +114,6 @@
     }
   }
 
-  function iniciales(nombre) {
-    var partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
-    if (!partes.length) {
-      return '—';
-    }
-    var primera = partes[0].charAt(0);
-    var segunda = partes.length > 1 ? partes[1].charAt(0) : '';
-    return (primera + segunda).toUpperCase();
-  }
-
   /** El backend guarda el teléfono con prefijo (+506…): se separa para mostrarlo. */
   function telefonoSinPrefijo(valor) {
     var textoTel = String(valor || '').trim();
@@ -128,33 +124,6 @@
       return textoTel.slice(3);
     }
     return textoTel;
-  }
-
-  function pintarAvatar(url, nombre) {
-    var hayUrl = Boolean(url);
-    if (avatarDisplay) {
-      if (hayUrl) {
-        avatarDisplay.setAttribute('src', url);
-        avatarDisplay.classList.remove('hidden');
-        avatarDisplay.onerror = function () {
-          ui.imagenRespaldo(this);
-          if (avatarIniciales) {
-            avatarIniciales.classList.remove('hidden');
-          }
-        };
-      } else {
-        avatarDisplay.removeAttribute('src');
-        avatarDisplay.classList.add('hidden');
-      }
-    }
-    if (avatarIniciales) {
-      texto(avatarIniciales, iniciales(nombre));
-      if (hayUrl) {
-        avatarIniciales.classList.add('hidden');
-      } else {
-        avatarIniciales.classList.remove('hidden');
-      }
-    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -189,7 +158,8 @@
       inputAvatar.value = perfil.avatar_url || '';
     }
     estado.correoOriginal = perfil.email || '';
-    pintarAvatar(perfil.avatar_url, nombre);
+    cancelarPreviaAvatar();
+    L.avatarCliente.pintar(avatarDisplay, perfil.avatar_url, nombre);
   }
 
   function cargarPerfil() {
@@ -202,6 +172,54 @@
     });
   }
 
+  async function cargarAvatares() {
+    var consulta = ++consultaAvatar;
+    var usuario = L.auth.getUsuario();
+    if (!usuario) {
+      historialAvatares.replaceChildren();
+      return;
+    }
+    L.ui.cargando(historialAvatares, {mensaje: 'Cargando avatares…'});
+    try {
+      var filas = await L.api.request('GET', '/usuarios/perfil/avatares', {timeoutMs: 12000});
+      if (consulta !== consultaAvatar) {
+        return;
+      }
+      historialAvatares.replaceChildren();
+      if (!filas.length) {
+        L.ui.vacio(historialAvatares, {mensaje: 'Aún no has guardado ningún avatar'});
+        return;
+      }
+      var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ');
+      filas.forEach(function (avatar) {
+        var clon = plantillaAvatar.content.cloneNode(true);
+        var figura = clon.firstElementChild;
+        figura.dataset.avatarActivo = String(avatar.is_active);
+        if (avatar.is_active) figura.classList.add('ring-2', 'ring-primary');
+        texto(clon.querySelector('[data-historial-estado]'), avatar.is_active ? 'Activo' : 'Anterior');
+        texto(clon.querySelector('[data-historial-fecha]'), L.format.fechaHora(avatar.uploaded_at));
+        historialAvatares.appendChild(clon);
+        L.avatarCliente.pintar(figura.querySelector('[data-historial-avatar]'), avatar.avatar_url, nombre);
+      });
+    } catch (error) {
+      if (consulta === consultaAvatar) {
+        L.ui.error(historialAvatares, {mensaje: mensajeError(error, 'No se pudieron cargar tus avatares.'), reintentar: cargarAvatares});
+      }
+    }
+  }
+
+  var mensajeAvatar = 'Usa una URL HTTP o HTTPS válida de una imagen JPG, JPEG, PNG, WebP o GIF.';
+
+  function avatarValido(valor) {
+    try {
+      var url = new URL(valor);
+      return /^https?:\/\/[^/]/i.test(valor) && !/[\s\\]/.test(valor) &&
+        !url.username && !url.password && /\.(jpe?g|png|webp|gif)$/i.test(url.pathname);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function guardarPerfil(evento) {
     evento.preventDefault();
     var cuerpo = {
@@ -209,17 +227,22 @@
       last_name: inputApellidos ? inputApellidos.value.trim() : '',
       email: inputEmail ? inputEmail.value.trim() : '',
       phone_number: '+506' + telefonoSinPrefijo(inputTelefono ? inputTelefono.value : ''),
-      avatar_url: inputAvatar && inputAvatar.value.trim() ? inputAvatar.value.trim() : null
+      avatar_url: inputAvatar ? inputAvatar.value.trim() || null : null
     };
+    if (estado.perfil && cuerpo.avatar_url === estado.perfil.avatar_url) {
+      delete cuerpo.avatar_url;
+    }
+    if (cuerpo.avatar_url && !avatarValido(cuerpo.avatar_url)) {
+      ui.fallo(mensajeAvatar);
+      inputAvatar.focus();
+      return;
+    }
     if (btnGuardar) {
       btnGuardar.disabled = true;
     }
     L.api.request('PUT', '/usuarios/perfil', {body: cuerpo}).then(function (perfil) {
       pintarPerfil(perfil);
       L.auth.actualizarUsuario(perfil);
-      if (L.headerCliente) {
-        L.headerCliente.pintarUsuario();
-      }
       if (perfil.email !== estado.correoOriginal) {
         ui.exito('Perfil actualizado. Tu correo de inicio de sesión ahora es ' + perfil.email + '.');
       } else {
@@ -247,13 +270,37 @@
     });
   }
 
+  function cancelarPreviaAvatar() {
+    window.clearTimeout(esperaPrevia);
+    contenedorPrevio.classList.add('hidden');
+    contenedorPrevio.classList.remove('flex');
+    imagenPrevia.replaceChildren();
+    texto(estadoPrevio, '');
+  }
+
   function vistaPrevia() {
-    var url = inputAvatar ? inputAvatar.value.trim() : '';
+    cancelarPreviaAvatar();
+    var url = inputAvatar.value.trim();
     if (!url) {
-      ui.fallo('Escribe la URL de la imagen para verla.');
       return;
     }
-    pintarAvatar(url, estado.perfil ? [estado.perfil.first_name, estado.perfil.last_name].join(' ') : '');
+    contenedorPrevio.classList.remove('hidden');
+    contenedorPrevio.classList.add('flex');
+    var usuario = estado.perfil || {};
+    var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ');
+    if (!avatarValido(url)) {
+      L.avatarCliente.pintar(imagenPrevia, null, nombre);
+      texto(estadoPrevio, mensajeAvatar);
+      return;
+    }
+    L.avatarCliente.pintar(imagenPrevia, url, nombre, function (estadoImagen) {
+      var mensajes = {
+        carga: 'Cargando vista previa…',
+        lista: 'Vista previa del avatar',
+        error: 'No se pudo cargar la vista previa del avatar.'
+      };
+      texto(estadoPrevio, mensajes[estadoImagen]);
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -487,6 +534,10 @@
   }
   if (btnVistaPrevia) {
     btnVistaPrevia.addEventListener('click', vistaPrevia);
+    inputAvatar.addEventListener('input', function () {
+      cancelarPreviaAvatar();
+      esperaPrevia = window.setTimeout(vistaPrevia, 250);
+    });
   }
   if (inputEmail) {
     inputEmail.addEventListener('input', function () {
@@ -526,5 +577,19 @@
     return;
   }
   cargarPerfil();
+  cargarAvatares();
   cargarDirecciones();
+  window.addEventListener('ludikard:usuario', cargarAvatares);
+  window.addEventListener('storage', function (evento) {
+    if (evento.key === L.config.STORAGE_KEY || evento.key === null) {
+      cargarPerfil();
+      cargarAvatares();
+    }
+  });
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted) {
+      cargarPerfil();
+      cargarAvatares();
+    }
+  });
 })();

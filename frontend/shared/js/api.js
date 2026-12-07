@@ -295,14 +295,24 @@
     }
 
     var respuesta;
+    var datos;
+    var signal = ajustes.timeoutMs ? AbortSignal.timeout(ajustes.timeoutMs) : undefined;
     try {
       respuesta = await fetch(url, {
         method: String(metodo || 'GET').toUpperCase(),
         headers: cabeceras,
         body: cuerpo,
-        mode: 'cors'
+        mode: 'cors',
+        signal: signal
       });
+      datos = await leerCuerpo(respuesta);
+      if (signal) {
+        signal.throwIfAborted();
+      }
     } catch (error) {
+      if (signal && signal.aborted) {
+        throw new ApiError('La API tardó demasiado en responder.', {status: 0, code: 'tiempo_agotado'});
+      }
       throw new ApiError(MENSAJES_POR_ESTADO[0], {
         status: 0,
         code: 'error_red',
@@ -310,12 +320,12 @@
       });
     }
 
-    var datos = await leerCuerpo(respuesta);
-
     if (!respuesta.ok) {
       // 401: solo se cierra la sesión si la petición **era** autenticada
       // (se mandó el token) y el llamador no pidió manejarlo a mano.
-      if (respuesta.status === 401 && manejar401 && token) {
+      if (respuesta.status === 403 && datos && datos.code === 'ACCOUNT_SUSPENDED') {
+        cerrarSesionSuspendida(token);
+      } else if (respuesta.status === 401 && manejar401 && token) {
         cerrarSesion();
         window.location.href = Config.RUTAS.LOGIN;
       }
@@ -362,7 +372,9 @@
 
     if (!respuesta.ok) {
       var datos = await leerCuerpo(respuesta);
-      if (respuesta.status === 401 && token) {
+      if (respuesta.status === 403 && datos && datos.code === 'ACCOUNT_SUSPENDED') {
+        cerrarSesionSuspendida(token);
+      } else if (respuesta.status === 401 && token) {
         cerrarSesion();
         window.location.href = Config.RUTAS.LOGIN;
       }
@@ -382,6 +394,13 @@
       URL.revokeObjectURL(urlArchivo);
     }, 2000);
     return true;
+  }
+
+  function cerrarSesionSuspendida(token) {
+    if (token && token === tokenVigente()) {
+      cerrarSesion();
+      window.location.replace(Config.RUTAS.LOGIN + '?aviso=cuenta-suspendida');
+    }
   }
 
   /** Borra la sesión guardada (lo usa también `auth.logout`). */

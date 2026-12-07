@@ -10,7 +10,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/06_reportes.sql`).
 #
 #   - sp_reporte_r1_top_clientes: @desde, @hasta
 #   - sp_reporte_r2_matriz_cliente_categoria: @desde, @hasta

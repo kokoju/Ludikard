@@ -10,7 +10,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_inventario_registrar_movimiento: @producto_id, @bodega_id, @cantidad, @accion, @motivo, @usuario_id | OUTPUT @movimiento_id
 #   - sp_inventario_listar_stock: @busqueda, @producto_id, @bodega_id, @offset, @limit

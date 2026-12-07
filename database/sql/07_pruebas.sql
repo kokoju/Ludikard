@@ -1,17 +1,12 @@
+-- ===== Pruebas de aceptación SQL =====
 /* =====================================================================
-   Ludikard · V7 · Pruebas de aceptación de la capa de datos
+   Ludikard · 07 · Pruebas de aceptación de la capa de datos
    ---------------------------------------------------------------------
-   NOTA IMPORTANTE
-   Este script se ejecuta FUERA de una transacción de Flyway. Eso se
-   declara en el archivo contiguo `V7__tests.sql.conf`
-   (`executeInTransaction=false`), y es obligatorio: las fases negativas
-   llaman a procedimientos con `SET XACT_ABORT ON`, cuyo error invalida
-   (dooms) la transacción completa. Si Flyway abriera su propia
-   transacción, el `ROLLBACK` interno de los procedimientos la revertiría
-   y con ella se perderían las tablas temporales de trabajo de este
-   script.
+   Ejecutar sin una transacción externa: las fases negativas llaman a
+   procedimientos con SET XACT_ABORT ON que pueden revertirla y eliminar
+   las tablas temporales de trabajo de la prueba.
 
-   10 casos de prueba con veredicto PASS/FAIL. Cada caso es independiente
+   14 casos de prueba con veredicto PASS/FAIL. Cada caso es independiente
    y deja la base en el mismo estado en que la encontró:
 
    · Las fases positivas se ejecutan dentro de una transacción que se
@@ -84,7 +79,8 @@ CREATE TABLE #tmp_resenas (
     score      SMALLINT,
     content    NVARCHAR(500),
     created_at DATETIME2(7),
-    updated_at DATETIME2(7)
+    updated_at DATETIME2(7),
+    compra_verificada BIT
 );
 
 CREATE TABLE #tmp_conteo (
@@ -184,6 +180,7 @@ GO
    ===================================================================== */
 DECLARE @carrito_id BIGINT = NULL;
 DECLARE @items NVARCHAR(MAX), @subtotal BIGINT, @descuento BIGINT, @envio BIGINT, @total BIGINT, @lineas INT;
+DECLARE @producto_catan BIGINT, @producto_pandemic BIGINT;
 DECLARE @ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
 DECLARE @veredicto CHAR(4) = 'FAIL';
@@ -191,8 +188,14 @@ DECLARE @veredicto CHAR(4) = 'FAIL';
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = 1, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
-    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = 5, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
+    SELECT @producto_catan = id FROM dbo.products WHERE name = N'Catan: El juego';
+    SELECT @producto_pandemic = id FROM dbo.products WHERE name = N'Pandemic';
+
+    IF @producto_catan IS NULL OR @producto_pandemic IS NULL
+        THROW 50006, N'[PRUEBA] Los productos de referencia del carrito no existen en la semilla.', 1;
+
+    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = @producto_catan, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = 2, @producto_id = @producto_pandemic, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
     EXEC dbo.sp_carrito_aplicar_cupon @usuario_id = 2, @codigo = N'BIENVENIDA10';
 
     DELETE FROM #tmp_carrito;
@@ -307,6 +310,7 @@ GO
    T04 · Checkout: pedido, pago, envío, stock y auditoría de inventario
    ===================================================================== */
 DECLARE @pedido_id BIGINT = NULL, @carrito_id BIGINT = NULL;
+DECLARE @producto_cascadia BIGINT;
 DECLARE @stock_antes INT, @stock_despues INT;
 DECLARE @ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
@@ -315,11 +319,15 @@ DECLARE @veredicto CHAR(4) = 'FAIL';
 BEGIN TRY
     BEGIN TRANSACTION;
 
+    SELECT @producto_cascadia = id FROM dbo.products WHERE name = N'Cascadia';
+    IF @producto_cascadia IS NULL
+        THROW 50006, N'[PRUEBA] El producto Cascadia no existe en la semilla.', 1;
+
     SELECT @stock_antes = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 2 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
-    EXEC dbo.sp_carrito_agregar @usuario_id = 3, @producto_id = 2, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = 3, @producto_id = @producto_cascadia, @cantidad = 1, @carrito_id = @carrito_id OUTPUT;
 
     EXEC dbo.sp_pedidos_confirmar
          @usuario_id   = 3,
@@ -334,13 +342,13 @@ BEGIN TRY
 
     SELECT @stock_despues = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 2 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
     IF @stock_despues <> @stock_antes - 1
         THROW 50006, N'[PRUEBA] El stock no se descontó correctamente.', 1;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.audit_inventory
-                   WHERE order_id = @pedido_id AND product_id = 2
+                   WHERE order_id = @pedido_id AND product_id = @producto_cascadia
                      AND action = N'remove' AND reason = N'sale'
                      AND old_quantity = @stock_antes AND new_quantity = @stock_despues
                      AND quantity = 1)
@@ -391,6 +399,7 @@ GO
    T05 · Cancelación: reintegro de existencias una sola vez
    ===================================================================== */
 DECLARE @pedido_id BIGINT = NULL, @carrito_id BIGINT = NULL;
+DECLARE @producto_cascadia BIGINT;
 DECLARE @stock_antes INT, @stock_final INT;
 DECLARE @ok BIT = 0, @neg_ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
@@ -400,11 +409,15 @@ DECLARE @pedido_cancelado BIGINT, @dueno BIGINT;
 BEGIN TRY
     BEGIN TRANSACTION;
 
+    SELECT @producto_cascadia = id FROM dbo.products WHERE name = N'Cascadia';
+    IF @producto_cascadia IS NULL
+        THROW 50006, N'[PRUEBA] El producto Cascadia no existe en la semilla.', 1;
+
     SELECT @stock_antes = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 3 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
-    EXEC dbo.sp_carrito_agregar @usuario_id = 4, @producto_id = 3, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = 4, @producto_id = @producto_cascadia, @cantidad = 2, @carrito_id = @carrito_id OUTPUT;
 
     EXEC dbo.sp_pedidos_confirmar
          @usuario_id   = 4,
@@ -418,13 +431,13 @@ BEGIN TRY
 
     SELECT @stock_final = s.quantity
     FROM dbo.stock s
-    WHERE s.product_id = 3 AND s.warehouse_id = 1;
+    WHERE s.product_id = @producto_cascadia AND s.warehouse_id = 1;
 
     IF @stock_final <> @stock_antes
         THROW 50006, N'[PRUEBA] La cancelación no reintegró las existencias.', 1;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.audit_inventory
-                   WHERE order_id = @pedido_id AND product_id = 3
+                   WHERE order_id = @pedido_id AND product_id = @producto_cascadia
                      AND action = N'add' AND reason = N'return'
                      AND old_quantity = @stock_antes - 2 AND new_quantity = @stock_antes)
         THROW 50006, N'[PRUEBA] No se registró el reintegro de inventario de la cancelación.', 1;
@@ -481,13 +494,17 @@ GO
    T06 · Anti-sobreventa: stock insuficiente (50001)
    ===================================================================== */
 DECLARE @carrito_id BIGINT = NULL, @pedido_id BIGINT = NULL;
-DECLARE @producto_id BIGINT = 4, @usuario_id BIGINT = 5;
+DECLARE @producto_id BIGINT, @usuario_id BIGINT = 5;
 DECLARE @stock INT, @stock_final INT, @cantidad INT;
 DECLARE @ok BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
 DECLARE @veredicto CHAR(4) = 'FAIL';
 
 BEGIN TRY
+    SELECT @producto_id = id FROM dbo.products WHERE name = N'Azul';
+    IF @producto_id IS NULL
+        THROW 50006, N'[PRUEBA] El producto Azul no existe en la semilla.', 1;
+
     SELECT @stock = s.quantity
     FROM dbo.stock s
     WHERE s.product_id = @producto_id AND s.warehouse_id = 1;
@@ -608,11 +625,19 @@ GO
 /* =====================================================================
    T08 · Preventas: suscripción, duplicado, notificación y cancelación
    ===================================================================== */
-DECLARE @suscripcion_id BIGINT = NULL, @usuario_id BIGINT, @producto_id BIGINT = 28;
+DECLARE @suscripcion_id BIGINT = NULL, @usuario_id BIGINT, @producto_id BIGINT;
 DECLARE @ok BIT = 0, @neg_ok BIT = 0, @neg_ok_canal BIT = 0;
 DECLARE @detalle NVARCHAR(400) = N'';
 DECLARE @veredicto CHAR(4) = 'FAIL';
 DECLARE @usuario_dup BIGINT, @producto_dup BIGINT;
+
+SELECT TOP (1) @producto_id = id
+FROM dbo.products
+WHERE estado_lanzamiento = N'preventas' AND is_active = 1
+ORDER BY id;
+
+IF @producto_id IS NULL
+    THROW 50006, N'[PRUEBA] No hay un producto en preventa para la prueba.', 1;
 
 SELECT TOP (1) @usuario_id = u.id
 FROM dbo.users u
@@ -651,7 +676,7 @@ BEGIN TRY
                    WHERE id = @suscripcion_id AND estado = N'notificado' AND fecha_notificacion IS NOT NULL)
         THROW 50006, N'[PRUEBA] La preventa no quedó notificada.', 1;
 
-    EXEC dbo.sp_preventas_cancelar @suscripcion_id = @suscripcion_id;
+    EXEC dbo.sp_preventas_cancelar @suscripcion_id = @suscripcion_id, @usuario_id = @usuario_id;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.preventa_suscripcion WHERE id = @suscripcion_id AND estado = N'cancelado')
         THROW 50006, N'[PRUEBA] La preventa no quedó cancelada.', 1;
@@ -667,24 +692,22 @@ BEGIN CATCH
     SET @detalle = ERROR_MESSAGE();
 END CATCH;
 
--- Fase negativa: suscripción duplicada (50008) y canal inválido (50030).
-SELECT TOP (1) @usuario_dup = user_id, @producto_dup = product_id
+-- Una suscripción repetida devuelve el mismo ID. El canal inválido sigue rechazado.
+DECLARE @original BIGINT;
+SELECT TOP (1) @original = id, @usuario_dup = user_id, @producto_dup = product_id
 FROM dbo.preventa_suscripcion
+WHERE estado <> N'cancelado'
 ORDER BY id;
 
 BEGIN TRY
     EXEC dbo.sp_preventas_suscribir
-         @usuario_id      = @usuario_dup,
-         @producto_id     = @producto_dup,
-         @canal_preferido = N'correo',
-         @correo          = N'qa_preventa@ludikard.cr',
-         @suscripcion_id  = @suscripcion_id OUTPUT;
+         @usuario_id = @usuario_dup, @producto_id = @producto_dup,
+         @canal_preferido = N'correo', @correo = N'qa_preventa@ludikard.cr',
+         @suscripcion_id = @suscripcion_id OUTPUT;
+    IF @suscripcion_id = @original SET @neg_ok = 1;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50008
-        SET @neg_ok = 1;
-    ELSE
-        SET @detalle = CONCAT(@detalle, N' | Preventa duplicada: ', ERROR_MESSAGE());
+    SET @detalle = CONCAT(@detalle, N' | Preventa repetida: ', ERROR_MESSAGE());
 END CATCH;
 
 BEGIN TRY
@@ -706,16 +729,16 @@ IF @ok = 1 AND @neg_ok = 1 AND @neg_ok_canal = 1
 BEGIN
     SET @veredicto = 'PASS';
     SET @detalle = CASE WHEN @detalle = N''
-                        THEN N'Ciclo de estados correcto; duplicado rechazado con 50008 y canal inválido con 50030.'
+                        THEN N'Ciclo de estados correcto; suscripción idempotente y canal inválido con 50030.'
                         ELSE @detalle END;
 END
 ELSE IF @detalle = N''
     SET @detalle = N'Una de las validaciones de preventa no devolvió el código esperado.';
 
 INSERT INTO #tmp_resultados (prueba, veredicto, detalle)
-VALUES (N'T08 · Preventas: ciclo de estados y rechazos (50008/50030)', @veredicto, @detalle);
+VALUES (N'T08 · Preventas: ciclo de estados, reintento y canal inválido', @veredicto, @detalle);
 
-PRINT CONCAT(N'[', @veredicto, N'] T08 · Preventas: ciclo de estados y rechazos (50008/50030)');
+PRINT CONCAT(N'[', @veredicto, N'] T08 · Preventas: ciclo de estados, reintento y canal inválido');
 GO
 
 /* =====================================================================
@@ -803,10 +826,10 @@ BEGIN TRY
         THROW 50006, N'[PRUEBA] La reseña no devolvió identificador.', 1;
 
     DELETE FROM #tmp_resenas;
-    INSERT INTO #tmp_resenas (id, product_id, user_id, user_name, score, content, created_at, updated_at)
+    INSERT INTO #tmp_resenas (id, product_id, user_id, user_name, score, content, created_at, updated_at, compra_verificada)
     EXEC dbo.sp_resenas_listar_por_producto @producto_id = @producto_id;
 
-    IF NOT EXISTS (SELECT 1 FROM #tmp_resenas WHERE id = @resena_id AND score = 5)
+    IF NOT EXISTS (SELECT 1 FROM #tmp_resenas WHERE id = @resena_id AND score = 5 AND compra_verificada = 1)
         THROW 50006, N'[PRUEBA] La reseña no aparece en el listado del producto.', 1;
 
     EXEC dbo.sp_Resenas_DescartarSpam @resena_id = @resena_id;
@@ -912,6 +935,151 @@ PRINT CONCAT(N'[', @veredicto, N'] T10 · Reseñas (compra obligatoria) y respue
 GO
 
 /* =====================================================================
+   T11 · Inventario de imágenes y reglas de envío de la semilla
+   ---------------------------------------------------------------------
+   Valida dos invariantes que dependen de los datos reales de 02_datos.sql:
+     1. Cada producto tiene exactamente una imagen principal.
+     2. Los precios y existencias usados por las pruebas siguen vigentes.
+
+   ===================================================================== */
+DECLARE @imagenes_invalidas INT;
+DECLARE @referencias_invalidas INT;
+DECLARE @detalle NVARCHAR(400) = N'';
+DECLARE @veredicto CHAR(4) = 'FAIL';
+
+SELECT @imagenes_invalidas = COUNT(*)
+FROM dbo.products p
+WHERE p.is_active = 1
+  AND (SELECT COUNT(*)
+       FROM dbo.product_images pi
+       JOIN dbo.files f ON f.id = pi.image_id
+       WHERE pi.product_id = p.id AND pi.number_image = 1) <> 1;
+
+SELECT @referencias_invalidas = COUNT(*)
+FROM (VALUES
+    (N'Catan: El juego', 35000),
+    (N'Cascadia', 28000),
+    (N'Pandemic', 30000),
+    (N'Azul', 25000),
+    (N'Root', 24000)
+) AS refs(nombre, precio)
+LEFT JOIN dbo.products p ON p.name = refs.nombre AND p.price = refs.precio
+LEFT JOIN dbo.stock s ON s.product_id = p.id AND s.warehouse_id = 1
+WHERE p.id IS NULL OR s.quantity IS NULL;
+
+IF @imagenes_invalidas = 0 AND @referencias_invalidas = 0
+    SET @veredicto = 'PASS'
+ELSE
+BEGIN
+    SET @veredicto = 'FAIL';
+    SET @detalle = CONCAT(N'Productos sin imagen principal: ', @imagenes_invalidas,
+                          N'; referencias de producto o stock inválidas: ', @referencias_invalidas, N'.');
+END
+
+INSERT INTO #tmp_resultados (prueba, veredicto, detalle)
+VALUES (N'T11 · Imágenes de producto y referencias de la semilla', @veredicto, @detalle);
+
+PRINT CONCAT(N'[', @veredicto, N'] T11 · Imágenes de producto y referencias de la semilla');
+GO
+
+-- ===== T12 · Checkout de dos productos con una línea sin stock =====
+DECLARE @cliente BIGINT = 5, @carrito BIGINT, @pedido BIGINT, @error INT = 0;
+DECLARE @azul BIGINT = (SELECT id FROM dbo.products WHERE name = N'Azul');
+DECLARE @cascadia BIGINT = (SELECT id FROM dbo.products WHERE name = N'Cascadia');
+DECLARE @stock_azul INT = (SELECT quantity FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @azul);
+DECLARE @stock_cascadia INT = (SELECT quantity FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @cascadia);
+DECLARE @cantidad INT = @stock_azul + 1;
+DECLARE @pedidos INT = (SELECT COUNT(*) FROM dbo.[order]);
+DECLARE @movimientos INT = (SELECT COUNT(*) FROM dbo.audit_inventory);
+
+BEGIN TRY
+    EXEC dbo.sp_carrito_agregar @usuario_id = @cliente, @producto_id = @cascadia,
+        @cantidad = 1, @carrito_id = @carrito OUTPUT;
+    EXEC dbo.sp_carrito_agregar @usuario_id = @cliente, @producto_id = @azul,
+        @cantidad = @cantidad, @carrito_id = @carrito OUTPUT;
+    BEGIN TRY
+        EXEC dbo.sp_pedidos_confirmar @usuario_id = @cliente, @direccion_id = 4,
+            @metodo_pago = N'bank_transfer', @referencia = N'QA-T12-ROLLBACK',
+            @codigo_cupon = NULL, @pedido_id = @pedido OUTPUT;
+    END TRY
+    BEGIN CATCH
+        SET @error = ERROR_NUMBER();
+    END CATCH;
+
+    IF @error <> 50001 OR @pedido IS NOT NULL
+        OR (SELECT COUNT(*) FROM dbo.[order]) <> @pedidos
+        OR (SELECT COUNT(*) FROM dbo.audit_inventory) <> @movimientos
+        OR EXISTS (SELECT 1 FROM dbo.payment WHERE reference = N'QA-T12-ROLLBACK')
+        OR NOT EXISTS (SELECT 1 FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @azul AND quantity = @stock_azul)
+        OR NOT EXISTS (SELECT 1 FROM dbo.stock WHERE warehouse_id = 1 AND product_id = @cascadia AND quantity = @stock_cascadia)
+        THROW 50099, N'El checkout mixto modificó datos o no devolvió el error 50001.', 1;
+
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T12 · Checkout mixto', 'PASS', N'50001, sin pedido, pago, movimiento ni cambio de existencias.');
+END TRY
+BEGIN CATCH
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T12 · Checkout mixto', 'FAIL', ERROR_MESSAGE());
+END CATCH;
+
+EXEC dbo.sp_carrito_vaciar @usuario_id = @cliente;
+GO
+
+-- ===== T13 · Auditoría multi-fila y precios históricos =====
+DECLARE @objetivos TABLE (id BIGINT PRIMARY KEY, precio BIGINT);
+INSERT @objetivos (id, precio)
+SELECT TOP (2) p.id, p.price FROM dbo.products p
+WHERE EXISTS (SELECT 1 FROM dbo.order_details l WHERE l.product_id = p.id)
+ORDER BY p.id;
+DECLARE @historico TABLE (id BIGINT PRIMARY KEY, precio BIGINT);
+INSERT @historico (id, precio)
+SELECT l.id, l.price FROM dbo.order_details l JOIN @objetivos p ON p.id = l.product_id;
+DECLARE @auditoria BIGINT = ISNULL((SELECT MAX(id) FROM dbo.audit_log), 0);
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC sys.sp_set_session_context @key = N'ludikard_usuario_producto', @value = 1;
+    UPDATE p SET price = p.price + 100 FROM dbo.products p JOIN @objetivos a ON a.id = p.id;
+    IF @@ROWCOUNT <> 2 OR
+       (SELECT COUNT(*) FROM dbo.audit_log a JOIN @objetivos p ON p.id = a.entity_id
+        WHERE a.id > @auditoria AND a.entity_name = N'products' AND a.field_name = N'price'
+          AND TRY_CONVERT(BIGINT, a.old_value) = p.precio AND TRY_CONVERT(BIGINT, a.new_value) = p.precio + 100
+          AND a.changed_by = 1 AND a.changed_at IS NOT NULL) <> 2
+       OR EXISTS (SELECT id, precio FROM @historico
+                  EXCEPT SELECT id, price FROM dbo.order_details)
+        THROW 50099, N'La actualización de precios perdió auditoría o alteró el histórico.', 1;
+
+    ROLLBACK TRANSACTION;
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T13 · Auditoría y precio histórico', 'PASS', N'Dos filas auditadas con actor y valores; detalles históricos intactos.');
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    INSERT #tmp_resultados (prueba, veredicto, detalle)
+    VALUES (N'T13 · Auditoría y precio histórico', 'FAIL', ERROR_MESSAGE());
+END CATCH;
+EXEC sys.sp_set_session_context @key = N'ludikard_usuario_producto', @value = NULL;
+GO
+
+-- ===== T14 · Restricción UNIQUE observada directamente =====
+DECLARE @categoria VARCHAR(100) = (SELECT TOP (1) name FROM dbo.categories ORDER BY id);
+DECLARE @error INT = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.categories (name) VALUES (@categoria);
+    ROLLBACK TRANSACTION;
+END TRY
+BEGIN CATCH
+    SET @error = ERROR_NUMBER();
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+END CATCH;
+
+INSERT #tmp_resultados (prueba, veredicto, detalle)
+VALUES (N'T14 · Rechazo UNIQUE', CASE WHEN @error IN (2601, 2627) THEN 'PASS' ELSE 'FAIL' END,
+        CONCAT(N'Intento de duplicar el nombre de una categoría; error de SQL Server: ', @error, N'.'));
+GO
+
+/* =====================================================================
    Limpieza y resumen
    ---------------------------------------------------------------------
    Los carritos creados fuera de una transacción se eliminan: no tienen
@@ -934,8 +1102,9 @@ SELECT veredicto, COUNT(*) AS total
 FROM #tmp_resultados
 GROUP BY veredicto;
 
-IF EXISTS (SELECT 1 FROM #tmp_resultados WHERE veredicto = 'FAIL')
+IF (SELECT COUNT(*) FROM #tmp_resultados) <> 14
+   OR EXISTS (SELECT 1 FROM #tmp_resultados WHERE veredicto = 'FAIL')
     THROW 50099, '[PRUEBAS_FALLIDAS] Al menos un caso de prueba de la capa de datos falló; revise la tabla de resultados.', 1;
 
-PRINT 'Ludikard V7: las 10 pruebas de aceptación pasaron.';
+PRINT 'Ludikard 07: las 14 pruebas de aceptación pasaron.';
 GO

@@ -79,7 +79,7 @@
   /* ------------------------------------------------------------------ */
 
   var clienteNombre = document.getElementById('cliente-nombre');
-  var clienteIniciales = document.getElementById('cliente-iniciales');
+  var clienteAvatar = document.getElementById('cliente-avatar');
   var clienteId = document.getElementById('cliente-id');
   var clienteEmail = document.getElementById('cliente-email');
 
@@ -116,6 +116,7 @@
   var modalCancelacion = document.getElementById('cancellationModal');
   var motivoCancelacion = document.getElementById('motivo-cancelacion');
   var btnConfirmarCancelacion = document.getElementById('btn-confirmar-cancelacion');
+  var cancelacionError = document.getElementById('cancelacion-error');
   var cancelacionCodigo = document.getElementById('cancelacion-codigo');
   var cancelacionReferencia = document.getElementById('cancelacion-referencia');
 
@@ -178,16 +179,6 @@
     return METODOS_PAGO[metodo] || (metodo ? String(metodo) : '—');
   }
 
-  function iniciales(nombre) {
-    var partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
-    if (!partes.length) {
-      return '—';
-    }
-    var primera = partes[0].charAt(0);
-    var segunda = partes.length > 1 ? partes[1].charAt(0) : '';
-    return (primera + segunda).toUpperCase();
-  }
-
   /* ------------------------------------------------------------------ */
   /* Cliente (encabezado)                                                 */
   /* ------------------------------------------------------------------ */
@@ -196,7 +187,7 @@
     var usuario = L.auth.getUsuario() || {};
     var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ') || usuario.email || 'Cliente';
     texto(clienteNombre, nombre);
-    texto(clienteIniciales, iniciales(nombre));
+    L.avatarCliente.pintar(clienteAvatar, usuario.avatar_url, nombre);
     texto(clienteId, 'ID: ' + format.codigo(usuario.id, {prefijo: 'CLI', digitos: 0}));
     texto(clienteEmail, usuario.email || '—');
   }
@@ -233,7 +224,7 @@
       offset: paginacion.query().offset,
       limit: paginacion.query().limit
     };
-    return L.api.request('GET', '/pedidos', {query: query}).then(function (pedidos) {
+    return L.api.request('GET', '/pedidos', {query: query, timeoutMs: 12000}).then(function (pedidos) {
       var lista = Array.isArray(pedidos) ? pedidos : [];
       var visibles = paginacion.aplicar(lista);
       estado.pedidos = visibles;
@@ -483,18 +474,21 @@
       return;
     }
     var codigo = format.codigo(estado.pedidoAbierto.id);
+    texto(cancelacionError, '');
     texto(cancelacionCodigo, codigo);
     texto(cancelacionReferencia, codigo);
     if (motivoCancelacion) {
       motivoCancelacion.value = '';
     }
     mostrar(modalCancelacion);
+    motivoCancelacion.focus();
   }
 
   function confirmarCancelacion() {
-    if (!estado.pedidoAbierto) {
+    if (!estado.pedidoAbierto || btnConfirmarCancelacion.disabled) {
       return;
     }
+    texto(cancelacionError, '');
     var cuerpo = {};
     var motivo = motivoCancelacion ? motivoCancelacion.value.trim() : '';
     if (motivo) {
@@ -503,24 +497,33 @@
     if (btnConfirmarCancelacion) {
       btnConfirmarCancelacion.disabled = true;
     }
-    L.api.request('PUT', '/pedidos/' + encodeURIComponent(estado.pedidoAbierto.id) + '/cancelar', {body: cuerpo})
+    L.api.request('PUT', '/pedidos/' + encodeURIComponent(estado.pedidoAbierto.id) + '/cancelar', {body: cuerpo, timeoutMs: 12000})
       .then(function (pedido) {
         ocultar(modalCancelacion);
         ui.exito('Pedido cancelado.');
         pintarDetalle(pedido);
+        if (estado.filtros.estado && estado.filtros.estado !== pedido.status) {
+          seleccionarEstado(pedido.status);
+        }
         return cargarPedidos();
       })
       .catch(function (error) {
         if (error && error.status === 409) {
-          ui.fallo(mensajeError(error, 'No se pudo cancelar el pedido.'));
+          var mensaje = mensajeError(error, 'No se pudo cancelar el pedido.');
+          texto(cancelacionError, mensaje);
+          ui.fallo(mensaje);
         } else if (error && error.status === 422) {
           ui.pintarErroresValidacion(error, {'body.motivo': '#motivo-cancelacion'});
           ui.fallo(mensajeError(error, 'El motivo no es válido.'));
         } else {
-          ui.fallo(mensajeError(error, 'No se pudo cancelar el pedido.'));
+          var detalle = error && error.code === 'tiempo_agotado'
+            ? 'La API tardó demasiado. Revisa el estado del pedido antes de volver a intentar.'
+            : mensajeError(error, 'No se pudo cancelar el pedido.');
+          texto(cancelacionError, detalle);
+          ui.fallo(detalle);
         }
       })
-      .then(function () {
+      .finally(function () {
         if (btnConfirmarCancelacion) {
           btnConfirmarCancelacion.disabled = false;
         }
@@ -708,16 +711,23 @@
     cargarPedidos();
   }
 
+  function seleccionarEstado(nuevoEstado) {
+    document.querySelectorAll('[data-filter-estado]').forEach(function (boton) {
+      var activo = boton.getAttribute('data-filter-estado') === nuevoEstado;
+      ['bg-primary', 'text-on-primary', 'shadow-sm'].forEach(function (clase) {
+        boton.classList.toggle(clase, activo);
+      });
+      ['bg-surface-container', 'text-on-surface-variant'].forEach(function (clase) {
+        boton.classList.toggle(clase, !activo);
+      });
+    });
+    estado.filtros.estado = nuevoEstado;
+    paginacion.reiniciar();
+  }
+
   document.querySelectorAll('[data-filter-estado]').forEach(function (boton) {
     boton.addEventListener('click', function () {
-      document.querySelectorAll('[data-filter-estado]').forEach(function (otro) {
-        otro.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
-        otro.classList.add('bg-surface-container', 'text-on-surface-variant');
-      });
-      boton.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
-      boton.classList.remove('bg-surface-container', 'text-on-surface-variant');
-      estado.filtros.estado = boton.getAttribute('data-filter-estado') || '';
-      paginacion.reiniciar();
+      seleccionarEstado(boton.getAttribute('data-filter-estado') || '');
       cargarPedidos();
     });
   });
@@ -769,6 +779,13 @@
     return;
   }
   pintarCliente();
+  window.addEventListener('ludikard:usuario', pintarCliente);
+  window.addEventListener('storage', function (evento) {
+    if (evento.key === L.config.STORAGE_KEY || evento.key === null) pintarCliente();
+  });
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted) pintarCliente();
+  });
   cargarPedidos();
   cargarDevoluciones();
 })();

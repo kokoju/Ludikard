@@ -10,7 +10,7 @@ import pyodbc
 from app.database.session import call_procedure
 
 # -------------------------------------------------------------------------
-# Contrato con los procedimientos almacenados (`database/sql/migrations/`).
+# Contrato con los procedimientos almacenados (`database/sql/03_procedimientos.sql`).
 #
 #   - sp_direcciones_crear: @usuario_id, @province, @city, @zip_code, @line_1, @line_2, @latitude, @longitude | OUTPUT @direccion_id
 #   - sp_direcciones_listar: @usuario_id

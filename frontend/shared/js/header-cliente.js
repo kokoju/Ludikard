@@ -25,8 +25,8 @@
    | `cerrar-sesion` | cierra la sesión (no hay endpoint de logout) |
 
    El **badge y el total salen de `GET /carrito`**: nunca de un valor
-   quemado en el HTML. Con el carrito vacío el API devuelve solo el costo
-   de envío, así que se muestra ₡0.
+   quemado en el HTML. Con el carrito vacío el API devuelve envío y total
+   en ₡0.
 
    Se carga después de `ui.js` y antes del JS de la pantalla:
 
@@ -80,6 +80,51 @@
     texto(elemento(IDS.usuarioNombreMenu), nombre);
     texto(elemento(IDS.usuarioRol), rol);
     texto(elemento(IDS.usuarioRolMenu), rol);
+    pintarMenu(Boolean(usuario && usuario.role === 'admin'));
+    document.querySelectorAll('header [data-avatar-cliente]').forEach(function (avatar) {
+      if (avatar.dataset.avatarCliente === 'sesion') {
+        avatar.hidden = !usuario;
+      }
+      if (!avatar.hidden) {
+        Raiz.avatarCliente.pintar(avatar, usuario && usuario.avatar_url, usuario ? nombre : '');
+      }
+    });
+  }
+
+  function pintarMenu(esAdmin) {
+    var cerrar = elemento(IDS.cerrarSesion);
+    if (!cerrar || !cerrar.closest('header')) return;
+    var menu = cerrar.parentElement.parentElement;
+    menu.querySelectorAll('a[data-path="mis-pedidos"], a[data-path="mi-perfil"], a[data-path="direcciones"]').forEach(function (enlace) {
+      enlace.style.display = esAdmin ? 'none' : '';
+    });
+    var dashboard = menu.querySelector('[data-admin-dashboard]');
+    if (!dashboard && esAdmin) {
+      dashboard = document.createElement('a');
+      dashboard.setAttribute('data-admin-dashboard', '');
+      dashboard.href = Raiz.config.RUTAS.INICIO_ADMIN;
+      dashboard.className = 'block px-4 py-2 text-primary hover:bg-surface-container-low';
+      dashboard.textContent = 'Volver al dashboard';
+      menu.insertBefore(dashboard, cerrar.parentElement);
+    }
+    if (dashboard) dashboard.hidden = !esAdmin;
+  }
+
+  function sincronizarAvatar() {
+    var sesionInicial = Raiz.auth.getSesion();
+    if (!sesionInicial || !Raiz.auth.esCliente()) {
+      return;
+    }
+    var avatarInicial = sesionInicial.usuario.avatar_url;
+    Raiz.api.request('GET', '/usuarios/perfil', {timeoutMs: 8000}).then(function (perfil) {
+      var ahora = Raiz.auth.getSesion();
+      if (ahora && ahora.token === sesionInicial.token &&
+          ahora.usuario.avatar_url === avatarInicial && perfil.avatar_url !== avatarInicial) {
+        Raiz.auth.actualizarUsuario({avatar_url: perfil.avatar_url});
+      }
+    }).catch(function () {
+      // El avatar que ya estaba en la sesión sigue disponible si falla el refresco.
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -93,7 +138,7 @@
       return suma + (numero(item.quantity) || 0);
     }, 0);
     texto(elemento(IDS.carritoCantidad), Raiz.format.numero(unidades));
-    // Con el carrito vacío el API devuelve solo el costo de envío: se muestra ₡0.
+    // Con el carrito vacío el API devuelve envío y total en ₡0.
     var total = items.length && carrito && carrito.total !== undefined ? carrito.total : 0;
     texto(elemento(IDS.carritoTotal), Raiz.format.dinero(total));
   }
@@ -119,6 +164,7 @@
 
   function iniciar() {
     pintarUsuario();
+    sincronizarAvatar();
 
     var cerrar = elemento(IDS.cerrarSesion);
     if (cerrar && !cerrar.__ludikardHeader) {
@@ -139,6 +185,17 @@
     cargarCarrito: cargarCarrito,
     refrescarCarrito: cargarCarrito
   };
+
+  window.addEventListener('ludikard:usuario', pintarUsuario);
+  window.addEventListener('storage', function (evento) {
+    if (evento.key === Raiz.config.STORAGE_KEY || evento.key === null) pintarUsuario();
+  });
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted) {
+      pintarUsuario();
+      sincronizarAvatar();
+    }
+  });
 
   // Los scripts se cargan con `defer`: el DOM ya está listo aquí.
   iniciar();

@@ -75,7 +75,7 @@ class ProductoService:
         self,
         connection: pyodbc.Connection,
         *,
-        busqueda: str | None = None,
+        q: str | None = None,
         marca_id: int | None = None,
         categoria_id: int | None = None,
         precio_min: int | None = None,
@@ -83,12 +83,14 @@ class ProductoService:
         orden: str = "nombre_asc",
         offset: int = 0,
         limit: int = 50,
-    ) -> list[dict[str, Any]]:
+        tipo: str | None = None,
+        pagina: int | None = None,
+    ) -> list[dict[str, Any]] | dict[str, Any]:
         """Búsqueda del catálogo público por nombre, marca, categoría y precio."""
         with translating_sql_errors():
             return self.repo.buscar_catalogo(
                 connection,
-                busqueda=busqueda,
+                q=q,
                 marca_id=marca_id,
                 categoria_id=categoria_id,
                 precio_min=precio_min,
@@ -96,6 +98,8 @@ class ProductoService:
                 orden=orden,
                 offset=offset,
                 limit=limit,
+                tipo=tipo,
+                pagina=pagina,
             )
 
     def destacados(self, connection: pyodbc.Connection, cantidad: int = 8) -> list[dict[str, Any]]:

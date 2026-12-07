@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from datetime import datetime
+import re
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, TypeAdapter, ValidationError, field_validator
 
 Password = Annotated[str, Field(min_length=8, max_length=72)]
 
@@ -57,11 +59,39 @@ class UsuarioActualizar(BaseModel):
     avatar_url: Annotated[str | None, Field(max_length=500)] = None
 
 
+    @field_validator("avatar_url")
+    @classmethod
+    def validar_avatar_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        try:
+            url = urlsplit(value)
+            TypeAdapter(HttpUrl).validate_python(value)
+            if (not re.match(r"^https?://", value, re.IGNORECASE)
+                    or re.search(r"[\s\\]", value)
+                    or not url.hostname
+                    or url.username is not None
+                    or not re.search(r"\.(jpe?g|png|webp|gif)$", url.path, re.IGNORECASE)):
+                raise ValueError
+        except (ValueError, ValidationError):
+            raise ValueError(
+                "Usa una URL HTTP o HTTPS válida de una imagen JPG, JPEG, PNG, WebP o GIF."
+            ) from None
+        return value
+
+
 class UsuarioEstado(BaseModel):
     """Activación o desactivación lógica de un usuario."""
 
     is_active: bool
     motivo: Annotated[str | None, Field(max_length=500)] = None
+
+
+class AvatarUsuario(BaseModel):
+    id: int
+    avatar_url: str
+    uploaded_at: datetime
+    is_active: bool
 
 
 class UsuarioRespuesta(BaseModel):
