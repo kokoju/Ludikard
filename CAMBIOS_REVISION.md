@@ -363,3 +363,7 @@ Al cambiar el indicador de preventa en Productos, V5 actualiza también el estad
 | Clientes | Contenedor, navegación e iconografía común. |
 | Auditoría | Navegación común y tabla con desplazamiento horizontal local. |
 | Reportes | Contenedor, navegación y tablas con desplazamiento horizontal local. |
+
+## Tarea 30 · CRUD de categorías y marcas
+
+Ambos paneles usan la misma tabla, búsqueda, paginación y modal de alta y edición. Ver productos conserva el vínculo al catálogo administrativo filtrado. Activar y desactivar usan la operación de estado existente, con confirmación y baja lógica. Los campos de marca se declaran en la configuración del panel.
