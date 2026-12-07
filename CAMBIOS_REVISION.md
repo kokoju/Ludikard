@@ -341,3 +341,9 @@ El catálogo leía la URL solo al arrancar. Cada cambio usaba `replaceState`, y 
 - Pytest comprobó el filtro por `q`, la paginación frente al listado completo, la combinación con marca, tipo, categoría y precio, la búsqueda literal, el resultado vacío con total y páginas en cero, y la compatibilidad del alias. La suite completa aprobó 267 pruebas con cero advertencias.
 - Edge comprobó el envío desde catálogo y login, la URL directa, la escritura sin enviar, quitar el chip, vaciar la barra, Limpiar filtros, Atrás y Adelante, paginar y volver a la página 1 al buscar. Verificó combinaciones con marca, tipo, categoría y precio contra los cuerpos de respuesta. Se guardaron capturas PNG y `verificacion-edge.json`. El recorrido registró cero errores JavaScript.
 - La firma SQL se cambió dentro de V4. Flyway aplicó V1 a V7 desde cero y V7 aprobó 11 de 11 casos. Se restauró la semilla al terminar.
+
+## Tarea 28 · Preventas y lista de espera
+
+V4 valida el producto y el propietario del token al consultar una preventa del detalle. Un reintento de suscripción devuelve el ID vigente bajo el mismo bloqueo de la clave usuario/producto. El detalle muestra Suscrito, Suscribirme o Quitar según la consulta. Mis pedidos muestra el estado de contacto junto con el lanzamiento y retira la tarjeta una vez confirmada la baja por la API.
+
+Al cambiar el indicador de preventa en Productos, V5 actualiza también el estado de lanzamiento. Las ediciones que conservan el mismo indicador mantienen el estado existente.

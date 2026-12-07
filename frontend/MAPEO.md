@@ -1770,7 +1770,10 @@ tiempo estimado de entrega (no hay campo).
 
 Mi lista de espera usa `GET /preventas/mias?solo_en_espera=true` y quita una
 suscripción propia con `DELETE /preventas/{id}`. SQL omite los juegos lanzados
-y las suscripciones canceladas. Mis avatares usa `GET /usuarios/perfil/avatares`
+y las suscripciones canceladas. El detalle agrega `producto_id` a esa consulta
+para resolver el estado del botón. Repetir `POST /preventas` para una suscripción
+vigente devuelve la misma fila; quitarla permite volver a inscribirse.
+Mis avatares usa `GET /usuarios/perfil/avatares`
 y distingue el avatar activo del historial.
 
 Al cancelar, la API devuelve el estado `cancelled` y la pantalla actualiza

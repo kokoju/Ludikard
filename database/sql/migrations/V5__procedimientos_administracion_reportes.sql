@@ -623,6 +623,11 @@ BEGIN
             is_expansion = CASE WHEN @is_expansion IS NULL THEN is_expansion ELSE @is_expansion END,
             base_game_id = CASE WHEN @base_game_id IS NULL THEN base_game_id ELSE @base_game_id END,
             is_preorder  = CASE WHEN @is_preorder  IS NULL THEN is_preorder  ELSE @is_preorder  END,
+            estado_lanzamiento = CASE
+                WHEN @is_preorder IS NULL OR @is_preorder = is_preorder THEN estado_lanzamiento
+                WHEN @is_preorder = 1 THEN 'preventas'
+                ELSE 'lanzado'
+            END,
             release_date = CASE WHEN @release_date IS NULL THEN release_date ELSE @release_date END,
             updated_at   = SYSDATETIME()
         WHERE id = @producto_id;

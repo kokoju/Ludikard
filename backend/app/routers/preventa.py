@@ -56,9 +56,10 @@ def listar_mis_preventas(
     servicio: ServicioPreventa,
     connection: Conexion,
     solo_en_espera: bool = False,
+    producto_id: int | None = None,
 ) -> list[PreventaRespuesta]:
     """Devuelve las preventas del cliente autenticado."""
-    return servicio.listar_por_usuario(connection, int(cliente["id"]), solo_en_espera=solo_en_espera)
+    return servicio.listar_por_usuario(connection, int(cliente["id"]), solo_en_espera=solo_en_espera, producto_id=producto_id)
 
 
 @router.get(

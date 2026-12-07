@@ -196,77 +196,64 @@
   }
 
   function pintarEstadoPreventa(suscripcion) {
-    if (!avisoPreventa) {
-      return;
-    }
-    if (suscripcion) {
-      texto(preventaTitulo, 'Ya estás en la lista de este lanzamiento');
-      texto(preventaDetalle, 'Estado: ' + (suscripcion.estado || 'pendiente') +
-        (suscripcion.fecha_registro ? ' · ' + format.fecha(suscripcion.fecha_registro) : '') +
-        '. Te avisamos cuando salga.');
-      texto(btnNotificarmeLabel, 'Ya estás suscrito');
-      if (btnNotificarme) {
-        btnNotificarme.disabled = true;
-      }
-      return;
-    }
-    texto(preventaTitulo, '¿Quieres que te avisemos cuando salga?');
-    texto(preventaDetalle, 'Déjanos tu correo y te notificamos el lanzamiento.');
-    texto(btnNotificarmeLabel, 'Notificarme');
-    if (btnNotificarme) {
-      btnNotificarme.disabled = false;
-    }
+    texto(preventaTitulo, suscripcion ? 'Suscrito' : '¿Quieres que te avisemos cuando salga?');
+    texto(preventaDetalle, suscripcion
+      ? 'Estado: ' + suscripcion.estado
+      : 'Déjanos tu correo y te notificamos el lanzamiento.');
+    texto(btnNotificarmeLabel, suscripcion ? 'Quitar' : 'Suscribirme');
+    btnNotificarme.disabled = false;
   }
 
-  /** `GET /preventas/mias`: ya inscrito → se muestra el estado. */
-  function cargarEstadoPreventa(productoId) {
+  async function cargarEstadoPreventa(productoId) {
     if (!esCliente()) {
-      return Promise.resolve(null);
-    }
-    return L.api.request('GET', '/preventas/mias', {query: {solo_en_espera: true}}).then(function (preventas) {
-      var lista = Array.isArray(preventas) ? preventas : [];
-      var suscripcion = lista.filter(function (preventa) {
-        return Number(preventa.product_id) === Number(productoId);
-      })[0] || null;
-      estado.preventa = suscripcion;
-      pintarEstadoPreventa(suscripcion);
-      return suscripcion;
-    }).catch(function () {
-      return null;
-    });
-  }
-
-  function notificarme() {
-    if (!estado.producto) {
+      pintarEstadoPreventa(null);
       return;
     }
+    btnNotificarme.disabled = true;
+    texto(btnNotificarmeLabel, 'Consultando…');
+    try {
+      var filas = await L.api.request('GET', '/preventas/mias', {
+        query: {solo_en_espera: true, producto_id: productoId}
+      });
+      if (estado.producto && estado.producto.id === productoId) {
+        estado.preventa = filas[0] || null;
+        pintarEstadoPreventa(estado.preventa);
+      }
+    } catch (error) {
+      texto(preventaDetalle, mensajeError(error, 'No se pudo consultar la suscripción.'));
+      texto(btnNotificarmeLabel, 'Reintentar');
+      btnNotificarme.disabled = false;
+      estado.preventa = undefined;
+    }
+  }
+
+  async function notificarme() {
+    if (!estado.producto || btnNotificarme.disabled) return;
     if (!esCliente()) {
       ui.fallo('Inicia sesión para recibir el aviso de la preventa.');
       return;
     }
-    var usuario = L.auth.getUsuario() || {};
-    if (btnNotificarme) {
-      btnNotificarme.disabled = true;
+    var productoId = estado.producto.id;
+    if (estado.preventa === undefined) return cargarEstadoPreventa(productoId);
+    var existente = estado.preventa;
+    if (existente && !window.confirm('¿Quitar este juego de tu lista de espera?')) return;
+    btnNotificarme.disabled = true;
+    try {
+      if (existente) {
+        await L.api.request('DELETE', '/preventas/' + encodeURIComponent(existente.id));
+        estado.preventa = null;
+        ui.exito('Juego retirado de la lista de espera.');
+      } else {
+        estado.preventa = await L.api.request('POST', '/preventas', {
+          body: {product_id: productoId, canal_preferido: 'correo', correo: L.auth.getUsuario().email}
+        });
+        ui.exito('Juego agregado a la lista de espera.');
+      }
+    } catch (error) {
+      ui.fallo(mensajeError(error, 'No se pudo actualizar la suscripción.'));
+    } finally {
+      pintarEstadoPreventa(estado.preventa);
     }
-    L.api.request('POST', '/preventas', {
-      body: {
-        product_id: estado.producto.id,
-        canal_preferido: 'correo',
-        correo: usuario.email || null
-      }
-    }).then(function () {
-      ui.exito('Te avisaremos cuando salga el producto.');
-      return cargarEstadoPreventa(estado.producto.id);
-    }).catch(function (error) {
-      if (error && error.status === 409) {
-        ui.toast('Ya estás suscrito a esta preventa.', 'info');
-        return cargarEstadoPreventa(estado.producto.id);
-      }
-      ui.fallo(mensajeError(error, 'No se pudo registrar la preventa.'));
-      if (btnNotificarme) {
-        btnNotificarme.disabled = false;
-      }
-    });
   }
 
   if (btnNotificarme) {
@@ -471,10 +458,7 @@
       if (admitePreventa(producto)) {
         avisoPreventa.classList.remove('hidden');
         avisoPreventa.classList.add('flex');
-        pintarEstadoPreventa(estado.preventa);
-        if (!estado.preventa) {
-          cargarEstadoPreventa(producto.id);
-        }
+        cargarEstadoPreventa(producto.id);
       } else {
         avisoPreventa.classList.add('hidden');
         avisoPreventa.classList.remove('flex');

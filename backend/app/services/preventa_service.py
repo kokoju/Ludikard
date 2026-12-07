@@ -33,7 +33,7 @@ class PreventaService:
                 correo=datos.correo,
                 telefono=datos.telefono,
             )
-            propias = self.repo.listar_por_usuario(connection, usuario_id)
+            propias = self.repo.listar_por_usuario(connection, usuario_id, producto_id=datos.product_id)
 
         for suscripcion in propias:
             if int(suscripcion["id"]) == suscripcion_id:
@@ -41,11 +41,12 @@ class PreventaService:
         raise NotFoundError("No se pudo leer la preventa recién registrada.")
 
     def listar_por_usuario(
-        self, connection: pyodbc.Connection, usuario_id: int, *, solo_en_espera: bool = False
+        self, connection: pyodbc.Connection, usuario_id: int, *, solo_en_espera: bool = False,
+        producto_id: int | None = None
     ) -> list[dict[str, Any]]:
         """Preventas del cliente autenticado."""
         with translating_sql_errors():
-            return self.repo.listar_por_usuario(connection, usuario_id, solo_en_espera=solo_en_espera)
+            return self.repo.listar_por_usuario(connection, usuario_id, solo_en_espera=solo_en_espera, producto_id=producto_id)
 
     def listar_por_producto(
         self, connection: pyodbc.Connection, producto_id: int

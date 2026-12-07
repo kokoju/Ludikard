@@ -50,12 +50,13 @@ class PreventaRepository:
         return int(resultado.outputs["suscripcion_id"])
 
     def listar_por_usuario(
-        self, connection: pyodbc.Connection, usuario_id: int, *, solo_en_espera: bool = False
+        self, connection: pyodbc.Connection, usuario_id: int, *, solo_en_espera: bool = False,
+        producto_id: int | None = None
     ) -> list[dict[str, Any]]:
         """Preventas del usuario. `sp_preventas_listar_por_usuario`."""
         resultado = call_procedure(
             connection, "sp_preventas_listar_por_usuario",
-            {"usuario_id": usuario_id, "solo_en_espera": solo_en_espera}
+            {"usuario_id": usuario_id, "solo_en_espera": solo_en_espera, "producto_id": producto_id}
         )
         return resultado.filas
 

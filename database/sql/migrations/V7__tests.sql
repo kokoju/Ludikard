@@ -697,24 +697,22 @@ BEGIN CATCH
     SET @detalle = ERROR_MESSAGE();
 END CATCH;
 
--- Fase negativa: suscripción duplicada (50008) y canal inválido (50030).
-SELECT TOP (1) @usuario_dup = user_id, @producto_dup = product_id
+-- Una suscripción repetida devuelve el mismo ID. El canal inválido sigue rechazado.
+DECLARE @original BIGINT;
+SELECT TOP (1) @original = id, @usuario_dup = user_id, @producto_dup = product_id
 FROM dbo.preventa_suscripcion
+WHERE estado <> N'cancelado'
 ORDER BY id;
 
 BEGIN TRY
     EXEC dbo.sp_preventas_suscribir
-         @usuario_id      = @usuario_dup,
-         @producto_id     = @producto_dup,
-         @canal_preferido = N'correo',
-         @correo          = N'qa_preventa@ludikard.cr',
-         @suscripcion_id  = @suscripcion_id OUTPUT;
+         @usuario_id = @usuario_dup, @producto_id = @producto_dup,
+         @canal_preferido = N'correo', @correo = N'qa_preventa@ludikard.cr',
+         @suscripcion_id = @suscripcion_id OUTPUT;
+    IF @suscripcion_id = @original SET @neg_ok = 1;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50008
-        SET @neg_ok = 1;
-    ELSE
-        SET @detalle = CONCAT(@detalle, N' | Preventa duplicada: ', ERROR_MESSAGE());
+    SET @detalle = CONCAT(@detalle, N' | Preventa repetida: ', ERROR_MESSAGE());
 END CATCH;
 
 BEGIN TRY
@@ -736,16 +734,16 @@ IF @ok = 1 AND @neg_ok = 1 AND @neg_ok_canal = 1
 BEGIN
     SET @veredicto = 'PASS';
     SET @detalle = CASE WHEN @detalle = N''
-                        THEN N'Ciclo de estados correcto; duplicado rechazado con 50008 y canal inválido con 50030.'
+                        THEN N'Ciclo de estados correcto; suscripción idempotente y canal inválido con 50030.'
                         ELSE @detalle END;
 END
 ELSE IF @detalle = N''
     SET @detalle = N'Una de las validaciones de preventa no devolvió el código esperado.';
 
 INSERT INTO #tmp_resultados (prueba, veredicto, detalle)
-VALUES (N'T08 · Preventas: ciclo de estados y rechazos (50008/50030)', @veredicto, @detalle);
+VALUES (N'T08 · Preventas: ciclo de estados, reintento y canal inválido', @veredicto, @detalle);
 
-PRINT CONCAT(N'[', @veredicto, N'] T08 · Preventas: ciclo de estados y rechazos (50008/50030)');
+PRINT CONCAT(N'[', @veredicto, N'] T08 · Preventas: ciclo de estados, reintento y canal inválido');
 GO
 
 /* =====================================================================

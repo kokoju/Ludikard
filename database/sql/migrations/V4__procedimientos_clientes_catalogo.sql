@@ -2349,7 +2349,8 @@ GO
 
 CREATE PROCEDURE dbo.sp_preventas_listar_por_usuario
     @usuario_id BIGINT,
-    @solo_en_espera BIT = 0
+    @solo_en_espera BIT = 0,
+    @producto_id BIGINT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -2383,6 +2384,7 @@ BEGIN
           AND SYSDATETIME() BETWEEN pr.start_date AND pr.end_date
     ) promo
     WHERE ps.user_id = @usuario_id
+      AND (@producto_id IS NULL OR ps.product_id = @producto_id)
       AND (@solo_en_espera = 0 OR (ps.estado <> N'cancelado' AND p.estado_lanzamiento <> N'lanzado' AND p.is_active = 1))
     ORDER BY ps.fecha_registro DESC, ps.id DESC;
 END
@@ -2426,8 +2428,11 @@ BEGIN
         FROM dbo.preventa_suscripcion WITH (UPDLOCK, HOLDLOCK)
         WHERE user_id = @usuario_id AND product_id = @producto_id;
 
-        IF @estado IS NOT NULL AND @estado <> N'cancelado'
-            THROW 50008, '[DUPLICADO] El cliente ya está suscrito a la preventa de ese producto.', 1;
+        IF @estado IN (N'pendiente', N'notificado')
+        BEGIN
+            COMMIT TRANSACTION;
+            RETURN;
+        END;
 
         SET @correo = CASE WHEN @canal_preferido IN (N'correo', N'ambos') THEN @correo ELSE NULL END;
         SET @telefono = CASE WHEN @canal_preferido IN (N'telefono', N'ambos') THEN @telefono ELSE NULL END;

@@ -44,10 +44,10 @@ def test_suscribir_preventa(http: TestClient, token_cliente_sin_preventa: str) -
     assert cuerpo["estado"] == "pendiente"
 
 
-def test_suscribir_preventa_duplicada(
+def test_suscribir_preventa_idempotente(
     http: TestClient, token_cliente_sin_preventa: str
 ) -> None:
-    """Error: suscribirse dos veces al mismo producto responde 409 (código 50008)."""
+    """Suscribirse dos veces conserva el ID y la fila original."""
     primera = http.post(
         f"{API}/preventas",
         json={
@@ -69,8 +69,11 @@ def test_suscribir_preventa_duplicada(
         headers=cabecera(token_cliente_sin_preventa),
     )
 
-    assert segunda.status_code == 409
-    assert segunda.json()["code"] == "duplicado"
+    assert segunda.status_code == 201, segunda.text
+    assert segunda.json() == primera.json()
+    propias = http.get(f"{API}/preventas/mias", headers=cabecera(token_cliente_sin_preventa),
+                       params={"solo_en_espera": True, "producto_id": PRODUCTO_EN_PREVENTA})
+    assert propias.json() == [primera.json()]
 
 
 def test_suscribir_preventa_producto_lanzado(
@@ -235,3 +238,24 @@ def test_no_se_puede_quitar_una_preventa_ajena(
     propias = http.get(f"{API}/preventas/mias", headers=cabecera(token_cliente)).json()
     resultado = http.delete(f"{API}/preventas/{propias[0]['id']}", headers=cabecera(token_cliente_sin_preventa))
     assert resultado.status_code == 403, resultado.text
+
+
+def test_espera_por_producto_es_privada_y_excluye_lanzamientos(
+    http: TestClient, token_cliente: str, token_cliente_sin_preventa: str, token_admin: str,
+) -> None:
+    ruta = f"{API}/preventas/mias"
+    consulta = {"solo_en_espera": True, "producto_id": PRODUCTO_EN_PREVENTA}
+    propietario = cabecera(token_cliente_sin_preventa)
+    otra_cuenta = cabecera(token_cliente)
+    antes = http.get(ruta, headers=otra_cuenta, params=consulta).json()
+    creada = http.post(f"{API}/preventas", headers=propietario,
+                       json={"product_id": PRODUCTO_EN_PREVENTA, "correo": "cliente02@correo.cr"})
+    assert creada.status_code == 201, creada.text
+    assert http.get(ruta, headers=propietario, params=consulta).json() == [creada.json()]
+    assert http.get(ruta, headers=otra_cuenta, params=consulta).json() == antes
+
+    cambio = http.put(f"{API}/productos/{PRODUCTO_EN_PREVENTA}", headers=cabecera(token_admin),
+                      json={"is_preorder": False})
+    assert cambio.status_code == 200, cambio.text
+    assert cambio.json()["estado_lanzamiento"] == "lanzado"
+    assert http.get(ruta, headers=propietario, params=consulta).json() == []

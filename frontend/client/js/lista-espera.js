@@ -22,7 +22,8 @@
     enlace.href = 'detalle-producto.html?id=' + encodeURIComponent(suscripcion.product_id);
     enlace.textContent = suscripcion.producto_nombre;
     clon.querySelector('[data-espera-estado]').textContent =
-      suscripcion.estado_lanzamiento === 'anunciado' ? 'Anunciado' : 'Preventa';
+      (suscripcion.estado_lanzamiento === 'anunciado' ? 'Anunciado' : 'Preventa') +
+      (suscripcion.estado === 'notificado' ? ' · Notificado' : ' · Pendiente');
     clon.querySelector('[data-espera-fecha]').textContent = suscripcion.release_date
       ? 'Lanzamiento: ' + L.format.fechaCalendario(suscripcion.release_date) : '';
     clon.querySelector('[data-espera-precio]').textContent = L.format.dinero(suscripcion.precio_vigente);
@@ -53,7 +54,8 @@
       try {
         await L.api.request('DELETE', '/preventas/' + encodeURIComponent(suscripcion.id), {timeoutMs: 12000});
         L.ui.exito('Juego retirado de la lista de espera.');
-        await cargar();
+        formulario.closest('article').remove();
+        if (!lista.children.length) pintarVacio();
       } catch (error) {
         aviso.textContent = error.mensaje || 'No se pudo quitar el juego.';
       } finally {
@@ -72,15 +74,19 @@
         filas.forEach(function (fila) { lista.appendChild(tarjeta(fila)); });
         return;
       }
+      pintarVacio();
+    } catch (error) {
+      L.ui.error(lista, {mensaje: error.mensaje || 'No se pudo cargar la lista de espera.', reintentar: cargar});
+    }
+  }
+
+  function pintarVacio() {
       L.ui.vacio(lista, {mensaje: 'No tienes juegos en lista de espera'});
       var enlace = document.createElement('a');
       enlace.href = 'catalogo.html?tipo=preventas';
       enlace.className = 'text-primary hover:underline';
       enlace.textContent = 'Explorar preventas';
       lista.querySelector('[data-ludikard-estado]').appendChild(enlace);
-    } catch (error) {
-      L.ui.error(lista, {mensaje: error.mensaje || 'No se pudo cargar la lista de espera.', reintentar: cargar});
-    }
   }
   cargar();
   window.addEventListener('pageshow', function (evento) { if (evento.persisted) cargar(); });
