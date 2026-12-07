@@ -1391,11 +1391,17 @@ control de sesión (catálogo y detalle).
 
 ## C2. Catálogo (home de facto)
 
-El buscador compartido abre `catalogo.html?q=…`. El catálogo aplica el término
-mientras se escribe, sin recargar, y lo conserva al filtrar o paginar. SQL busca
-texto literal por nombre, descripción, GTIN o marca sin distinguir mayúsculas ni tildes. Editoriales y tipo son de selección única. La URL admite `marca` (ID) y
-`tipo=preventas|expansiones`. La API recibe `marca_id` y `tipo`, combinados
-con categoría, precio y búsqueda en SQL Server. Con `pagina`, la respuesta es
+`q` es el parámetro del buscador compartido, de `catalogo.html`, de `GET /api/v1/productos`
+y de `dbo.sp_productos_catalogo` (`@q`). La API pública también acepta `busqueda`
+como alias en desuso para enlaces e integraciones anteriores. El término se aplica
+mientras se escribe y se muestra en la cabecera y en el chip «Búsqueda».
+SQL busca texto literal por nombre, descripción, GTIN o marca sin distinguir
+mayúsculas ni tildes. Editoriales y tipo son de selección única.
+
+La URL guarda `q`, `marca` (la API recibe `marca_id`), `tipo=preventas|expansiones`,
+`categoria_id`, `precio_min`, `precio_max`, `orden` y `pagina`. Al cambiar un filtro,
+el catálogo vuelve a la página 1. Atrás y Adelante restauran filtros, controles y
+página desde la URL. Con `pagina`, la respuesta es
 `{items, total, total_paginas, pagina}` y la API ajusta una página fuera de
 rango. Las consultas sin `pagina` conservan el listado de `offset` y `limit`.
 
@@ -1406,7 +1412,7 @@ rango. Las consultas sin `pagina` conservan el listado de `offset` y `limit`.
 
 | Dato en pantalla (valor literal) | Endpoint | Campos exactos de la respuesta |
 |---|---|---|
-| Grid de **8 tarjetas**: `Ark Nova: Edición Fauna` (Maldito Games, `GTIN: 8437019283011`, 4.9, 128, `₡45 900`, `Disponible`, `Destacado`), `Isla de Monstruos: Expansión Abismo` (Devir, `8436017204912`, 4.7, 42, `₡20 800` de `₡26 000`, `-20%`, `Expansión`, `Requiere juego base`), `Duelo de Tabernas: Fantasy Brawl` (Asmodee, `8435123490182`, 4.5, 65, `₡18 500`, `¡Solo 2 disponibles!`), `Terraforming Mars: Colonias Espaciales` (Stonemaier Games, `8439901238472`, 4.8, 94, `₡32 000`, `Preventa`, `Reserva`, `Lanzamiento: 10 Dic 2024`), `Gatitos Explosivos: Edición Caos` (Asmodee, `8438102938471`, 4.6, 210, `₡14 900`), `Raíces del Bosque` (Ludonova, `8431102938475`, 4.9, 88, `₡38 500`, `Agotado`, `Sin inventario`), `Sombras sobre Camelot` (Fantasy Flight, `8436602938109`, 4.4, 31, `₡28 800` de `₡36 000`), `Carcassonne: Niebla en las Murallas` (Devir, `8437701928374`, 4.8, 77, `₡24 900`) | `GET /api/v1/productos` (`busqueda`, `marca_id`, `categoria_id`, `precio_min`, `precio_max`, `orden`, `offset`, `limit`=50) | `id`, `gtin`, `name`, `price`, `discount`, `description`, `brand`, `brand_name`, `category_ids[]`, `category_names[]`, `image_urls[]`, `is_active`, `is_expansion`, `base_game_id`, `is_preorder`, `release_date`, `stock_total`, `calificacion_promedio`, `resenas_count`, `created_at`, `updated_at` |
+| Grid de **8 tarjetas**: `Ark Nova: Edición Fauna` (Maldito Games, `GTIN: 8437019283011`, 4.9, 128, `₡45 900`, `Disponible`, `Destacado`), `Isla de Monstruos: Expansión Abismo` (Devir, `8436017204912`, 4.7, 42, `₡20 800` de `₡26 000`, `-20%`, `Expansión`, `Requiere juego base`), `Duelo de Tabernas: Fantasy Brawl` (Asmodee, `8435123490182`, 4.5, 65, `₡18 500`, `¡Solo 2 disponibles!`), `Terraforming Mars: Colonias Espaciales` (Stonemaier Games, `8439901238472`, 4.8, 94, `₡32 000`, `Preventa`, `Reserva`, `Lanzamiento: 10 Dic 2024`), `Gatitos Explosivos: Edición Caos` (Asmodee, `8438102938471`, 4.6, 210, `₡14 900`), `Raíces del Bosque` (Ludonova, `8431102938475`, 4.9, 88, `₡38 500`, `Agotado`, `Sin inventario`), `Sombras sobre Camelot` (Fantasy Flight, `8436602938109`, 4.4, 31, `₡28 800` de `₡36 000`), `Carcassonne: Niebla en las Murallas` (Devir, `8437701928374`, 4.8, 77, `₡24 900`) | `GET /api/v1/productos` (`q`, `marca_id`, `categoria_id`, `precio_min`, `precio_max`, `orden`, `tipo`, `pagina`, `limit`=8) | `id`, `gtin`, `name`, `price`, `discount`, `description`, `brand`, `brand_name`, `category_ids[]`, `category_names[]`, `image_urls[]`, `is_active`, `is_expansion`, `base_game_id`, `is_preorder`, `release_date`, `stock_total`, `calificacion_promedio`, `resenas_count`, `created_at`, `updated_at` |
 | Raiting `4.9` y `(128)` | idem | `calificacion_promedio`, `resenas_count` |
 | «Disponible» / «En Stock» / «Agotado» / «Sin inventario» / «¡Solo 2 disponibles!» / «Bajo stock» | idem | `stock_total` (y `is_active`) |
 | «-20%» | idem | `discount` (fracción 0..1, p. ej. `"0.20"`) |
@@ -1417,14 +1423,14 @@ rango. Las consultas sin `pagina` conservan el listado de `offset` y `limit`.
 | Chips de categoría (10): `Todos`, `Estrategia`, `Party Games`, `Juegos de Cartas`, `Cooperativos`, `Eurogames`, `Para 2 Jugadores`, `Familiar`, `Expansiones`, `Preventas` | `GET /api/v1/categorias` | `CategoriaRespuesta`: `id`, `name`, `is_active`, `created_at`, `updated_at` |
 | «Editoriales & Marcas» (6): `Devir`, `Asmodee`, `Fantasy Flight Games`, `Ludonova`, `Ravensburger`, `Stonemaier Games` | `GET /api/v1/marcas` | `MarcaRespuesta`: `id`, `name`, `web_url`, `slug`, `logo_url`, `description`, `is_active`, `created_at`, `updated_at` |
 | Conteos por faceta: tipo (`142`, `48`, `12`), marca (`34`, `52`, `28`, `16`, `21`, `19`), temática (`64`, `39`, `41`, `23`) | — | **sin endpoint**: ni marcas ni categorías exponen un `count` |
-| «Mostrando 1-8», «de 56 juegos de mesa», 5 páginas | `GET /api/v1/productos?offset=…&limit=…` | la respuesta **no trae total** (§2) |
+| Rango visible, total y páginas | `GET /api/v1/productos?pagina=…&limit=8` | `items`, `total`, `total_paginas`, `pagina` |
 | Rango de precio `₡5 000`–`₡85 000` (`#priceSlider`, inputs `Mínimo`/`Máximo`, `Aplicar rango`) | `GET /api/v1/productos?precio_min=…&precio_max=…` | `precio_min`, `precio_max` |
 | Orden `Novedades`, `Precio: Menor a Mayor`, `Precio: Mayor a Menor`, `Mejor Calificados`, `Más Vendidos` (`#sortSelect`) | `GET /api/v1/productos?orden=…` | `orden` (default `nombre_asc`; el SP acepta `precio_asc`, `precio_desc`, `nombre_asc`, `nombre_desc`) — **`Novedades`, `Mejor Calificados` y `Más Vendidos` no tienen valor válido** |
 | Banner «Descuentos de Temporada», «hasta un 25% de descuento», «Envíos gratis a todo el GAM.», `PROMO_FAMILIA_2024` | `GET /api/v1/productos/ofertas?cantidad=8` (público) | `discount`, `price`, `name`, `image_urls[]`; y `GET /api/v1/promociones` → `name`, `description`, `discount`, `start_date`, `end_date`, `is_active` |
 | Banner «Preventa Exclusiva / Reinos Olvidados / ₡39 500 / Reservar Ya» | `GET /api/v1/productos?is_preorder` implícito vía `categoria_id` + `GET /api/v1/preventas/mias` | `is_preorder`, `release_date`; `PreventaRespuesta`: `id`, `user_id`, `product_id`, `producto_nombre`, `usuario_nombre`, `email`, `canal_preferido`, `correo`, `telefono`, `estado`, `estado_lanzamiento`, `fecha_registro`, `fecha_notificacion` |
 | Badge del carrito `3` y total `₡58 800` | `GET /api/v1/carrito` | `items[]` (`product_id`, `product_name`, `quantity`, `unit_price_at_add`, `current_price`, `subtotal`), `subtotal`, `discount_amount`, `shipping_cost`, `total`, `coupon_code`, `valid_until` |
 | «Carlos Mora», «Rol: Cliente» | `GET /api/v1/usuarios/perfil` | `UsuarioRespuesta`: `id`, `username`, `first_name`, `last_name`, `email`, `phone_number`, `avatar_url`, `role`, `is_active`, `joined_at`, `last_login` |
-| Filtros «1 jugador…5+ jugadores», «< 30 min…120+ min», «Solo en stock», «Solo promociones vigentes», «Filtros Activos 2» | — | **sin endpoint**: `GET /api/v1/productos` solo acepta los 7 parámetros de arriba |
+| Filtros «1 jugador…5+ jugadores», «< 30 min…120+ min», «Solo en stock», «Solo promociones vigentes», «Filtros Activos 2» | — | **sin endpoint**: `GET /api/v1/productos` admite los filtros descritos arriba |
 
 ### Acciones → endpoint
 

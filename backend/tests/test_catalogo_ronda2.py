@@ -11,7 +11,7 @@ def test_filtros_catalogo_por_tipo_y_combinacion(http: TestClient) -> None:
     assert preventas and all(p["is_preorder"] or p["estado_lanzamiento"] in ("anunciado", "preventas") for p in preventas)
     assert expansiones and all(p["is_expansion"] for p in expansiones)
     elegida = next(p for p in expansiones if p["name"].startswith("Catan"))
-    filtros = {"tipo": "expansiones", "marca_id": elegida["brand"], "busqueda": "Catan",
+    filtros = {"tipo": "expansiones", "marca_id": elegida["brand"], "q": "Catan",
                "categoria_id": elegida["category_ids"][0], "precio_min": elegida["price"]}
     respuesta = http.get(ruta, params=filtros)
     assert respuesta.status_code == 200
@@ -22,9 +22,9 @@ def test_filtros_catalogo_por_tipo_y_combinacion(http: TestClient) -> None:
 
 def test_total_catalogo_y_ajuste_de_pagina(http: TestClient) -> None:
     ruta = f"{API}/productos"
-    for filtros in ({}, {"tipo": "expansiones", "busqueda": "Catan"}, {"busqueda": "sin-resultados-xx"}):
+    for filtros in ({}, {"tipo": "expansiones", "q": "Catan"}, {"q": "sin-resultados-xx"}):
         esperado = http.get(ruta, params={**filtros, "limit": 500}).json()
-        for pagina in (1, 999):
+        for pagina in (1, 2, 999):
             respuesta = http.get(ruta, params={**filtros, "limit": 2, "pagina": pagina})
             assert respuesta.status_code == 200, respuesta.text
             datos = respuesta.json()
@@ -35,12 +35,11 @@ def test_total_catalogo_y_ajuste_de_pagina(http: TestClient) -> None:
             assert datos["items"] == esperado[inicio:inicio + 2]
 
 
-
 def test_busqueda_catalogo_literal_sin_distinguir_tildes_y_mayusculas(http: TestClient) -> None:
     ruta = f"{API}/productos"
 
     def buscar(termino, **filtros):
-        respuesta = http.get(ruta, params={"busqueda": termino, "pagina": 1, "limit": 50, **filtros})
+        respuesta = http.get(ruta, params={"q": termino, "pagina": 1, "limit": 50, **filtros})
         assert respuesta.status_code == 200, respuesta.text
         datos = respuesta.json()
         assert datos["total"] == len(datos["items"])
@@ -63,3 +62,17 @@ def test_busqueda_catalogo_literal_sin_distinguir_tildes_y_mayusculas(http: Test
     objetivo = expansiones[0]
     assert objetivo in buscar("CATAN", marca_id=objetivo["brand"], tipo="expansiones",
                              categoria_id=objetivo["category_ids"][0], precio_min=objetivo["price"])
+
+
+def test_q_es_el_parametro_canonico_del_catalogo(http: TestClient) -> None:
+    ruta = f"{API}/productos"
+    consulta = {"pagina": 1, "limit": 2}
+    respuesta = http.get(ruta, params={**consulta, "q": "Catan"})
+    assert respuesta.status_code == 200
+    filtrado = respuesta.json()
+    assert filtrado["total"] > len(filtrado["items"]) == 2
+    assert http.get(ruta, params={**consulta, "busqueda": "Catan"}).json() == filtrado
+    assert http.get(ruta, params={**consulta, "q": "Catan", "busqueda": "otro"}).json() == filtrado
+    assert http.get(ruta, params={**consulta, "q": "sin-resultados-xx"}).json() == {
+        "items": [], "total": 0, "total_paginas": 0, "pagina": 1,
+    }

@@ -392,7 +392,7 @@ END
 GO
 
 CREATE PROCEDURE dbo.sp_productos_catalogo
-    @busqueda    NVARCHAR(100) = NULL,
+    @q    NVARCHAR(100) = NULL,
     @marca_id    BIGINT        = NULL,
     @categoria_id BIGINT       = NULL,
     @precio_min  INT           = NULL,
@@ -418,10 +418,10 @@ BEGIN
         THROW 50006, '[PARAMETRO_INVALIDO] El tipo de producto no es válido.', 1;
 
     DECLARE @patron NVARCHAR(202);
-    SET @busqueda = NULLIF(TRIM(@busqueda), N'');
-    IF @busqueda IS NOT NULL
+    SET @q = NULLIF(TRIM(@q), N'');
+    IF @q IS NOT NULL
         SET @patron = N'%' + REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-            @busqueda, N'~', N'~~'), N'%', N'~%'), N'_', N'~_'), N'[', N'~['), N']', N'~]') + N'%';
+            @q, N'~', N'~~'), N'%', N'~%'), N'_', N'~_'), N'[', N'~['), N']', N'~]') + N'%';
 
     SELECT p.id INTO #catalogo_filtrado
     FROM dbo.products p
@@ -711,7 +711,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    EXEC dbo.sp_productos_catalogo @busqueda = @busqueda, @marca_id = @marca_id,
+    EXEC dbo.sp_productos_catalogo @q = @busqueda, @marca_id = @marca_id,
                                    @categoria_id = @categoria_id, @precio_min = @precio_min,
                                    @precio_max = @precio_max, @orden = @orden,
                                    @offset = @offset, @limit = @limit;

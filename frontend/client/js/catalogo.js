@@ -4,7 +4,7 @@
    C2 · Catálogo contra la API real.
 
    - `GET /productos` con los filtros que sí soporta el contrato
-     (`busqueda`, `marca_id`, `categoria_id`, `precio_min`, `precio_max`,
+     (`q`, `marca_id`, `categoria_id`, `precio_min`, `precio_max`,
      `orden`, `offset`, `limit`).
    - `GET /categorias` y `GET /marcas` para los filtros.
    - `GET /productos/ofertas` y `GET /promociones` para los banners.
@@ -24,16 +24,21 @@
 
   var TAMANO_PAGINA = 8;
 
+  var filtrosIniciales = {
+    q: '',
+    categoria_id: '',
+    marca_id: '',
+    tipo: '',
+    precio_min: '',
+    precio_max: '',
+    orden: 'nombre_asc'
+  };
+  var parametrosFiltros = {
+    q: 'q', categoria_id: 'categoria_id', marca_id: 'marca', tipo: 'tipo',
+    precio_min: 'precio_min', precio_max: 'precio_max', orden: 'orden'
+  };
   var estado = {
-    filtros: {
-      busqueda: '',
-      categoria_id: '',
-      marca_id: '',
-      tipo: '',
-      precio_min: '',
-      precio_max: '',
-      orden: 'nombre_asc'
-    },
+    filtros: Object.assign({}, filtrosIniciales),
     modo: 'productos',
     pagina: 1,
     totalPaginas: 0
@@ -178,6 +183,7 @@
           chips.appendChild(clon);
         });
         marcarChipActivo();
+        pintarFiltrosActivos();
       })
       .catch(function (error) {
         ui.fallo(mensajeError(error, 'No se pudieron cargar las categorías.'));
@@ -202,6 +208,7 @@
           etiqueta.setAttribute('title', marca.name);
           listaMarcas.appendChild(clon);
         });
+        pintarFiltrosActivos();
       })
       .catch(function (error) {
         ui.fallo(mensajeError(error, 'No se pudieron cargar las marcas.'));
@@ -340,8 +347,8 @@
       return;
     }
     var etiquetas = [];
-    if (estado.filtros.busqueda) {
-      etiquetas.push({clave: 'busqueda', texto: 'Búsqueda: ' + estado.filtros.busqueda});
+    if (estado.filtros.q) {
+      etiquetas.push({clave: 'q', texto: 'Búsqueda: ' + estado.filtros.q});
     }
     if (estado.filtros.categoria_id) {
       var chip = document.querySelector('.category-chip[data-categoria-id="' + estado.filtros.categoria_id + '"]');
@@ -355,6 +362,9 @@
         valor: estado.filtros.marca_id,
         texto: nombreMarca ? nombreMarca.textContent.trim() : 'Marca #' + estado.filtros.marca_id
       });
+    }
+    if (estado.filtros.tipo) {
+      etiquetas.push({clave: 'tipo', texto: estado.filtros.tipo === 'preventas' ? 'Preventas' : 'Expansiones'});
     }
     if (estado.filtros.precio_min) {
       etiquetas.push({clave: 'precio_min', texto: 'Desde ' + format.dinero(estado.filtros.precio_min)});
@@ -377,19 +387,7 @@
       boton.innerHTML = '<span class="material-symbols-outlined text-[14px]">close</span>';
       boton.addEventListener('click', function () {
         estado.filtros[etiqueta.clave] = '';
-        if (etiqueta.clave === 'busqueda') {
-          inputBusqueda.value = '';
-        }
-        if (etiqueta.clave === 'precio_min' && inputPrecioMin) {
-          inputPrecioMin.value = '';
-        }
-        if (etiqueta.clave === 'precio_max' && inputPrecioMax) {
-          inputPrecioMax.value = '';
-        }
-        if (etiqueta.clave === 'marca_id') {
-          listaMarcas.querySelector('[data-marca-id=""]').checked = true;
-        }
-        marcarChipActivo();
+        sincronizarControles();
         recargar();
       });
       chip.appendChild(textoChip);
@@ -404,6 +402,7 @@
 
   function irAPagina(pagina) {
     estado.pagina = pagina;
+    escribirParametros(false);
     cargarProductos();
   }
 
@@ -448,6 +447,7 @@
     if (!grid) {
       return;
     }
+    pintarFiltrosActivos();
     ui.cargando(contenedorEstado, {mensaje: 'Cargando productos…'});
 
     var consulta = ++consultaCatalogo;
@@ -457,7 +457,7 @@
       peticion = L.api.request('GET', '/productos/ofertas', {query: {cantidad: 8}});
     } else {
       var query = {
-        busqueda: estado.filtros.busqueda || undefined,
+        q: estado.filtros.q || undefined,
         marca_id: estado.filtros.marca_id || undefined,
         tipo: estado.filtros.tipo || undefined,
         categoria_id: estado.filtros.categoria_id || undefined,
@@ -476,16 +476,11 @@
       }
       var visibles = esOfertas ? productos : productos.items;
       var total = esOfertas ? visibles.length : productos.total;
+      var paginaSolicitada = estado.pagina;
       estado.pagina = esOfertas ? 1 : productos.pagina;
       estado.totalPaginas = esOfertas ? Number(total > 0) : productos.total_paginas;
-      if (!esOfertas) {
-        var url = new URL(window.location.href);
-        if (estado.pagina > 1) {
-          url.searchParams.set('pagina', estado.pagina);
-        } else {
-          url.searchParams.delete('pagina');
-        }
-        window.history.replaceState(null, '', url);
+      if (!esOfertas && estado.pagina !== paginaSolicitada) {
+        escribirParametros(true);
       }
 
       grid.innerHTML = '';
@@ -502,7 +497,6 @@
         });
       }
       pintarPaginacion(visibles.length, total);
-      pintarFiltrosActivos();
     }).catch(function (error) {
       if (consulta !== consultaCatalogo) {
         return;
@@ -517,30 +511,12 @@
   }
 
   function recargar(mantenerModo) {
-    window.clearTimeout(esperaBusqueda);
+    cancelarEsperaBusqueda();
     if (mantenerModo !== true) {
       estado.modo = 'productos';
     }
-    var url = new URL(window.location.href);
-    url.searchParams.delete('marca_id');
-    url.searchParams.delete('busqueda');
-    if (estado.filtros.busqueda) {
-      url.searchParams.set('q', estado.filtros.busqueda);
-    } else {
-      url.searchParams.delete('q');
-    }
-    if (estado.filtros.tipo) {
-      url.searchParams.set('tipo', estado.filtros.tipo);
-    } else {
-      url.searchParams.delete('tipo');
-    }
-    if (estado.filtros.marca_id) {
-      url.searchParams.set('marca', estado.filtros.marca_id);
-    } else {
-      url.searchParams.delete('marca');
-    }
-    window.history.replaceState(null, '', url);
     estado.pagina = 1;
+    escribirParametros(false);
     cargarProductos();
   }
 
@@ -789,30 +765,8 @@
 
   if (btnLimpiar) {
     btnLimpiar.addEventListener('click', function () {
-      estado.filtros.busqueda = '';
-      estado.filtros.categoria_id = '';
-      estado.filtros.marca_id = '';
-      estado.filtros.tipo = '';
-      filtroTipo.value = '';
-      estado.filtros.precio_min = '';
-      estado.filtros.precio_max = '';
-      estado.filtros.orden = 'nombre_asc';
-      if (inputBusqueda) {
-        inputBusqueda.value = '';
-      }
-      if (inputPrecioMin) {
-        inputPrecioMin.value = '';
-      }
-      if (inputPrecioMax) {
-        inputPrecioMax.value = '';
-      }
-      if (selectOrden) {
-        selectOrden.value = 'nombre_asc';
-      }
-      listaMarcas.querySelectorAll('input[data-marca-id]').forEach(function (input) {
-        input.checked = input.getAttribute('data-marca-id') === '';
-      });
-      marcarChipActivo();
+      estado.filtros = Object.assign({}, filtrosIniciales);
+      sincronizarControles();
       recargar();
     });
   }
@@ -828,15 +782,21 @@
     return valor.trim().slice(0, inputBusqueda.maxLength);
   }
 
+  function cancelarEsperaBusqueda() {
+    window.clearTimeout(esperaBusqueda);
+    esperaBusqueda = undefined;
+  }
+
   inputBusqueda.addEventListener('input', function (evento) {
     if (evento.isComposing) {
       return;
     }
     var termino = normalizarBusqueda(inputBusqueda.value);
-    if (termino === estado.filtros.busqueda) {
+    if (termino === estado.filtros.q) {
       return;
     }
-    estado.filtros.busqueda = termino;
+    estado.filtros.q = termino;
+    pintarFiltrosActivos();
     consultaCatalogo += 1;
     btnAnterior.disabled = true;
     btnSiguiente.disabled = true;
@@ -846,9 +806,13 @@
   });
 
   inputBusqueda.form.addEventListener('ludikard:buscar', function (evento) {
-    estado.filtros.busqueda = normalizarBusqueda(evento.detail);
-    inputBusqueda.value = estado.filtros.busqueda;
-    recargar();
+    var termino = normalizarBusqueda(evento.detail);
+    inputBusqueda.value = termino;
+    if (termino !== estado.filtros.q || esperaBusqueda !== undefined ||
+        estado.pagina !== 1 || estado.modo !== 'productos') {
+      estado.filtros.q = termino;
+      recargar();
+    }
   });
 
   if (btnOfertas) {
@@ -872,46 +836,83 @@
 
   function leerParametros() {
     var parametros = new URLSearchParams(window.location.search);
-    var busqueda = parametros.get('q') ?? parametros.get('busqueda');
-    var categoria = parametros.get('categoria_id');
-    var marca = parametros.get('marca') || parametros.get('marca_id');
-    var orden = parametros.get('orden');
     var tipo = parametros.get('tipo');
+    var orden = parametros.get('orden');
+    var marca = parametros.get('marca') ?? parametros.get('marca_id');
+    var categoria = parametros.get('categoria_id');
     var pagina = Number(parametros.get('pagina'));
-    if (Number.isInteger(pagina) && pagina > 0) {
-      estado.pagina = Math.min(pagina, 2147483647);
-    }
-    if (['preventas', 'expansiones'].includes(tipo)) {
-      estado.filtros.tipo = tipo;
-      filtroTipo.value = tipo;
-    }
 
-    if (busqueda) {
-      estado.filtros.busqueda = normalizarBusqueda(busqueda);
-      if (inputBusqueda) {
-        inputBusqueda.value = estado.filtros.busqueda;
+    estado.filtros = {
+      q: normalizarBusqueda(parametros.get('q') ?? parametros.get('busqueda') ?? ''),
+      categoria_id: /^[1-9]\d{0,14}$/.test(categoria || '') ? categoria : '',
+      marca_id: /^[1-9]\d{0,14}$/.test(marca || '') ? marca : '',
+      tipo: ['preventas', 'expansiones'].includes(tipo) ? tipo : '',
+      precio_min: leerPrecio(parametros.get('precio_min')),
+      precio_max: leerPrecio(parametros.get('precio_max')),
+      orden: ['nombre_asc', 'nombre_desc', 'precio_asc', 'precio_desc'].includes(orden) ? orden : filtrosIniciales.orden
+    };
+    estado.pagina = Number.isInteger(pagina) && pagina > 0 ? Math.min(pagina, 2147483647) : 1;
+    estado.modo = 'productos';
+  }
+
+  function leerPrecio(valor) {
+    return /^\d+$/.test(valor || '') && Number(valor) <= 2147483647 ? valor : '';
+  }
+
+  function sincronizarControles() {
+    inputBusqueda.value = estado.filtros.q;
+    filtroTipo.value = estado.filtros.tipo;
+    inputPrecioMin.value = estado.filtros.precio_min;
+    inputPrecioMax.value = estado.filtros.precio_max;
+    sliderPrecio.value = estado.filtros.precio_max || sliderPrecio.defaultValue;
+    selectOrden.value = estado.filtros.orden;
+    listaMarcas.querySelectorAll('input[data-marca-id]').forEach(function (input) {
+      input.checked = input.dataset.marcaId === estado.filtros.marca_id;
+    });
+    marcarChipActivo();
+  }
+
+  function escribirParametros(reemplazar) {
+    var url = new URL(window.location.href);
+    url.searchParams.delete('marca_id');
+    url.searchParams.delete('busqueda');
+    Object.keys(parametrosFiltros).forEach(function (clave) {
+      var parametro = parametrosFiltros[clave];
+      var valor = estado.filtros[clave];
+      if (valor !== filtrosIniciales[clave]) {
+        url.searchParams.set(parametro, valor);
+      } else {
+        url.searchParams.delete(parametro);
       }
+    });
+    if (estado.pagina > 1) {
+      url.searchParams.set('pagina', estado.pagina);
+    } else {
+      url.searchParams.delete('pagina');
     }
-    if (categoria) {
-      estado.filtros.categoria_id = categoria;
-    }
-    if (/^[1-9]\d{0,14}$/.test(marca || '')) {
-      estado.filtros.marca_id = marca;
-    }
-    if (orden && ['nombre_asc', 'nombre_desc', 'precio_asc', 'precio_desc'].indexOf(orden) !== -1) {
-      estado.filtros.orden = orden;
-      if (selectOrden) {
-        selectOrden.value = orden;
+    if (url.href !== window.location.href) {
+      if (reemplazar) {
+        window.history.replaceState(null, '', url);
+      } else {
+        window.history.pushState(null, '', url);
       }
     }
   }
+
+  window.addEventListener('popstate', function () {
+    cancelarEsperaBusqueda();
+    leerParametros();
+    sincronizarControles();
+    cargarProductos();
+  });
 
   /* ------------------------------------------------------------------ */
   /* Arranque                                                             */
   /* ------------------------------------------------------------------ */
 
   leerParametros();
-  marcarChipActivo();
+  sincronizarControles();
+  escribirParametros(true);
   cargarCategorias();
   cargarMarcas();
   cargarOfertas();

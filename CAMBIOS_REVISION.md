@@ -315,3 +315,29 @@ Los cambios de BD se integran en el archivo que corresponda dentro de `database/
 - Coinciden los conteos de las 31 tablas y las 970 filas de semilla. Los checksums SHA-256 coinciden al normalizar exclusivamente las marcas de instalación de `address`, `brands`, `categories`, `product_images`, `shipping_rule`, los `updated_at` de pedidos, pagos y envíos, y `users.joined_at` del usuario suspendido. Las fechas históricas conservan sus valores. El usuario suspendido mantiene el ID 23. El contador de `users` termina en 24 porque T01 consume un ID al ejecutar y revertir el registro después de sembrar esa cuenta. En la línea base T01 se ejecutaba antes de sembrarla y el contador terminaba en 23.
 - Flyway aplicó exactamente V1 a V7 y V7 aprobó 11 de 11 pruebas. Pytest aprobó 266 pruebas con cero advertencias antes y después. `sp_envios_auditar_regla` devolvió cero inconsistencias y una regla activa para los 32 pedidos en ambas instalaciones.
 - Edge mostró ocho productos en la primera página del catálogo, la tarifa de envío del 8 %, el historial de pedidos del cliente y un reporte de administración con filas. El recorrido registró cero errores JavaScript. La base se reconstruyó desde cero al terminar.
+
+## Tarea 26 · Búsqueda del catálogo e historial
+
+### Diagnóstico antes del cambio
+
+Se usó Edge con CDP contra el frontend y la API locales. `catan` devolvió cinco coincidencias en la carga inicial y en las acciones del buscador. El fallo reproducible apareció al cambiar la URL mediante el historial del mismo documento.
+
+| Recorrido | URL final y controles | Petición del listado |
+|---|---|---|
+| Enviar desde el catálogo | `http://localhost:8080/client/html/catalogo.html?q=catan`. Campo `catan`, chip «Búsqueda: catan», contador 1, marca y tipo sin selección. | `GET http://localhost:8000/api/v1/productos?busqueda=catan&orden=nombre_asc&pagina=1&limit=8` → 200, `total=5`, `total_paginas=1`. |
+| Enviar desde `login.html` | Misma URL, campo, chip y facetas. | Misma petición y resultado. El catálogo también consultó el banner de preventa mediante `GET /api/v1/productos?tipo=preventas&limit=1`. |
+| Escribir en el catálogo sin enviar | Misma URL, campo, chip y facetas después de la espera de escritura. | Misma petición y resultado. |
+| Cargar `catalogo.html?q=catan` | Misma URL, campo, chip y facetas. | Misma petición y resultado, más la consulta del banner. |
+| Adelante en el mismo documento tras registrar una URL sin `q` | `http://localhost:8080/client/html/catalogo.html`. El campo y el chip seguían mostrando `catan` y el contador seguía en cinco resultados. | Sin consulta nueva. |
+
+Las cinco tarjetas de la respuesta eran Azul, Catan: Ciudades y Colonias, Catan: El juego, Catan: Piratas y exploradores y Mazo de cartas. Edge registró cero errores JavaScript en estos recorridos. Se guardaron los cuerpos completos de las respuestas en `diagnostico-antes.json` junto con las capturas de verificación.
+
+El catálogo leía la URL solo al arrancar. Cada cambio usaba `replaceState`, y faltaba un listener de `popstate` que restaurara el estado y lanzara la consulta. El serializador también omitía categoría, precios y orden. El cambio de la tarea 20 había corregido la comparación literal en SQL y la búsqueda mientras se teclea, pero la navegación del navegador seguía fuera del flujo de filtros. La traducción anterior de `q` a `busqueda` sí llegaba a SQL y el procedimiento usaba el mismo conjunto filtrado para el listado y el conteo. También se comprobó que el formulario compartido era el único listener de `submit`, que el catálogo tenía un filtro de búsqueda activo y que el contador de consultas ya protegía contra respuestas viejas.
+
+### Corrección y verificación
+
+- `q` recorre la cabecera, la URL, el catálogo, la API y `dbo.sp_productos_catalogo`. El router público documenta `busqueda` como alias en desuso para las integraciones anteriores. Los enlaces antiguos se leen y se normalizan a `q`. SQL conserva la comparación literal sin distinguir tildes o mayúsculas y sigue incluyendo nombre, descripción, GTIN y marca.
+- El catálogo guarda una entrada de historial al cambiar filtros o página. `popstate` cancela la búsqueda pendiente, vuelve a leer todos los filtros, sincroniza los controles y consulta el listado. Se usa `replaceState` para normalizar enlaces y para ajustar una página fuera de rango devuelta por la API. La marca, el tipo, la categoría, los precios, el orden y la página se restauran junto con el término.
+- Pytest comprobó el filtro por `q`, la paginación frente al listado completo, la combinación con marca, tipo, categoría y precio, la búsqueda literal, el resultado vacío con total y páginas en cero, y la compatibilidad del alias. La suite completa aprobó 267 pruebas con cero advertencias.
+- Edge comprobó el envío desde catálogo y login, la URL directa, la escritura sin enviar, quitar el chip, vaciar la barra, Limpiar filtros, Atrás y Adelante, paginar y volver a la página 1 al buscar. Verificó combinaciones con marca, tipo, categoría y precio contra los cuerpos de respuesta. Se guardaron capturas PNG y `verificacion-edge.json`. El recorrido registró cero errores JavaScript.
+- La firma SQL se cambió dentro de V4. Flyway aplicó V1 a V7 desde cero y V7 aprobó 11 de 11 casos. Se restauró la semilla al terminar.

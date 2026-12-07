@@ -75,7 +75,7 @@ class ProductoService:
         self,
         connection: pyodbc.Connection,
         *,
-        busqueda: str | None = None,
+        q: str | None = None,
         marca_id: int | None = None,
         categoria_id: int | None = None,
         precio_min: int | None = None,
@@ -90,7 +90,7 @@ class ProductoService:
         with translating_sql_errors():
             return self.repo.buscar_catalogo(
                 connection,
-                busqueda=busqueda,
+                q=q,
                 marca_id=marca_id,
                 categoria_id=categoria_id,
                 precio_min=precio_min,

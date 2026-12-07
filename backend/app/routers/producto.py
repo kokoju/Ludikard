@@ -40,7 +40,7 @@ ServicioProducto = Annotated[ProductoService, Depends(get_service)]
 def buscar_productos(
     servicio: ServicioProducto,
     connection: Conexion,
-    busqueda: str | None = None,
+    q: str | None = None,
     marca_id: int | None = None,
     categoria_id: int | None = None,
     precio_min: int | None = None,
@@ -50,11 +50,12 @@ def buscar_productos(
     limit: int = 50,
     tipo: Literal["preventas", "expansiones"] | None = None,
     pagina: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
+    busqueda: Annotated[str | None, Query(deprecated=True)] = None,
 ) -> list[ProductoRespuesta] | CatalogoPagina:
     """Búsqueda pública por nombre, marca, categoría y rango de precio."""
     return servicio.buscar_catalogo(
         connection,
-        busqueda=busqueda,
+        q=q if q is not None else busqueda,
         marca_id=marca_id,
         categoria_id=categoria_id,
         precio_min=precio_min,

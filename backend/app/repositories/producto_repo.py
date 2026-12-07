@@ -18,7 +18,7 @@ from app.database.transformadores import lista_json, materializar_producto
 #     @image_urls | OUTPUT @producto_id
 #   - sp_productos_listar: @busqueda, @marca_id, @categoria_id, @precio_min,
 #     @precio_max, @is_active, @orden, @offset, @limit
-#   - sp_productos_catalogo: @busqueda, @marca_id, @categoria_id, @precio_min,
+#   - sp_productos_catalogo: @q, @marca_id, @categoria_id, @precio_min,
 #     @precio_max, @orden, @offset, @limit
 #   - sp_productos_destacados: @cantidad
 #   - sp_productos_ofertas_vigentes: @cantidad
@@ -115,7 +115,7 @@ class ProductoRepository:
         self,
         connection: pyodbc.Connection,
         *,
-        busqueda: str | None = None,
+        q: str | None = None,
         marca_id: int | None = None,
         categoria_id: int | None = None,
         precio_min: int | None = None,
@@ -131,7 +131,7 @@ class ProductoRepository:
             connection,
             "sp_productos_catalogo",
             {
-                "busqueda": busqueda,
+                "q": q,
                 "marca_id": marca_id,
                 "categoria_id": categoria_id,
                 "precio_min": precio_min,

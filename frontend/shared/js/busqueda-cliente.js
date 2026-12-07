@@ -9,12 +9,11 @@
   var campo = formulario.elements.q;
 
   formulario.addEventListener('submit', function (evento) {
-    evento.preventDefault();
     var termino = campo.value.trim();
+    campo.value = termino;
     if (window.location.pathname.endsWith('/catalogo.html')) {
+      evento.preventDefault();
       formulario.dispatchEvent(new CustomEvent('ludikard:buscar', {detail: termino}));
-      return;
     }
-    window.location.href = formulario.getAttribute('action') + (termino ? '?q=' + encodeURIComponent(termino) : '');
   });
 })();
