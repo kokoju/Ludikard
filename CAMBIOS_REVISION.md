@@ -375,3 +375,7 @@ La cabecera cuenta productos distintos en GET /inventario/bajo-minimo. El indica
 ## Tarea 32 · Menú del administrador en la tienda
 
 La cabecera de la tienda usa el rol de la sesión para ofrecer Volver al dashboard y Cerrar sesión al administrador. Mantiene las opciones del cliente para las cuentas de cliente y las guardas de acceso siguen vigentes.
+
+## Tarea 33 · Desplazamiento de Productos y Reseñas
+
+Edge mostró que los centros de los controles muestreados alcanzaban sus botones, sin un overlay interpuesto. En móvil, ambos documentos conservaban un ancho de 1280 px por las dimensiones inline y el overflow oculto del HTML exportado. Se retiraron las dimensiones fijas, se dejó el desplazamiento vertical al documento y se limitó el desbordamiento horizontal a las tablas. Las capas ocultas de administración quedan fuera del hit testing.

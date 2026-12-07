@@ -46,3 +46,11 @@
   font-weight: 700;
   line-height: 1;
 }
+
+/* Un solo scroll vertical de página y desbordamiento local en las tablas. */
+html:has(.admin-shell) { scroll-padding-block-start: 5rem; }
+.admin-shell .admin-frame > header { box-sizing: border-box; }
+.admin-shell main :is(section, article, .grid, .flex) { min-width: 0; }
+.admin-shell main :is(article, td) { overflow-wrap: anywhere; }
+.admin-shell .fixed.hidden { pointer-events: none; }
+.admin-shell .fixed.inset-0.overflow-y-auto { align-items: safe center; }
