@@ -477,3 +477,9 @@ Se retiraron las seis guías absorbidas y se actualizaron sus referencias. `fron
 - **38.** R1–R10 visibles y filtrables, con cotejo contra SQL Server y el rol limitado. Se conservaron Devoluciones y los resúmenes del Dashboard. Los recorridos de Reportes y administración terminaron con cero errores JavaScript.
 - **39.** Guía consolidada, README breve y referencias verificadas. Se comprobó el despliegue local. La guía documenta el túnel y el workflow remoto tal como están configurados.
 - **Docker y pruebas.** Pytest aprobó 272 casos con cero advertencias. Tras el recorrido final se ejecutó `docker compose down -v` y `docker compose up --build -d`. Los siete scripts se aplicaron en orden, pasaron las 11 pruebas SQL, la API respondió con salud correcta y la auditoría indicó cero inconsistencias en 32 pedidos. La base quedó en la semilla.
+
+## Tarea 40 · Mis avatares en Mi perfil
+
+La URL, la vista previa y el historial ahora forman una sola sección al inicio del formulario de perfil. Se eliminaron la plantilla, la consulta y los listeners exclusivos del historial de Mis pedidos. La tarjeta de identidad de pedidos y la cabecera siguen mostrando el avatar de la sesión.
+
+Edge verificó a 1440 y 390 px la vista previa válida, el rechazo de SVG, el guardado, el reemplazo, la actualización inmediata de cabecera e historial, un solo avatar activo y la persistencia al recargar. Mis pedidos conservó sus pedidos y su lista de espera.

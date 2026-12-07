@@ -85,13 +85,14 @@ Actualiza los datos de contacto registrados para tus pedidos y confirmaciones.
 </p>
 </div>
 <form class="flex flex-col gap-space-xl" id="profileForm" novalidate>
-<div class="flex flex-col gap-space-sm p-space-md rounded-2xl bg-surface-container-low">
+<section class="flex flex-col gap-space-sm p-space-md rounded-2xl bg-surface-container-low" aria-labelledby="perfil-avatares-titulo">
+<h3 id="perfil-avatares-titulo" class="font-title-sm text-title-sm font-bold">Mis avatares</h3>
 <label class="font-title-sm text-title-sm text-on-surface flex items-center gap-2" for="avatarInputUrl">
 <span class="material-symbols-outlined text-primary text-[20px]">add_a_photo</span>
-Fotografía de Perfil o Avatar Lúdico
+URL del avatar
 </label>
 <p class="font-body-sm text-body-sm text-on-surface-variant">
-Ingresa una URL directa (PNG, JPG, WebP). Si la imagen no carga, se muestra un marcador.
+Ingresa una URL directa (JPG, JPEG, PNG, WebP o GIF). Si la imagen no carga, se muestra un marcador.
 </p>
 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm pt-space-xs">
 <div class="relative flex-1">
@@ -107,7 +108,17 @@ Vista previa
 <div id="avatar-imagen-previa" class="w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-surface-container text-primary font-bold" role="img" aria-label="Vista previa del avatar"></div>
 <p id="avatar-estado-previa" class="text-sm text-on-surface-variant" role="status"></p>
 </div>
-</div>
+<div id="perfil-avatares" class="flex flex-wrap gap-3"></div>
+<template id="perfil-avatar-plantilla">
+<figure class="flex items-center gap-2 rounded-xl bg-surface-container-low p-3">
+<div data-historial-avatar class="w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-surface-container text-primary font-bold" role="img" aria-label="Avatar"></div>
+<figcaption class="text-sm">
+<strong data-historial-estado></strong>
+<time data-historial-fecha class="block text-on-surface-variant"></time>
+</figcaption>
+</figure>
+</template>
+</section>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
 <div class="flex flex-col gap-space-xs">
 <label class="font-title-sm text-body-md text-on-surface font-semibold flex items-center gap-1" for="inputNombre">

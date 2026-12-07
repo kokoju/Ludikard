@@ -1782,8 +1782,6 @@ suscripción propia con `DELETE /preventas/{id}`. SQL omite los juegos lanzados
 y las suscripciones canceladas. El detalle agrega `producto_id` a esa consulta
 para resolver el estado del botón. Repetir `POST /preventas` para una suscripción
 vigente devuelve la misma fila; quitarla permite volver a inscribirse.
-Mis avatares usa `GET /usuarios/perfil/avatares`
-y distingue el avatar activo del historial.
 
 Al cancelar, la API devuelve el estado `cancelled` y la pantalla actualiza
 el detalle y el listado. Si el filtro excluye el pedido, se selecciona Cancelados.
@@ -1882,6 +1880,10 @@ seguimiento del envío (no hay courier ni número de guía).
 ---
 
 ## C7. Mi perfil
+
+Mis avatares reúne la URL, la vista previa y el historial de
+`GET /usuarios/perfil/avatares`. Guardar con `PUT /usuarios/perfil` actualiza
+el avatar activo y la cabecera de sesión.
 
 La cabecera usa `avatar_url` de la ficha autenticada. El campo de avatar
 muestra una vista previa independiente antes de guardar.

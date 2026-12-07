@@ -37,6 +37,9 @@
   /* Elementos de la pantalla                                             */
   /* ------------------------------------------------------------------ */
 
+  var historialAvatares = document.getElementById('perfil-avatares');
+  var plantillaAvatar = document.getElementById('perfil-avatar-plantilla');
+  var consultaAvatar = 0;
   var avatarDisplay = document.getElementById('avatarDisplay');
   var contenedorPrevio = document.getElementById('avatar-vista-previa');
   var imagenPrevia = document.getElementById('avatar-imagen-previa');
@@ -167,6 +170,42 @@
       ui.fallo(mensajeError(error, 'No se pudo cargar tu perfil.'));
       return null;
     });
+  }
+
+  async function cargarAvatares() {
+    var consulta = ++consultaAvatar;
+    var usuario = L.auth.getUsuario();
+    if (!usuario) {
+      historialAvatares.replaceChildren();
+      return;
+    }
+    L.ui.cargando(historialAvatares, {mensaje: 'Cargando avatares…'});
+    try {
+      var filas = await L.api.request('GET', '/usuarios/perfil/avatares', {timeoutMs: 12000});
+      if (consulta !== consultaAvatar) {
+        return;
+      }
+      historialAvatares.replaceChildren();
+      if (!filas.length) {
+        L.ui.vacio(historialAvatares, {mensaje: 'Aún no has guardado ningún avatar'});
+        return;
+      }
+      var nombre = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ');
+      filas.forEach(function (avatar) {
+        var clon = plantillaAvatar.content.cloneNode(true);
+        var figura = clon.firstElementChild;
+        figura.dataset.avatarActivo = String(avatar.is_active);
+        if (avatar.is_active) figura.classList.add('ring-2', 'ring-primary');
+        texto(clon.querySelector('[data-historial-estado]'), avatar.is_active ? 'Activo' : 'Anterior');
+        texto(clon.querySelector('[data-historial-fecha]'), L.format.fechaHora(avatar.uploaded_at));
+        historialAvatares.appendChild(clon);
+        L.avatarCliente.pintar(figura.querySelector('[data-historial-avatar]'), avatar.avatar_url, nombre);
+      });
+    } catch (error) {
+      if (consulta === consultaAvatar) {
+        L.ui.error(historialAvatares, {mensaje: mensajeError(error, 'No se pudieron cargar tus avatares.'), reintentar: cargarAvatares});
+      }
+    }
   }
 
   var mensajeAvatar = 'Usa una URL HTTP o HTTPS válida de una imagen JPG, JPEG, PNG, WebP o GIF.';
@@ -538,5 +577,19 @@
     return;
   }
   cargarPerfil();
+  cargarAvatares();
   cargarDirecciones();
+  window.addEventListener('ludikard:usuario', cargarAvatares);
+  window.addEventListener('storage', function (evento) {
+    if (evento.key === L.config.STORAGE_KEY || evento.key === null) {
+      cargarPerfil();
+      cargarAvatares();
+    }
+  });
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted) {
+      cargarPerfil();
+      cargarAvatares();
+    }
+  });
 })();
