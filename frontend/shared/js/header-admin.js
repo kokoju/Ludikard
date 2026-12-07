@@ -1,73 +1,76 @@
-/* =====================================================================
-   Ludikard · Capa común · header-admin.js
-   ---------------------------------------------------------------------
-   Cabecera compartida por las 11 pantallas de administración. Script
-   clásico (no módulo ES) que publica:
-
-       window.Ludikard.headerAdmin
-
-   | método | qué hace |
-   |--------|----------|
-   | `iniciar()` | pinta el admin, marca la pantalla activa, carga los badges y enlaza «Cerrar Sesión» |
-   | `pintarUsuario()` | vuelve a pintar el nombre y el correo (tras editar el perfil) |
-   | `marcarMenuActivo()` | marca el enlace del menú que corresponde a la pantalla abierta |
-   | `cargarBadges()` | contadores del menú, respaldados por la API (sin cifras quemadas) |
-   | `refrescarBadges()` | alias de `cargarBadges()` (tras registrar un movimiento, por ejemplo) |
-   | `comprobarApi()` | estado real de la API (`GET /health_router/health`) en los chips de estado |
-
-   Los ids que usa (todos **opcionales**: cada pantalla trae solo los que
-   necesita; las 11 pantallas de admin traen los cuatro de cabecera y las que
-   pintan el chip de estado añaden los de la API):
-
-   | id | qué pinta |
-   |----|-----------|
-   | `admin-nombre` | nombre del administrador de la sesión |
-   | `admin-correo` | correo del administrador de la sesión |
-   | `cerrar-sesion-admin` | cierra la sesión (no hay endpoint de logout) |
-   | `badge-inventario-bajo-minimo` | productos por debajo del mínimo (`GET /inventario/bajo-minimo`) |
-   | `admin-api-estado` / `admin-api-estado-cabecera` | estado real de la API |
-   | `admin-api-detalle` | servicio que responde la API |
-   | `admin-api-punto` / `admin-api-punto-cabecera` | punto de color del estado |
-
-   Sin sesión, `pintarUsuario()` no borra el texto del diseño: la cabecera
-   conserva el nombre que trae la pantalla.
-
-   **Sin cifras quemadas.** El badge del inventario sale de
-   `GET /inventario/bajo-minimo`: se cuentan los productos que la API
-   devuelve. Si la llamada falla, el badge se oculta en lugar de mostrar
-   un número inventado.
-
-   **Sin estado inventado.** El chip de estado de la API se pinta con lo que
-   contesta `GET /health_router/health`: si la API responde `status: "ok"` se
-   muestra «API en línea» y el nombre del servicio; si falla, «API sin
-   conexión». Nunca se muestra un motor, un host o una transacción ficticios.
-
-   El menú lateral se marca solo: cada enlace apunta a la pantalla destino
-   (`href="inventario.html"`) y el script lo compara con el archivo abierto.
-   Las clases activas son las de `nav[data-active-classes]`, o sea las
-   mismas que ya usa el diseño.
-
-   Se carga después de `ui.js` y antes del JS de la pantalla:
-
-       <script src="/shared/js/header-admin.js" defer></script>
-   ===================================================================== */
+/* Navegación, sesión y salud de la API compartidas por las pantallas de administración. */
 
 (function () {
   'use strict';
 
   var Raiz = window.Ludikard || (window.Ludikard = {});
 
+  var MENU = `
+<aside id="admin-menu" class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="flex flex-col h-full overflow-y-auto">
+      <div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface">
+        <div class="w-9 h-9 rounded-xl bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-md"><span class="material-symbols-outlined text-[22px]">terminal</span></div>
+        <div>
+          <div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-inverse-on-surface tracking-tight uppercase font-bold">LUDIKARD</span></div>
+        </div>
+      </div>
+      <nav class="flex-1 px-space-sm py-space-xs flex flex-col gap-space-md" aria-label="Administración">
+        <div class="flex flex-col gap-1">
+          <span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Principal</span>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="dashboard.html"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="productos.html"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span><span>Productos</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="marcas.html"><span class="material-symbols-outlined" aria-hidden="true">branding_watermark</span><span>Marcas</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="categorias.html"><span class="material-symbols-outlined" aria-hidden="true">category</span><span>Categorías y Mecánicas</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="clientes.html"><span class="material-symbols-outlined" aria-hidden="true">group</span><span>Clientes</span></a>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Operaciones</span>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="pedidos.html"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span><span>Pedidos</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="inventario.html"><span class="material-symbols-outlined" aria-hidden="true">warehouse</span><span>Inventario</span><span id="badge-inventario-bajo-minimo" class="admin-inventory-badge hidden bg-error text-on-error" title="Productos por debajo del stock mínimo"></span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="promociones-y-cupones.html"><span class="material-symbols-outlined" aria-hidden="true">sell</span><span>Promociones y Cupones</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="resenas.html"><span class="material-symbols-outlined" aria-hidden="true">reviews</span><span>Reseñas</span></a>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="px-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-bold">Auditoría y Analítica</span>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="auditoria.html"><span class="material-symbols-outlined" aria-hidden="true">history</span><span>Auditoría</span></a>
+          <a class="admin-nav-link rounded-lg transition-all font-body-md" href="reportes.html"><span class="material-symbols-outlined" aria-hidden="true">analytics</span><span>Reportes (5 Informes)</span></a>
+        </div>
+      </nav>
+    </div>
+    <div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span>Ludikard Admin</span></div>
+  </aside>
+  `;
+
+  var CABECERA = `
+    <header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter">
+      <div class="flex items-center gap-space-md">
+        <div class="admin-role-label flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div>
+        <div id="admin-api-indicador" class="admin-api-indicador font-code-sql text-on-surface-variant bg-surface-container-low px-space-xs py-1 rounded" data-estado="verificando" role="status">
+          <span class="admin-api-punto" aria-hidden="true"></span><span id="admin-api-estado">Comprobando API…</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-space-md">
+        <a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="/client/html/catalogo.html"><span>Ver tienda</span></a>
+        <div class="h-5 w-px bg-outline-variant/30"></div>
+        <div class="flex items-center gap-space-xs">
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
+          <div class="text-left"><div class="font-title-sm text-title-sm text-on-surface leading-tight font-bold"><span id="admin-nombre">Administrador</span></div><div class="font-code-sql text-[11px] text-on-surface-variant leading-none"><span id="admin-correo">Sesión de administración</span></div></div>
+        </div>
+        <button id="cerrar-sesion-admin" class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-on-surface-variant hover:text-error transition-colors" title="Cerrar Sesión" aria-label="Cerrar sesión" type="button"><span class="material-symbols-outlined text-[16px]">logout</span><span>Cerrar Sesión</span></button>
+      </div>
+    </header>
+  `;
+
   var IDS = {
     nombre: 'admin-nombre',
     correo: 'admin-correo',
     cerrarSesion: 'cerrar-sesion-admin',
     badgeBajoMinimo: 'badge-inventario-bajo-minimo',
-    apiEstado: 'admin-api-estado',
-    apiEstadoCabecera: 'admin-api-estado-cabecera',
-    apiDetalle: 'admin-api-detalle',
-    apiPunto: 'admin-api-punto',
-    apiPuntoCabecera: 'admin-api-punto-cabecera'
+    apiIndicador: 'admin-api-indicador',
+    apiEstado: 'admin-api-estado'
   };
+
+  var comprobacionApi;
 
   /* Clases del menú lateral (las mismas del diseño de admin). */
   var CLASES_ACTIVAS = ['bg-tertiary-container', 'text-on-tertiary-container', 'font-bold', 'shadow-sm'];
@@ -155,17 +158,14 @@
   }
 
   function prepararPanel() {
-    var iconos = {
-      dashboard: 'dashboard', productos: 'inventory_2', marcas: 'branding_watermark',
-      categorias: 'category', clientes: 'group', pedidos: 'receipt_long',
-      inventario: 'warehouse', 'promociones-y-cupones': 'sell', resenas: 'reviews',
-      auditoria: 'history', reportes: 'analytics'
-    };
-    var lateral = document.querySelector('.admin-shell > aside');
+    var huecoMenu = document.querySelector('[data-admin-menu]');
+    var huecoCabecera = document.querySelector('[data-admin-cabecera]');
+    if (!huecoMenu || !huecoCabecera) return;
+    huecoMenu.outerHTML = MENU;
+    huecoCabecera.outerHTML = CABECERA;
+    var lateral = elemento('admin-menu');
     var cabecera = document.querySelector('.admin-frame > header');
-    if (!lateral || !cabecera || lateral.id) return;
-    lateral.id = 'admin-menu';
-    quitarRotulosTecnicos(lateral);
+
     var contenido = document.querySelector('main');
     if (contenido) {
       quitarRotulosTecnicos(contenido);
@@ -178,19 +178,6 @@
         });
       }).observe(contenido, {childList: true, subtree: true});
     }
-    lateral.querySelectorAll('nav a[href]').forEach(function (enlace) {
-      var nombre = enlace.getAttribute('href').replace(/\.html$/, '');
-      if (!iconos[nombre]) return;
-      enlace.classList.add('admin-nav-link');
-      var icono = enlace.querySelector('.material-symbols-outlined');
-      if (!icono) {
-        icono = document.createElement('span');
-        icono.className = 'material-symbols-outlined';
-        enlace.prepend(icono);
-      }
-      icono.setAttribute('aria-hidden', 'true');
-      icono.textContent = iconos[nombre];
-    });
     var boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'admin-menu-toggle material-symbols-outlined';
@@ -210,16 +197,9 @@
     if (grupo && grupo.classList.contains('justify-between')) grupo.classList.add('admin-page-heading');
   }
 
-  /**
-   * Marca el enlace del menú que corresponde a la pantalla abierta.
-   * Se compara por el `href` del enlace (el archivo destino) y no por
-   * `data-path`: cada pantalla nombra ese dato de forma distinta (algunas
-   * usan el slug, otras el nombre largo de la sección). Los enlaces que no
-   * son de admin (por ejemplo «Ir a la Tienda Client») nunca coinciden.
-   */
   function marcarMenuActivo() {
     var actual = pantallaActual();
-    var enlaces = document.querySelectorAll('nav a[href]');
+    var enlaces = document.querySelectorAll('#admin-menu nav a[href]');
     Array.prototype.forEach.call(enlaces, function (enlace) {
       var href = enlace.getAttribute('href') || '';
       var destino = href.substring(href.lastIndexOf('/') + 1).replace(/\.html?$/i, '');
@@ -282,41 +262,21 @@
   /* Estado de la API                                                    */
   /* ------------------------------------------------------------------ */
 
-  /**
-   * Pinta el estado real de la API en los chips que trae la pantalla.
-   * No se simula: sale de `GET /health_router/health`.
-   */
-  function pintarEstadoApi(estado, detalle, hayError) {
-    texto(elemento(IDS.apiEstado), estado);
-    texto(elemento(IDS.apiEstadoCabecera), estado);
-    texto(elemento(IDS.apiDetalle), detalle);
-    [elemento(IDS.apiPunto), elemento(IDS.apiPuntoCabecera)].forEach(function (punto) {
-      if (!punto) {
-        return;
-      }
-      punto.classList.toggle('bg-tertiary-fixed', !hayError);
-      punto.classList.toggle('bg-error', hayError);
-    });
+  function pintarEstadoApi(enLinea) {
+    elemento(IDS.apiIndicador).dataset.estado = enLinea ? 'en-linea' : 'sin-conexion';
+    texto(elemento(IDS.apiEstado), enLinea ? 'API en línea' : 'API sin conexión');
+    return enLinea;
   }
 
-  /** Consulta la salud de la API y refleja el resultado en la pantalla. */
   function comprobarApi() {
-    if (!Raiz.api) {
-      return Promise.resolve(false);
+    if (!elemento(IDS.apiIndicador)) return Promise.resolve(false);
+    if (!comprobacionApi) {
+      comprobacionApi = Raiz.api.request('GET', '/health_router/health', {auth: false, timeoutMs: 2500})
+        .then(function (datos) { return pintarEstadoApi(Boolean(datos && datos.status === 'ok')); })
+        .catch(function () { return pintarEstadoApi(false); })
+        .finally(function () { comprobacionApi = null; });
     }
-    return Raiz.api.request('GET', '/health_router/health', {auth: false})
-      .then(function (datos) {
-        if (datos && datos.status === 'ok') {
-          pintarEstadoApi('API en línea', datos.service || 'ludikard-backend', false);
-          return true;
-        }
-        pintarEstadoApi('API no disponible', 'Respuesta sin estado válido', true);
-        return false;
-      })
-      .catch(function () {
-        pintarEstadoApi('API sin conexión', 'Sin respuesta del backend', true);
-        return false;
-      });
+    return comprobacionApi;
   }
 
   /* ------------------------------------------------------------------ */
@@ -351,9 +311,15 @@
   };
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) cargarBadges();
+    if (!document.hidden) {
+      cargarBadges();
+      comprobarApi();
+    }
   });
 
   // Los scripts se cargan con `defer`: el DOM ya está listo aquí.
   iniciar();
+  window.setInterval(function () {
+    if (!document.hidden) comprobarApi();
+  }, 15000);
 })();

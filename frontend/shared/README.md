@@ -84,8 +84,8 @@ antes de cargarlo:
 > `mis-pedidos` y `mi-perfil`) cargan los siete scripts en el orden de arriba.
 > `header-cliente.js` solo pinta la cabecera donde los ids existen: en
 > `login.html` no hay cabecera de cliente y el script no hace nada.
-> Las **once** pantallas de admin cargan `header-admin.js` en su lugar; los
-> ids que la pantalla no tenga simplemente se omiten. **Las 18 pantallas están
+> Las **once** pantallas de admin cargan `header-admin.js` en su lugar. El
+> script monta el menú y la cabecera compartidos. **Las 18 pantallas están
 > conectadas a la API real** (rondas 3a–3c): la guard de rol
 > (`Ludikard.auth.requerirAdmin()` / `requerirCliente()`) va en el JS propio de
 > cada pantalla, **no** en la cabecera, para que una pantalla sin ids no se
@@ -329,30 +329,16 @@ Ludikard.headerAdmin.refrescarBadges();   // alias de cargarBadges()
 Ludikard.headerAdmin.comprobarApi();      // GET /health_router/health → estado real de la API
 ```
 
-El script se llama solo al cargarse (los scripts van con `defer`, así que el
-DOM ya está listo). Pinta **solo** los ids que la pantalla tenga:
+Las once pantallas declaran los espacios `data-admin-menu` y
+`data-admin-cabecera`. El script monta ambas plantillas al cargar. La cabecera
+muestra el nombre y correo de sesión, Ver tienda y Cerrar sesión. El menú
+determina el enlace activo por la ruta y lo marca con `aria-current="page"`.
 
-| id | qué pinta |
-|----|-----------|
-| `admin-nombre` | nombre del administrador de la sesión |
-| `admin-correo` | correo del administrador de la sesión |
-| `cerrar-sesion-admin` | cierra la sesión (no hay endpoint de logout) |
-| `badge-inventario-bajo-minimo` | productos por debajo del mínimo (`GET /inventario/bajo-minimo`) |
-| `admin-api-estado`, `admin-api-estado-cabecera` | «API en línea» / «API sin conexión» |
-| `admin-api-detalle` | servicio que responde (`ludikard-backend`) |
-| `admin-api-punto`, `admin-api-punto-cabecera` | punto de color del estado |
-
-Las **once** pantallas de admin traen los cuatro ids de cabecera, así que la
-cabecera es igual en todas: nombre y correo reales de la sesión, «Cerrar
-Sesión» y el contador de bajo mínimo. El chip de estado de la API **no se
-simula**: se pinta con lo que contesta `GET /health_router/health` («API en
-línea» con el nombre del servicio, o «API sin conexión» si la llamada falla).
-Sin sesión, `pintarUsuario()` no borra el texto del diseño.
-
-El menú lateral se marca solo: cada enlace apunta a la pantalla destino
-(`href="inventario.html"`) y el script lo compara con el archivo abierto. Las
-clases activas son las que ya usa el diseño (`bg-tertiary-container
-text-on-tertiary-container font-bold shadow-sm`).
+La cabecera consulta `GET /health_router/health` al abrir la pantalla, al
+volver a la pestaña y cada 15 segundos mientras está visible. El indicador
+empieza en ámbar con «Comprobando API…», pasa a verde con «API en línea» si
+recibe `status: "ok"` y a rojo con «API sin conexión» ante un resultado no
+válido o pasados 2,5 segundos sin respuesta.
 
 Los badges **no tienen cifras quemadas**: el de inventario cuenta los
 productos que devuelve `GET /inventario/bajo-minimo`. Si la llamada falla, el

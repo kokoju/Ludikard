@@ -13,8 +13,33 @@
 }
 .admin-shell .admin-table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; }
 .admin-shell .admin-table-scroll table { width: 100%; }
-.admin-nav-link { display: flex; align-items: center; gap: .5rem; }
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .5rem;
+  height: 2.5rem;
+  padding-inline: .5rem;
+  font-size: .875rem;
+  text-align: left;
+}
 .admin-nav-link > .material-symbols-outlined { font-size: 1.15rem; flex: none; }
+.admin-api-indicador {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  white-space: nowrap;
+  font-size: .75rem;
+}
+.admin-api-punto {
+  width: .5rem;
+  height: .5rem;
+  flex: none;
+  border-radius: 50%;
+  background-color: #b45309;
+}
+.admin-api-indicador[data-estado="en-linea"] .admin-api-punto { background-color: #15803d; }
+.admin-api-indicador[data-estado="sin-conexion"] .admin-api-punto { background-color: #b91c1c; }
 .admin-action { border-radius: .5rem; }
 .admin-action > .material-symbols-outlined { font-size: 1.125rem; flex: none; }
 .admin-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -26,6 +51,7 @@
   .admin-shell .admin-frame { padding-inline-start: 0; }
   .admin-shell .admin-frame > header { left: 0; gap: .5rem; padding-inline: .75rem; }
   .admin-shell .admin-frame > header > div { gap: .5rem; }
+  .admin-shell .admin-role-label { display: none; }
   .admin-shell main { padding-inline: .75rem; }
   .admin-shell #admin-correo, .admin-shell #admin-nombre { display: none; }
   .admin-shell #cerrar-sesion-admin span + span { display: none; }

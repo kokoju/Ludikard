@@ -341,7 +341,8 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
   sumando `ingresos` por `categoria_nombre` en cliente (no existe endpoint de
   ventas por categoría).
 - Estado del backend: `GET /health_router/health` → «API en línea» /
-  «API no disponible».
+  «API sin conexión». La cabecera común lo comprueba cada 15 segundos en las
+  once pantallas de administración, con un tiempo límite de 2,5 segundos.
 
 **Ocultado / eliminado (sin soporte en el contrato):**
 

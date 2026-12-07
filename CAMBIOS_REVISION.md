@@ -428,3 +428,11 @@ La edición propia guarda una entrada por cambio de puntuación o comentario den
 - Las capturas y los registros de Edge se guardaron fuera del repositorio en la carpeta de verificación ronda-admin.
 - Edge comprobó «4. Clientes» y el CSV informe-4-r1.csv. La exportación conservó la fuente r1, respondió 200 y entregó filas. Los recorridos de administración y tienda terminaron sin errores JavaScript.
 - Tras las comprobaciones se restauró la semilla con Docker. Flyway aplicó exactamente V1 a V7, V7 aprobó 11 de 11 casos y la auditoría de envío devolvió cero inconsistencias en los 32 pedidos sembrados.
+
+## Tarea 37 · Navegación y salud de la administración
+
+Las once pantallas montan la misma barra lateral y cabecera desde `frontend/shared/js/header-admin.js`. Cada enlace tiene el mismo icono, orden, altura de 40 px y texto alineado a la izquierda. La ruta identifica el enlace activo. Se conservan el pie, la sesión, Ver tienda, Cerrar sesión y el badge de productos bajo mínimo.
+
+El indicador lateral se retiró. La cabecera consulta `GET /health_router/health` al iniciar, al volver a la pestaña y cada 15 segundos mientras está visible, con un límite de 2,5 segundos. El punto pasa de ámbar a verde o rojo según el resultado.
+
+Edge comprobó las once pantallas a 1440 y 390 px con cero errores JavaScript en el recorrido normal. Las capturas del indicador coinciden píxel a píxel y las del menú solo difieren en el resaltado del enlace activo. Al detener el contenedor del backend el indicador pasó a rojo y volvió a verde al reiniciarlo. Pytest aprobó 272 casos con cero advertencias.
