@@ -12,8 +12,9 @@
   <link href="../css/base.css" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../js/tailwind.config.js"></script>
+<link rel="stylesheet" href="/shared/css/admin.css">
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased">
+<body class="admin-shell bg-background font-body-md text-on-surface antialiased">
   <aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
     <div class="flex flex-col h-full overflow-y-auto">
       <div class="px-space-md py-space-md flex items-center gap-space-xs bg-inverse-surface">
@@ -49,14 +50,14 @@
     <div class="p-space-sm bg-inverse-surface/80 flex items-center justify-between text-outline-variant text-[11px] font-code-sql"><span>Ludikard Admin</span></div>
   </aside>
 
-  <div class="pl-72 flex flex-col min-h-screen">
+  <div class="admin-frame pl-72 flex flex-col min-h-screen">
     <header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter">
       <div class="flex items-center gap-space-md">
         <div class="flex items-center gap-2 px-space-xs py-1 rounded-full bg-tertiary-container/15 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span><span class="font-label-md text-label-md tracking-wider uppercase font-bold">ADMINISTRADOR</span></div>
         <div id="dashboardApiEstado" class="hidden xl:flex items-center gap-space-xs font-code-sql text-code-sql bg-surface-container-low px-space-xs py-1 rounded"><span class="material-symbols-outlined text-[16px] text-tertiary">cloud</span><span class="text-on-surface-variant font-semibold">Comprobando API…</span></div>
       </div>
       <div class="flex items-center gap-space-md">
-        <a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ir a la Tienda Client</span></a>
+        <a class="flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-on-surface-variant transition-colors" data-path="tienda-cliente" href="../../client/html/catalogo.html"><span>Ver tienda</span></a>
         <div class="h-5 w-px bg-outline-variant/30"></div>
         <div class="flex items-center gap-space-xs">
           <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
@@ -149,7 +150,7 @@
       </div>
     </main>
 
-    <footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard RDBMS Control Center</span></div><div></div></div></footer>
+    <footer class="w-full bg-surface-container-lowest py-space-sm px-gutter"><div class="flex flex-col sm:flex-row items-center justify-between text-outline text-[12px] font-code-sql"><div class="flex items-center gap-space-xs"><span>Ludikard</span></div><div></div></div></footer>
   </div>
 
   <!-- Capa común: scripts clásicos, sin módulos ES -->

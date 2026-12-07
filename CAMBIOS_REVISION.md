@@ -347,3 +347,19 @@ El catálogo leía la URL solo al arrancar. Cada cambio usaba `replaceState`, y 
 V4 valida el producto y el propietario del token al consultar una preventa del detalle. Un reintento de suscripción devuelve el ID vigente bajo el mismo bloqueo de la clave usuario/producto. El detalle muestra Suscrito, Suscribirme o Quitar según la consulta. Mis pedidos muestra el estado de contacto junto con el lanzamiento y retira la tarjeta una vez confirmada la baja por la API.
 
 Al cambiar el indicador de preventa en Productos, V5 actualiza también el estado de lanzamiento. Las ediciones que conservan el mismo indicador mantienen el estado existente.
+
+## Tarea 29 · Continuidad de la administración
+
+| Panel | Unificación |
+|---|---|
+| Dashboard | Contenedor, navegación e iconografía común. |
+| Productos | Tabla al ancho del panel, gestor de dependencias debajo y retiro de etiquetas SQL decorativas. |
+| Marcas | Contenedor, navegación e iconografía común. |
+| Categorías | Fondo, márgenes y ancho iguales a Marcas. |
+| Pedidos | Contenedor, navegación e iconografía común. |
+| Promociones y cupones | Contenedor, navegación e iconografía común. |
+| Inventario | Contenedor, navegación e iconografía común. |
+| Reseñas | Cola al ancho del panel e inspector debajo; retiro de ayuda interna sobre parámetros. |
+| Clientes | Contenedor, navegación e iconografía común. |
+| Auditoría | Navegación común y tabla con desplazamiento horizontal local. |
+| Reportes | Contenedor, navegación y tablas con desplazamiento horizontal local. |

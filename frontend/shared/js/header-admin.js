@@ -125,6 +125,90 @@
     return archivo.replace(/\.html?$/i, '');
   }
 
+  function normalizarAcciones(contenedor) {
+    var equivalencias = {
+      edit_square: 'edit', drive_file_rename_outline: 'edit',
+      delete_forever: 'delete', delete_outline: 'delete',
+      add_circle: 'add', add_box: 'add', person_add: 'add',
+      file_download: 'download', download_for_offline: 'download'
+    };
+    var acciones = new Set(['edit', 'delete', 'add', 'download', 'visibility', 'search', 'toggle_on', 'toggle_off']);
+    contenedor.querySelectorAll('button .material-symbols-outlined, a .material-symbols-outlined').forEach(function (icono) {
+      var original = icono.textContent.trim();
+      var clave = equivalencias[original] || original;
+      if (!acciones.has(clave)) return;
+      if (clave !== original) icono.textContent = clave;
+      icono.setAttribute('aria-hidden', 'true');
+      icono.closest('button, a').classList.add('admin-action');
+    });
+  }
+
+  function quitarRotulosTecnicos(contenedor) {
+    contenedor.querySelectorAll('span:not([id]), p:not([id])').forEach(function (nodo) {
+      if (nodo.children.length || nodo.closest('button, a, label')) return;
+      var texto = nodo.textContent.trim();
+      if (/^(?:RDBMS CONTROL CENTER|SQL BACKOFFICE|TRIGGER LOGS|sp_[\w]+|(?:GET|POST|PUT) \/[\w{}?=&/.-]+(?: \(offset\/limit\))?)$/i.test(texto)) {
+        nodo.remove();
+      }
+    });
+  }
+
+  function prepararPanel() {
+    var iconos = {
+      dashboard: 'dashboard', productos: 'inventory_2', marcas: 'branding_watermark',
+      categorias: 'category', clientes: 'group', pedidos: 'receipt_long',
+      inventario: 'warehouse', 'promociones-y-cupones': 'sell', resenas: 'reviews',
+      auditoria: 'history', reportes: 'analytics'
+    };
+    var lateral = document.querySelector('.admin-shell > aside');
+    var cabecera = document.querySelector('.admin-frame > header');
+    if (!lateral || !cabecera || lateral.id) return;
+    lateral.id = 'admin-menu';
+    quitarRotulosTecnicos(lateral);
+    var contenido = document.querySelector('main');
+    if (contenido) {
+      quitarRotulosTecnicos(contenido);
+      normalizarAcciones(contenido);
+      new MutationObserver(function (cambios) {
+        cambios.forEach(function (cambio) {
+          cambio.addedNodes.forEach(function (nodo) {
+            if (nodo.nodeType === Node.ELEMENT_NODE) normalizarAcciones(nodo);
+          });
+        });
+      }).observe(contenido, {childList: true, subtree: true});
+    }
+    lateral.querySelectorAll('nav a[href]').forEach(function (enlace) {
+      var nombre = enlace.getAttribute('href').replace(/\.html$/, '');
+      if (!iconos[nombre]) return;
+      enlace.classList.add('admin-nav-link');
+      var icono = enlace.querySelector('.material-symbols-outlined');
+      if (!icono) {
+        icono = document.createElement('span');
+        icono.className = 'material-symbols-outlined';
+        enlace.prepend(icono);
+      }
+      icono.setAttribute('aria-hidden', 'true');
+      icono.textContent = iconos[nombre];
+    });
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'admin-menu-toggle material-symbols-outlined';
+    boton.textContent = 'menu';
+    boton.setAttribute('aria-label', 'Menú de administración');
+    boton.setAttribute('aria-controls', lateral.id);
+    boton.setAttribute('aria-expanded', 'false');
+    boton.addEventListener('click', function () {
+      boton.setAttribute('aria-expanded', String(lateral.classList.toggle('admin-menu-open')));
+    });
+    cabecera.prepend(boton);
+    document.querySelectorAll('main table').forEach(function (tabla) {
+      tabla.parentElement.classList.add('admin-table-scroll');
+    });
+    var titulo = document.querySelector('main h1');
+    var grupo = titulo && titulo.parentElement.parentElement;
+    if (grupo && grupo.classList.contains('justify-between')) grupo.classList.add('admin-page-heading');
+  }
+
   /**
    * Marca el enlace del menú que corresponde a la pantalla abierta.
    * Se compara por el `href` del enlace (el archivo destino) y no por
@@ -238,6 +322,7 @@
   /* ------------------------------------------------------------------ */
 
   function iniciar() {
+    prepararPanel();
     pintarUsuario();
     marcarMenuActivo();
 
