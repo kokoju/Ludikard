@@ -103,7 +103,7 @@ GRANT EXECUTE ON OBJECT::dbo.sp_productos_quitar_categoria TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_promociones_actualizar TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_promociones_crear TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_Promociones_CrearOModificar TO [LudikardAppRole];
-GRANT EXECUTE ON OBJECT::dbo.sp_promociones_desactivar TO [LudikardAppRole];
+GRANT EXECUTE ON OBJECT::dbo.sp_promociones_cambiar_estado TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_promociones_listar TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_promociones_obtener_por_id TO [LudikardAppRole];
 GRANT EXECUTE ON OBJECT::dbo.sp_RegistrarReservaPreventa TO [LudikardAppRole];

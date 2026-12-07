@@ -35,6 +35,12 @@ class PromocionActualizar(BaseModel):
     end_date: datetime | None = None
 
 
+class PromocionEstado(BaseModel):
+    """Estado solicitado para una campaña."""
+
+    is_active: bool
+
+
 class PromocionRespuesta(BaseModel):
     """Promoción devuelta por la API."""
 

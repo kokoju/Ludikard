@@ -8,7 +8,7 @@
    | Listar campañas            | `GET /promociones`                    |
    | Crear campaña              | `POST /promociones`                   |
    | Editar campaña             | `PUT /promociones/{id}`               |
-   | Desactivar campaña         | `PUT /promociones/{id}/desactivar`    |
+   | Cambiar estado de campaña  | `PUT /promociones/{id}/estado`    |
    | Listar cupones             | `GET /promociones/cupones/listar`     |
    | Crear cupón                | `POST /promociones/cupones`           |
    | Categorías del formulario  | `GET /categorias`                     |
@@ -294,26 +294,16 @@ function promocionesFila(promocion) {
   var escapar = Ludikard.ui.escapar;
   var estado = promocionesEstadoCampo(promocion);
   var visual = promocionesEstadoVisual(estado);
-  var acciones = '<span class="font-code-sql text-[11px] text-outline">Sin acciones</span>';
-
-  if (estado !== 'desactivada') {
-    acciones =
-      '<div class="flex items-center justify-end gap-1">' +
-        '<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" data-accion="editar-promocion" data-id="' + escapar(promocion.id) + '" title="Editar campaña">' +
-          '<span class="material-symbols-outlined text-[17px]">edit</span>' +
-        '</button>' +
-        '<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" data-accion="desactivar-promocion" data-id="' + escapar(promocion.id) + '" title="Desactivar campaña">' +
-          '<span class="material-symbols-outlined text-[17px]">toggle_off</span>' +
-        '</button>' +
-      '</div>';
-  } else {
-    acciones =
-      '<div class="flex items-center justify-end gap-1">' +
-        '<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" data-accion="editar-promocion" data-id="' + escapar(promocion.id) + '" title="Editar campaña">' +
-          '<span class="material-symbols-outlined text-[17px]">edit</span>' +
-        '</button>' +
-      '</div>';
-  }
+  var id = escapar(promocion.id);
+  var acciones =
+    '<div class="flex items-center justify-end gap-1">' +
+      '<button type="button" class="w-8 h-8 rounded-lg hover:bg-surface-container" data-accion="editar-promocion" data-id="' + id + '" aria-label="Editar campaña">' +
+        '<span class="material-symbols-outlined text-[17px]" aria-hidden="true">edit</span>' +
+      '</button>' +
+      '<button type="button" class="w-8 h-8 rounded-lg hover:bg-surface-container disabled:opacity-50" role="switch" aria-label="Campaña activa" aria-checked="' + Boolean(promocion.is_active) + '" data-accion="estado-promocion" data-id="' + id + '">' +
+        '<span class="material-symbols-outlined text-[17px]" aria-hidden="true">' + (promocion.is_active ? 'toggle_on' : 'toggle_off') + '</span>' +
+      '</button>' +
+    '</div>';
 
   return '<tr class="hover:bg-surface-container-low/60 transition-colors group">' +
     '<td class="py-3 px-space-md">' +
@@ -615,7 +605,8 @@ function promocionesEditar(id) {
 
   var botonDesactivar = promocionesElemento('btn-desactivar-promocion');
   if (botonDesactivar) {
-    botonDesactivar.classList.toggle('hidden', !promocion.is_active);
+    botonDesactivar.classList.remove('hidden');
+    promocionesPintarEstado(botonDesactivar, promocion.is_active);
   }
 
   var tarjeta = promocionesElemento('inspectorCard');
@@ -757,32 +748,38 @@ function promocionesGuardar() {
   });
 }
 
-/** Desactiva una campaña (baja lógica). */
-function promocionesDesactivar(id) {
-  var promocion = promocionesEstado.promociones.filter(function (item) {
+function promocionesPintarEstado(boton, activo) {
+  boton.setAttribute('aria-checked', String(activo));
+  boton.querySelector('.material-symbols-outlined').textContent = activo ? 'toggle_on' : 'toggle_off';
+  var etiqueta = boton.querySelector('[data-switch-etiqueta]');
+  if (etiqueta) etiqueta.textContent = activo ? 'Desactivar campaña' : 'Activar campaña';
+}
+
+async function promocionesCambiarEstado(id, boton) {
+  var promocion = promocionesEstado.promociones.find(function (item) {
     return Number(item.id) === Number(id);
-  })[0];
-  var nombre = promocion ? (promocion.name || Ludikard.format.codigo(id, {prefijo: 'PRM'})) : id;
-
-  if (!window.confirm('¿Desactivar la campaña «' + nombre + '»? Dejará de aplicarse en el checkout.')) {
-    return Promise.resolve(false);
-  }
-
-  return Ludikard.api.request('PUT', '/promociones/' + id + '/desactivar')
-    .then(function (actualizada) {
-      Ludikard.ui.exito('Campaña desactivada: ' + (actualizada.name || ''));
-      return promocionesCargar().then(function () {
-        if (promocionesEstado.promocionEditando &&
-            Number(promocionesEstado.promocionEditando.id) === Number(id)) {
-          promocionesEditar(id);
-        }
-        return actualizada;
-      });
-    })
-    .catch(function (error) {
-      Ludikard.ui.fallo(promocionesMensaje(error, 'No se pudo desactivar la campaña'));
-      return null;
+  }) || promocionesEstado.promocionEditando;
+  if (!promocion || boton.disabled) return;
+  var activa = !promocion.is_active;
+  if (!activa && !window.confirm('¿Desactivar la campaña «' + promocion.name + '»?')) return;
+  boton.disabled = true;
+  promocionesPintarEstado(boton, activa);
+  try {
+    var actualizada = await Ludikard.api.request('PUT', '/promociones/' + encodeURIComponent(id) + '/estado', {
+      body: {is_active: activa}
     });
+    if (promocionesEstado.promocionEditando && Number(promocionesEstado.promocionEditando.id) === Number(id)) {
+      promocionesEstado.promocionEditando.is_active = actualizada.is_active;
+      promocionesPintarEstado(promocionesElemento('btn-desactivar-promocion'), actualizada.is_active);
+    }
+    Ludikard.ui.exito(activa ? 'Campaña activada.' : 'Campaña desactivada.');
+    await promocionesCargar();
+  } catch (error) {
+    promocionesPintarEstado(boton, promocion.is_active);
+    Ludikard.ui.fallo(promocionesMensaje(error, 'No se pudo cambiar el estado de la campaña'));
+  } finally {
+    boton.disabled = false;
+  }
 }
 
 /** Genera un código de cupón aleatorio (sugerencia local). */
@@ -876,8 +873,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var id = boton.getAttribute('data-id');
       if (accion === 'editar-promocion') {
         promocionesEditar(id);
-      } else if (accion === 'desactivar-promocion') {
-        promocionesDesactivar(id);
+      } else if (accion === 'estado-promocion') {
+        promocionesCambiarEstado(id, boton);
       }
     });
   }
@@ -920,7 +917,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (botonDesactivar) {
     botonDesactivar.addEventListener('click', function () {
       if (promocionesEstado.promocionEditando) {
-        promocionesDesactivar(promocionesEstado.promocionEditando.id);
+        promocionesCambiarEstado(promocionesEstado.promocionEditando.id, botonDesactivar);
       }
     });
   }

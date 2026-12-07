@@ -1098,8 +1098,9 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE dbo.sp_promociones_desactivar
-    @promocion_id BIGINT
+CREATE PROCEDURE dbo.sp_promociones_cambiar_estado
+    @promocion_id BIGINT,
+    @is_active BIT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1108,10 +1109,16 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.promotions WHERE id = @promocion_id)
+        DECLARE @fin DATETIME2;
+        SELECT @fin = end_date FROM dbo.promotions WITH (UPDLOCK, HOLDLOCK) WHERE id = @promocion_id;
+        IF @fin IS NULL
             THROW 50007, '[NO_ENCONTRADO] La promoción no existe.', 1;
 
-        UPDATE dbo.promotions SET is_active = 0, updated_at = SYSDATETIME() WHERE id = @promocion_id;
+        IF @is_active = 1 AND @fin < SYSDATETIME()
+            THROW 50003, '[TRANSICION_INVALIDA] Amplía la fecha de fin antes de reactivar una campaña vencida.', 1;
+
+        UPDATE dbo.promotions SET is_active = @is_active, updated_at = SYSDATETIME()
+        WHERE id = @promocion_id AND is_active <> @is_active;
 
         COMMIT TRANSACTION;
     END TRY

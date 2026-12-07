@@ -13,6 +13,7 @@ from app.schemas.promocion_schema import (
     CuponRespuesta,
     PromocionActualizar,
     PromocionCrear,
+    PromocionEstado,
     PromocionRespuesta,
 )
 from app.services.promocion_service import PromocionService
@@ -100,6 +101,21 @@ def actualizar_promocion(
 
 
 @router.put(
+    "/{promocion_id}/estado",
+    response_model=PromocionRespuesta,
+    summary="Cambia el estado de una campaña (administración)",
+)
+def cambiar_estado_promocion(
+    promocion_id: int,
+    datos: PromocionEstado,
+    _administrador: Administrador,
+    servicio: ServicioPromocion,
+    connection: Conexion,
+) -> PromocionRespuesta:
+    return servicio.cambiar_estado(connection, promocion_id, datos.is_active)
+
+
+@router.put(
     "/{promocion_id}/desactivar",
     response_model=PromocionRespuesta,
     summary="Desactiva una promoción (administración)",
@@ -111,7 +127,7 @@ def desactivar_promocion(
     connection: Conexion,
 ) -> PromocionRespuesta:
     """Desactiva lógicamente una promoción."""
-    return servicio.desactivar(connection, promocion_id)
+    return servicio.cambiar_estado(connection, promocion_id, False)
 
 
 @router.get(

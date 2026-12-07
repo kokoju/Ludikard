@@ -383,3 +383,7 @@ Edge mostró que los centros de los controles muestreados alcanzaban sus botones
 ## Tarea 34 · Numeración de informes
 
 La discontinuidad estaba en las cinco pestañas visibles, que mostraban 1, 2, 3, 6 y 10. Pestañas, encabezado y nombre de descarga usan ahora la posición 1 a 5. La ruta y el sufijo de la descarga conservan el identificador de cada fuente SQL; los datos y rankings mantienen el orden de la BD.
+
+## Tarea 35 · Estado de campañas
+
+PUT /promociones/{id}/estado usa una sola operación SQL en V5 para los dos sentidos. El endpoint anterior de desactivación delega en la misma operación. La fecha de fin se valida con el reloj de SQL Server bajo el bloqueo de la fila. Para reactivar una campaña vencida primero se debe ampliar la fecha de fin. El interruptor refleja el estado solicitado mientras guarda y vuelve al anterior si la operación falla.
