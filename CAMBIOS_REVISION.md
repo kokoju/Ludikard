@@ -371,3 +371,7 @@ Ambos paneles usan la misma tabla, búsqueda, paginación y modal de alta y edic
 ## Tarea 31 · Aviso de inventario
 
 La cabecera cuenta productos distintos en GET /inventario/bajo-minimo. El indicador queda a la derecha de Inventario, se oculta al llegar a cero y se actualiza al registrar un movimiento o al volver a la pestaña.
+
+## Tarea 32 · Menú del administrador en la tienda
+
+La cabecera de la tienda usa el rol de la sesión para ofrecer Volver al dashboard y Cerrar sesión al administrador. Mantiene las opciones del cliente para las cuentas de cliente y las guardas de acceso siguen vigentes.

@@ -80,6 +80,7 @@
     texto(elemento(IDS.usuarioNombreMenu), nombre);
     texto(elemento(IDS.usuarioRol), rol);
     texto(elemento(IDS.usuarioRolMenu), rol);
+    pintarMenu(Boolean(usuario && usuario.role === 'admin'));
     document.querySelectorAll('header [data-avatar-cliente]').forEach(function (avatar) {
       if (avatar.dataset.avatarCliente === 'sesion') {
         avatar.hidden = !usuario;
@@ -88,6 +89,25 @@
         Raiz.avatarCliente.pintar(avatar, usuario && usuario.avatar_url, usuario ? nombre : '');
       }
     });
+  }
+
+  function pintarMenu(esAdmin) {
+    var cerrar = elemento(IDS.cerrarSesion);
+    if (!cerrar || !cerrar.closest('header')) return;
+    var menu = cerrar.parentElement.parentElement;
+    menu.querySelectorAll('a[data-path="mis-pedidos"], a[data-path="mi-perfil"], a[data-path="direcciones"]').forEach(function (enlace) {
+      enlace.style.display = esAdmin ? 'none' : '';
+    });
+    var dashboard = menu.querySelector('[data-admin-dashboard]');
+    if (!dashboard && esAdmin) {
+      dashboard = document.createElement('a');
+      dashboard.setAttribute('data-admin-dashboard', '');
+      dashboard.href = Raiz.config.RUTAS.INICIO_ADMIN;
+      dashboard.className = 'block px-4 py-2 text-primary hover:bg-surface-container-low';
+      dashboard.textContent = 'Volver al dashboard';
+      menu.insertBefore(dashboard, cerrar.parentElement);
+    }
+    if (dashboard) dashboard.hidden = !esAdmin;
   }
 
   function sincronizarAvatar() {
