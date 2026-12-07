@@ -2106,14 +2106,32 @@ BEGIN
         IF @puntaje IS NOT NULL AND (@puntaje < 1 OR @puntaje > 5)
             THROW 50006, '[PARAMETRO_INVALIDO] La calificación debe estar entre 1 y 5.', 1;
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.reviews WHERE id = @resena_id AND user_id = @usuario_id AND is_active = 1)
-            THROW 50007, '[NO_ENCONTRADO] La reseña no existe.', 1;
+        DECLARE @cambio TABLE (
+            product_id BIGINT, score_anterior SMALLINT, score_nuevo SMALLINT,
+            texto_anterior NVARCHAR(500), texto_nuevo NVARCHAR(500)
+        );
 
         UPDATE dbo.reviews
-        SET score      = COALESCE(@puntaje, score),
-            content    = CASE WHEN @comentario IS NULL THEN content ELSE @comentario END,
+        SET score = COALESCE(@puntaje, score),
+            content = COALESCE(@comentario, content),
             updated_at = SYSDATETIME()
-        WHERE id = @resena_id;
+        OUTPUT inserted.product_id, deleted.score, inserted.score, deleted.content, inserted.content INTO @cambio
+        WHERE id = @resena_id AND user_id = @usuario_id AND is_active = 1;
+
+        IF @@ROWCOUNT = 0
+            THROW 50007, '[NO_ENCONTRADO] La reseña no existe.', 1;
+
+        INSERT INTO dbo.audit_log (entity_name, entity_id, field_name, old_value, new_value, changed_by, product_id, action)
+        SELECT N'reviews', @resena_id, campo.nombre, campo.anterior, campo.nuevo, @usuario_id, c.product_id, 'editar_resena'
+        FROM @cambio c
+        CROSS APPLY (VALUES
+            ('score', CONVERT(NVARCHAR(500), c.score_anterior), CONVERT(NVARCHAR(500), c.score_nuevo)),
+            ('content', c.texto_anterior, c.texto_nuevo)
+        ) campo(nombre, anterior, nuevo)
+        WHERE EXISTS (
+            SELECT CONVERT(VARBINARY(1000), campo.anterior)
+            EXCEPT SELECT CONVERT(VARBINARY(1000), campo.nuevo)
+        );
 
         COMMIT TRANSACTION;
     END TRY
@@ -2189,14 +2207,21 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.reviews WHERE id = @resena_id AND is_active = 1)
+        DECLARE @dueno BIGINT, @producto BIGINT;
+        SELECT @dueno = user_id, @producto = product_id
+        FROM dbo.reviews WITH (UPDLOCK, HOLDLOCK)
+        WHERE id = @resena_id AND is_active = 1;
+
+        IF @dueno IS NULL
             THROW 50007, '[NO_ENCONTRADO] La reseña no existe.', 1;
 
-        IF @usuario_id IS NOT NULL
-           AND NOT EXISTS (SELECT 1 FROM dbo.reviews WHERE id = @resena_id AND user_id = @usuario_id)
+        IF @usuario_id IS NOT NULL AND @dueno <> @usuario_id
             THROW 50027, '[USUARIO_NO_AUTORIZADO] La reseña pertenece a otro cliente.', 1;
 
         UPDATE dbo.reviews SET is_active = 0, updated_at = SYSDATETIME() WHERE id = @resena_id;
+
+        INSERT INTO dbo.audit_log (entity_name, entity_id, field_name, old_value, new_value, changed_by, product_id, action)
+        VALUES (N'reviews', @resena_id, 'is_active', '1', '0', @usuario_id, @producto, 'eliminar_resena');
 
         COMMIT TRANSACTION;
     END TRY

@@ -316,7 +316,7 @@ existencia **absoluta** nueva). `@motivo` ∈ `restock`, `sale`, `return`,
 | `sp_promociones_listar` | `@solo_vigentes=0`, `@categoria_id=NULL`, `@offset=0`, `@limit=50` | `id, category_id, category_name, name, description, discount, start_date, end_date, is_active, created_at, updated_at` |
 | `sp_promociones_obtener_por_id` | `@promocion_id` | idem `sp_promociones_listar` |
 | `sp_promociones_actualizar` | `@promocion_id`, `@categoria_id=NULL`, `@nombre=NULL`, `@descripcion=NULL`, `@descuento=NULL`, `@fecha_inicio=NULL`, `@fecha_fin=NULL` | — |
-| `sp_promociones_desactivar` | `@promocion_id` | — |
+| `sp_promociones_cambiar_estado` | `@promocion_id`, `@is_active` | —. Reactivar una campaña vencida devuelve 50003. |
 | `sp_cupones_crear` | `@codigo`, `@descuento`, `@vigente_hasta`, `@cupon_id OUTPUT` | — |
 | `sp_cupones_listar` | `@solo_vigentes=0` | `id, code, discount, valid_until, created_at, updated_at` |
 
@@ -325,7 +325,7 @@ existencia **absoluta** nueva). `@motivo` ∈ `restock`, `sale`, `return`,
 | Procedimiento | Parámetros | Devuelve |
 |---|---|---|
 | `sp_preventas_suscribir` | `@usuario_id`, `@producto_id`, `@canal_preferido='correo'`, `@correo=NULL`, `@telefono=NULL`, `@suscripcion_id OUTPUT` | — |
-| `sp_preventas_listar_por_usuario` | `@usuario_id` | `id, user_id, product_id, producto_nombre, estado_lanzamiento, canal_preferido, correo, telefono, estado, fecha_registro, fecha_notificacion` |
+| `sp_preventas_listar_por_usuario` | `@usuario_id`, `@solo_en_espera=0`, `@producto_id=NULL` | `id, user_id, product_id, producto_nombre, estado_lanzamiento, release_date, precio_vigente, image_url, canal_preferido, correo, telefono, estado, fecha_registro, fecha_notificacion` |
 | `sp_preventas_listar_por_producto` | `@producto_id` | `id, user_id, usuario_nombre, email, product_id, producto_nombre, canal_preferido, correo, telefono, estado, fecha_registro, fecha_notificacion` |
 | `sp_preventas_pendientes` | `@producto_id=NULL`, `@offset=0`, `@limit=50` | `id, user_id, usuario_nombre, email, product_id, producto_nombre, canal_preferido, correo, telefono, estado, fecha_registro` |
 | `sp_preventas_notificar` | `@suscripcion_id`, `@usuario_id=NULL` | — |

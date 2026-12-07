@@ -62,6 +62,11 @@ Las pantallas de **admin** cargan los mismos seis scripts y, en lugar de
 </body>
 ```
 
+Los paneles de administración usan `shared/css/admin.css` para el contenedor,
+la navegación y las acciones comunes. Marcas y Categorías cargan
+`/shared/js/crud-admin.js` antes de su script de pantalla. Cada pantalla
+mantiene su guarda de administración y declara la ruta y sus propios campos.
+
 `config.js` va primero porque el resto lee `Ludikard.config`. Con `defer` el
 orden de ejecución es el del documento, así que `Ludikard` ya está listo
 cuando corre el JS de la pantalla.

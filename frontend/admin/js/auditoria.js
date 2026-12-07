@@ -21,6 +21,14 @@
     return document.getElementById(id);
   }
 
+  function etiquetaCampo(registro) {
+    if (registro.action === 'eliminar_resena') return 'Eliminación de reseña';
+    if (registro.action === 'editar_resena') {
+      return 'Edición de reseña · ' + (registro.field_name === 'score' ? 'Calificación' : 'Comentario');
+    }
+    return valorTexto(registro.field_name);
+  }
+
   function valorTexto(valor) {
     if (valor === null || valor === undefined || valor === '') {
       return '—';
@@ -211,7 +219,7 @@
       entidadCelda.appendChild(entidadId);
       fila.appendChild(entidadCelda);
 
-      fila.appendChild(crearCelda(valorTexto(registro.field_name), 'py-space-sm px-space-xs font-code-sql text-[12px] text-on-surface'));
+      fila.appendChild(crearCelda(etiquetaCampo(registro), 'py-space-sm px-space-xs font-code-sql text-[12px] text-on-surface'));
       fila.appendChild(crearCelda(valorTexto(registro.old_value), 'py-space-sm px-space-xs text-on-surface-variant break-words max-w-[180px]'));
       fila.appendChild(crearCelda(valorTexto(registro.new_value), 'py-space-sm px-space-xs font-semibold text-on-surface break-words max-w-[180px]'));
       fila.appendChild(crearCelda(registro.changed_by === null || registro.changed_by === undefined ? 'No disponible' : 'Usuario ' + registro.changed_by, 'py-space-sm px-space-xs font-code-sql text-[12px] text-on-surface-variant'));
@@ -311,7 +319,10 @@
     resumen.className = 'bg-surface-container-low rounded-lg p-space-xs font-code-sql text-[11px] mb-space-sm space-y-1';
     resumen.appendChild(crearDatoInspector('Entidad', valorTexto(registro.entity_name)));
     resumen.appendChild(crearDatoInspector('ID de entidad', valorTexto(registro.entity_id)));
-    resumen.appendChild(crearDatoInspector('Campo', valorTexto(registro.field_name)));
+    resumen.appendChild(crearDatoInspector('Cambio', etiquetaCampo(registro)));
+    if (registro.product_id != null) {
+      resumen.appendChild(crearDatoInspector('Producto', String(registro.product_id)));
+    }
     resumen.appendChild(crearDatoInspector('Actor', registro.changed_by === null || registro.changed_by === undefined ? 'No disponible' : 'Usuario ' + registro.changed_by));
     resumen.appendChild(crearDatoInspector('Cuándo', fechaCompleta(registro.changed_at)));
     resumen.appendChild(crearDatoInspector('Tiempo relativo', tiempoRelativo(registro.changed_at)));

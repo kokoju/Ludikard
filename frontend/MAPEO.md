@@ -706,6 +706,10 @@ resueltos por la ampliación `V8` (2026-12-03); el resto **sigue sin endpoint**:
 **Archivos:** `frontend/admin/html/promociones-y-cupones.html` · `frontend/admin/js/promociones-y-cupones.js`
 **Rol:** admin (las lecturas del catálogo de promociones son públicas; **el catálogo de cupones es solo de admin** desde la ronda 3b)
 
+El interruptor usa `PUT /api/v1/promociones/{id}/estado` con `{"is_active": true|false}`.
+Si la campaña está vencida, la API devuelve 409 al intentar activarla y el
+interruptor recupera su estado anterior.
+
 ### Datos quemados → endpoint
 
 | Dato en pantalla (valor literal) | Endpoint | Campos exactos de la respuesta |
@@ -1114,6 +1118,11 @@ y la lista «Top Clientes por Monto»).
 
 **Archivos:** `frontend/admin/html/auditoria.html` · `frontend/admin/js/auditoria.js`
 **Rol:** admin (y por naturaleza sería un rol DBA/SRE)
+
+Las ediciones propias de reseñas generan un registro por campo cambiado
+(`score` o `content`). La baja lógica registra `is_active`. Los tres eventos
+se consultan con `entidad=reviews` y devuelven `product_id` y `action` junto
+con el actor, la fecha y los valores anterior y nuevo.
 
 > **Veredicto: la pantalla tiene bitácora desde V8 (2026-12-03).** Antes el OpenAPI exponía 73 rutas y
 > **ninguna** era de auditoría. Ahora `GET /api/v1/auditoria` (admin) consulta `dbo.audit_log`

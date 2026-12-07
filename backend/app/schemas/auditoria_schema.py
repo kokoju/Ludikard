@@ -18,6 +18,8 @@ class AuditoriaRespuesta(BaseModel):
     id: int
     entity_name: str
     entity_id: int
+    product_id: int | None = None
+    action: str | None = None
     field_name: str
     old_value: str | None = None
     new_value: str | None = None

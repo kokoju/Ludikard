@@ -519,8 +519,10 @@ CREATE TABLE "audit_log"(
     "entity_name" VARCHAR(50) NOT NULL,
     "entity_id" BIGINT NOT NULL,
     "field_name" VARCHAR(50) NOT NULL,
-    "old_value" VARCHAR(255) NULL,
-    "new_value" VARCHAR(255) NULL,
+    "old_value" NVARCHAR(500) NULL,
+    "new_value" NVARCHAR(500) NULL,
+    "product_id" BIGINT NULL,
+    "action" VARCHAR(30) NULL,
     "changed_by" BIGINT NULL,
     "changed_at" DATETIME2 NOT NULL CONSTRAINT "df_audit_log_changed_at" DEFAULT SYSDATETIME(),
     "changed_by_name" VARCHAR(128) NULL

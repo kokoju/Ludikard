@@ -387,3 +387,18 @@ La discontinuidad estaba en las cinco pestañas visibles, que mostraban 1, 2, 3,
 ## Tarea 35 · Estado de campañas
 
 PUT /promociones/{id}/estado usa una sola operación SQL en V5 para los dos sentidos. El endpoint anterior de desactivación delega en la misma operación. La fecha de fin se valida con el reloj de SQL Server bajo el bloqueo de la fila. Para reactivar una campaña vencida primero se debe ampliar la fecha de fin. El interruptor refleja el estado solicitado mientras guarda y vuelve al anterior si la operación falla.
+
+## Tarea 36 · Auditoría de reseñas
+
+La edición propia guarda una entrada por cambio de puntuación o comentario dentro de la transacción de la reseña. La baja lógica añade el cambio de is_active. La bitácora conserva el actor, producto, reseña, fecha y valores completos, y la interfaz distingue edición de eliminación. Pytest verifica los datos con el usuario limitado y que una edición ajena rechazada deje intacta la bitácora.
+
+## Cierre de la ronda 27–36
+
+- La rama conserva la tarea 27 validada en 804bcbc. Los cambios de esta ronda quedaron en V1, V4, V5, V6 y V7 según su rol.
+- Pytest aprobó 272 pruebas con cero advertencias. Las pruebas nuevas cubren la visibilidad de preventas por usuario y el paso a lanzado, los dos sentidos del estado de campaña, el rechazo por vencimiento y el registro de ediciones y bajas de reseñas.
+- Edge recorrió las 11 pantallas de administración y las 7 del cliente a 1440 y 390 px. En Productos llegó a la última fila y abrió el editor. En Reseñas seleccionó una tarjeta al final de la lista y pasó de página. En ambos paneles elementFromPoint encontró el control esperado.
+- Edge verificó el alta, edición, baja y reactivación de marcas y categorías desde el CRUD compartido. Dos cuentas de cliente confirmaron distintos estados de preventa y la baja inmediata en Mis pedidos. La vista de tienda de administrador solo ofreció el regreso al dashboard y el cierre de sesión en el menú de cuenta.
+- El aviso de Inventario pasó de 8 a 7 al registrar un movimiento y se ocultó con cero productos bajo mínimo. El interruptor de campañas registró la baja y la reactivación y revirtió su estado visible ante el rechazo de la API. Auditoría mostró la edición propia con sus valores.
+- Las capturas y los registros de Edge se guardaron fuera del repositorio en la carpeta de verificación ronda-admin.
+- Edge comprobó «4. Clientes» y el CSV informe-4-r1.csv. La exportación conservó la fuente r1, respondió 200 y entregó filas. Los recorridos de administración y tienda terminaron sin errores JavaScript.
+- Tras las comprobaciones se restauró la semilla con Docker. Flyway aplicó exactamente V1 a V7, V7 aprobó 11 de 11 casos y la auditoría de envío devolvió cero inconsistencias en los 32 pedidos sembrados.

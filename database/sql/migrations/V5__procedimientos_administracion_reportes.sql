@@ -2139,7 +2139,9 @@ BEGIN
            al.old_value,
            al.new_value,
            al.changed_by,
-           al.changed_at
+           al.changed_at,
+           al.product_id,
+           al.action
     FROM dbo.audit_log al
     WHERE (@entidad    IS NULL OR al.entity_name = @entidad)
       AND (@entidad_id IS NULL OR al.entity_id = @entidad_id)
