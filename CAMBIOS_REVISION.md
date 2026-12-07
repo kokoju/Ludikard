@@ -379,3 +379,7 @@ La cabecera de la tienda usa el rol de la sesión para ofrecer Volver al dashboa
 ## Tarea 33 · Desplazamiento de Productos y Reseñas
 
 Edge mostró que los centros de los controles muestreados alcanzaban sus botones, sin un overlay interpuesto. En móvil, ambos documentos conservaban un ancho de 1280 px por las dimensiones inline y el overflow oculto del HTML exportado. Se retiraron las dimensiones fijas, se dejó el desplazamiento vertical al documento y se limitó el desbordamiento horizontal a las tablas. Las capas ocultas de administración quedan fuera del hit testing.
+
+## Tarea 34 · Numeración de informes
+
+La discontinuidad estaba en las cinco pestañas visibles, que mostraban 1, 2, 3, 6 y 10. Pestañas, encabezado y nombre de descarga usan ahora la posición 1 a 5. La ruta y el sufijo de la descarga conservan el identificador de cada fuente SQL; los datos y rankings mantienen el orden de la BD.

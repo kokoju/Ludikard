@@ -111,7 +111,7 @@
 
   var REPORTES = {
     '1': {
-      titulo: '1. Ventas',
+      titulo: 'Ventas',
       visibles: {desde: true, hasta: true, anio: true, categoria: false, bodega: false, estado: true},
       nota: 'El detalle usa desde/hasta y estado; la evolución y la comparación usan el año.',
       fuentes: [
@@ -164,7 +164,7 @@
       ]
     },
     '2': {
-      titulo: '2. Rentabilidad',
+      titulo: 'Rentabilidad',
       visibles: {desde: false, hasta: false, anio: true, categoria: true, bodega: false, estado: false},
       nota: 'La rentabilidad usa año y categoría; las ventas por marca usan el año.',
       fuentes: [
@@ -202,7 +202,7 @@
       ]
     },
     '3': {
-      titulo: '3. Inventario crítico',
+      titulo: 'Inventario crítico',
       visibles: {desde: false, hasta: false, anio: false, categoria: false, bodega: true, estado: false},
       nota: 'El informe usa la bodega seleccionada y las existencias actuales.',
       fuentes: [
@@ -225,7 +225,7 @@
       ]
     },
     '6': {
-      titulo: '6. Clientes',
+      titulo: 'Clientes',
       visibles: {desde: true, hasta: true, anio: false, categoria: false, bodega: false, estado: false},
       nota: 'Todos los datos de clientes usan el rango de fechas seleccionado.',
       fuentes: [
@@ -272,7 +272,7 @@
       ]
     },
     '10': {
-      titulo: '10. Reembolsos',
+      titulo: 'Reembolsos',
       visibles: {desde: true, hasta: true, anio: false, categoria: false, bodega: false, estado: true},
       nota: 'El informe usa las fechas y el estado de la solicitud de devolución.',
       fuentes: [
@@ -349,7 +349,7 @@
       wrapper.classList.toggle('hidden', !reporte.visibles[clave]);
     });
     elemento('reportesNotaFiltros').textContent = reporte.nota;
-    elemento('reportesKpiTitulo').textContent = 'Indicadores · ' + reporte.titulo;
+    elemento('reportesKpiTitulo').textContent = 'Indicadores · ' + tituloInforme(reporteActivo);
     actualizarRotuloPeriodo();
     poblarEstados();
   }
@@ -563,7 +563,7 @@
     var extension = formato === 'excel' ? 'xlsx' : 'csv';
     boton.disabled = true;
     try {
-      await Ludikard.api.descargar('/reportes/' + fuente.exportCode + '/' + formato, 'reporte-' + fuente.exportCode + '.' + extension, {query: query});
+      await Ludikard.api.descargar('/reportes/' + fuente.exportCode + '/' + formato, 'informe-' + numeroInforme(reporteActivo) + '-' + fuente.exportCode + '.' + extension, {query: query});
       Ludikard.ui.exito('Reporte exportado.');
     } catch (error) {
       Ludikard.ui.fallo(error && error.mensaje ? error.mensaje : 'No se pudo exportar el reporte.');
@@ -815,7 +815,18 @@
     cargarReporteActivo();
   }
 
+  function numeroInforme(clave) {
+    return Object.keys(REPORTES).indexOf(clave) + 1;
+  }
+
+  function tituloInforme(clave) {
+    return numeroInforme(clave) + '. ' + REPORTES[clave].titulo;
+  }
+
   function conectarEventos() {
+    elemento('reportesPestanas').querySelectorAll('[data-reporte]').forEach(function (boton) {
+      boton.textContent = tituloInforme(boton.dataset.reporte);
+    });
     elemento('reportesPestanas').addEventListener('click', function (evento) {
       var boton = evento.target.closest('[data-reporte]');
       if (!boton) {
